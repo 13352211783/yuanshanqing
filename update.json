@@ -1,6 +1,6 @@
 {
-  "versionCode": 228,
-  "versionName": "19.79",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.79/yuanshanqing.apk",
-  "notes": "Tim 页液态玻璃，检查更新防缓存刚发布就能查到。"
+  "versionCode": 229,
+  "versionName": "19.80",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.80/yuanshanqing.apk",
+  "notes": "按钮边缘都看得清了：顶栏无断层，置顶隐藏和白底按钮加明显边框底色，输入框液态玻璃，翻译按钮等宽等高。"
 }

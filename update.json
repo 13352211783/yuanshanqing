@@ -1,6 +1,6 @@
 {
-  "versionCode": 233,
-  "versionName": "19.84",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.84/yuanshanqing.apk",
-  "notes": "配色调回原来的了：背景米白、卡片白色、按钮原色，只留明显边框，排版没动。"
+  "versionCode": 234,
+  "versionName": "19.85",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.85/yuanshanqing.apk",
+  "notes": "配色恢复19.74版了，不再偏绿，功能排版保留。"
 }

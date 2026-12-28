@@ -1,6 +1,6 @@
 {
-  "versionCode": 230,
-  "versionName": "19.81",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.81/yuanshanqing.apk",
-  "notes": "扫码页按钮也看得清了：扫码按钮等宽有边框、关闭叉右上角正圆，证件名一行钢笔下移，版本记录全面屏延伸无白边，全软件自查边框加深。"
+  "versionCode": 231,
+  "versionName": "19.82",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.82/yuanshanqing.apk",
+  "notes": "提醒同步手机闹钟和日程，按钮配色调回原来只留明显边框。"
 }

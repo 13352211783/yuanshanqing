@@ -1,6 +1,6 @@
 {
-  "versionCode": 229,
-  "versionName": "19.80",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.80/yuanshanqing.apk",
-  "notes": "按钮边缘都看得清了：顶栏无断层，置顶隐藏和白底按钮加明显边框底色，输入框液态玻璃，翻译按钮等宽等高。"
+  "versionCode": 230,
+  "versionName": "19.81",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.81/yuanshanqing.apk",
+  "notes": "扫码页按钮也看得清了：扫码按钮等宽有边框、关闭叉右上角正圆，证件名一行钢笔下移，版本记录全面屏延伸无白边，全软件自查边框加深。"
 }

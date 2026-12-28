@@ -1,6 +1,6 @@
 {
-  "versionCode": 221,
-  "versionName": "19.72",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.72/yuanshanqing.apk",
-  "notes": "证件通改成横向小卡，长按才显示删除按钮；作者小字挪进设置卡底部。"
+  "versionCode": 222,
+  "versionName": "19.73",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.73/yuanshanqing.apk",
+  "notes": "天气卡下面那行更新时间和数据来源删掉了，只留温度和穿衣建议，卡片更短更清爽。"
 }

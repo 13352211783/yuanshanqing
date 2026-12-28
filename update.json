@@ -1,6 +1,6 @@
 {
-  "versionCode": 225,
-  "versionName": "19.76",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.76/yuanshanqing.apk",
-  "notes": "顶栏和背景融为一体，玻璃效果收敛更清爽。"
+  "versionCode": 226,
+  "versionName": "19.77",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.77/yuanshanqing.apk",
+  "notes": "动画更稳，顶栏融背景，玻璃收敛，磁贴切页不跳。"
 }

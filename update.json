@@ -1,6 +1,6 @@
 {
-  "versionCode": 224,
-  "versionName": "19.75",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.75/yuanshanqing.apk",
-  "notes": "全App液态玻璃：卡片顶栏底栏按钮弹窗半透明毛玻璃、边缘高光、彩色光晕透出，深色同步；快捷和提醒页横幅也能隐藏了。"
+  "versionCode": 225,
+  "versionName": "19.76",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.76/yuanshanqing.apk",
+  "notes": "顶栏和背景融为一体，玻璃效果收敛更清爽。"
 }

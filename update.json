@@ -1,6 +1,6 @@
 {
-  "versionCode": 234,
-  "versionName": "19.85",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.85/yuanshanqing.apk",
-  "notes": "配色恢复19.74版了，不再偏绿，功能排版保留。"
+  "versionCode": 235,
+  "versionName": "19.86",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.86/yuanshanqing.apk",
+  "notes": "版本记录真全屏融为一体，顶栏与状态栏同色无色带，检查更新深绿大按钮，版本记录和隐私说明蓝色小字，和Tim聊聊，搜索页上移，快递查询能隐藏。"
 }

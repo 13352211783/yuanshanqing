@@ -1,6 +1,6 @@
 {
-  "versionCode": 251,
-  "versionName": "20.2",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.2/yuanshanqing.apk",
-  "notes": "代取快递数量加减按钮改真圆形。"
+  "versionCode": 252,
+  "versionName": "20.3",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.3/yuanshanqing.apk",
+  "notes": "弹窗关闭按钮变圆了：更新弹窗右上角关闭叉改成真正的圆形，其他弹窗关闭按钮一起统一成圆形。"
 }

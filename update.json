@@ -1,8 +1,8 @@
 {
-  "versionCode": 304,
-  "versionName": "21.45",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.45/yuanshanqing.apk",
-  "notes": "证件裁切不会裁掉下半截了：校园卡等证件先找卡片长边再按比例核对；有学号、学院字段直接认成校园卡并自动上锁。二维码裁切没动。",
-  "sha256": "8bc8181c693a40f5212a092b4dfbf3630a6381b2a8f6064f189f0bd67772bd50",
-  "size": 4110237
+  "versionCode": 305,
+  "versionName": "21.46",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.46/yuanshanqing.apk",
+  "notes": "证件裁切和识别再根治：本地长边找卡不依赖Tim框，框格式全兼容，识别放大并自动复查。二维码裁切没动。",
+  "sha256": "99ca0778ae12ce4246b4cf492164534f770dd8e5c97495c4c6bec0e71b7eb4bc",
+  "size": 4114333
 }

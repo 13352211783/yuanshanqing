@@ -1,8 +1,8 @@
 {
-  "versionCode": 272,
-  "versionName": "21.13",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.13/yuanshanqing.apk",
-  "notes": "洗衣记录，选中更明显：洗衣提醒改名洗衣记录；全App胶囊选中统一深绿白粗字。",
-  "sha256": "ced162d1a193cfdba151bc500e3b4c464cf33fa94b7181be7446ec36f4645f19",
-  "size": 4216654
+  "versionCode": 273,
+  "versionName": "21.14",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.14/yuanshanqing.apk",
+  "notes": "今日留意变悬浮球了：吸在屏幕边上半隐藏，点开看事项，能拖动吸附。Tim顶部额头缩小，输入框贴底白边减小。",
+  "sha256": "1db71ca813d39d4dee80d5663ba11c250b38591b7ad1d45622569b882931f78e",
+  "size": 4220750
 }

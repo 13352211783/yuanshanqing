@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.72";
+var WEB_VERSION="21.73";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25093,11 +25093,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.72"; /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.73"; /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.73",date:"2026-12-29",title:"关于两行更紧凑了",items:[
+  "设置最上面「关于」里的软件介绍和分享远山青两行缩小了，图标和字都更紧凑，不占地方。"]},
  {v:"21.72",date:"2026-12-29",title:"分享图更干净了",items:[
   "分享远山青的图里，二维码下面的字删掉了，只留干净的二维码，扫起来更清楚。",
   "分享弹窗的「保存到相册」按钮五个字排成一行，不再换行挤着。"]},
@@ -32766,6 +32768,21 @@ window.__v364shareapp=1;
 /* v368sharebtn 分享弹窗按钮五字一行 */
 #shareAppModal .saBtns button{white-space:nowrap!important;padding:0 6px!important;
  font-size:14px!important;min-width:0}
+</style>
+
+
+<style id="v369aboutrow">
+/* v369aboutrow 关于介绍/分享两行缩小 */
+#appIntroRow,#shareAppRow{min-height:54px!important;padding:9px 13px!important;
+ gap:10px!important;border-radius:16px!important}
+#shareAppRow{margin-top:8px!important}
+#appIntroRow .aiIco,#shareAppRow .saIco{width:36px!important;height:36px!important;
+ border-radius:12px!important}
+#appIntroRow .aiIco svg,#shareAppRow .saIco svg{width:21px!important;height:21px!important}
+#appIntroRow .aiTxt b,#shareAppRow .saTxt b{font-size:14.5px!important;line-height:1.25!important}
+#appIntroRow .aiTxt span,#shareAppRow .saTxt span{font-size:11.5px!important;
+ line-height:1.4!important;margin-top:1px!important}
+#appIntroRow .aiChev,#shareAppRow .saChev{font-size:19px!important}
 </style>
 
 </body>

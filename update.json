@@ -1,8 +1,8 @@
 {
-  "versionCode": 312,
-  "versionName": "21.53",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.53/yuanshanqing.apk",
-  "notes": "拼车广场到右上角了：快捷页右上角只留拼车广场，点开是单独一页；快捷和提醒模块长按拖动可以互换位置，顺序会记住。",
-  "sha256": "db1ac59719c206c45559c3ce94fccf4220357993ee320944c561c748e26bda66",
+  "versionCode": 313,
+  "versionName": "21.54",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.54/yuanshanqing.apk",
+  "notes": "拼车页面更紧凑了：去掉顶部标题卡片贴顶，出发地/目的地下拉选择，入口改名发布拼车，广场列表移到发布页右上角。",
+  "sha256": "18cc948e13e9422b367c85cd5170939eea89d68c4071dce7e27e4e1b49bb52c4",
   "size": 6099846
 }

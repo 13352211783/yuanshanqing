@@ -1,8 +1,8 @@
 {
-  "versionCode": 270,
-  "versionName": "21.11",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.11/yuanshanqing.apk",
-  "notes": "圆点微信码也能认了：多策略识别裁切。洗衣提醒卡更紧凑，停车清除记录改小字居中。",
-  "sha256": "2d85620f53f0ea2416900d6809e1fd713fc890842add32ff0343dc41d29a57c9",
-  "size": 4212558
+  "versionCode": 271,
+  "versionName": "21.12",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.12/yuanshanqing.apk",
+  "notes": "关掉手机闹钟，提醒自己删：速记/洗衣/哈啰关系统闹钟自动删，日程一起清。",
+  "sha256": "09c8f924966d5ed3f0c8c1495f36c4cc0e928df6fc8f95739a3c2262146956d1",
+  "size": 4216654
 }

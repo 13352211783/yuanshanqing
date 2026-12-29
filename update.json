@@ -1,8 +1,8 @@
 {
-  "versionCode": 266,
-  "versionName": "21.7",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.7/yuanshanqing.apk",
-  "notes": "沈北天气按沈航位置+中国气象局数据，与系统天气对上，标注来源时间；安装未知应用/桌面快捷方式权限直达系统二级页，首次权限引导可选不强制。",
-  "sha256": "4665566c8a2e4f0f7ee47f91cf75b0a45ddc349fe54a3a23a8a2e307fb1b24c6",
+  "versionCode": 267,
+  "versionName": "21.8",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.8/yuanshanqing.apk",
+  "notes": "课表识别真的快了：关掉深度思考直接读，几秒出结果",
+  "sha256": "08b5330f571d03511e7ee122852e026e5143d74eb4cd67309736de6d216b3995",
   "size": 4212558
 }

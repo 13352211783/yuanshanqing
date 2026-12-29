@@ -1,8 +1,8 @@
 {
-  "versionCode": 318,
-  "versionName": "21.59",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.59/yuanshanqing.apk",
-  "notes": "拼车选地点更好看了：出发地和目的地改成软件自己的底部面板；拼车页小字说明更新。",
-  "sha256": "2266ac1676ff4376c4cde8cca201a7af46379037d09fc5ab9ef4a8a387818088",
+  "versionCode": 319,
+  "versionName": "21.60",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.60/yuanshanqing.apk",
+  "notes": "发布拼车页上边改成和下边一样圆润的圆角。",
+  "sha256": "45dd9a3e531164863716babc20248afcf1c3aaf535e01fa8b435ad69eb191ab0",
   "size": 6103942
 }

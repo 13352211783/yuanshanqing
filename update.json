@@ -1,8 +1,8 @@
 {
-  "versionCode": 332,
-  "versionName": "21.73",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.73/yuanshanqing.apk",
-  "notes": "关于两行更紧凑了",
-  "sha256": "fac0c46bfe63a625b888b8c6d2afca6aa5c6c86b74f73bf6fb6695a81e05024a",
+  "versionCode": 333,
+  "versionName": "21.74",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.74/yuanshanqing.apk",
+  "notes": "分享弹窗更简洁了：删掉啰嗦说明，只留一句居中。含介绍页头图重排、分享图二维码删字、关于两行紧凑。",
+  "sha256": "3fe64e4063c59311a9a6f262bf0e3bbff5fb962887d13d566dd4d5f0864cae02",
   "size": 6190032
 }

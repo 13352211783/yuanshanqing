@@ -1,8 +1,8 @@
 {
-  "versionCode": 323,
-  "versionName": "21.64",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.64/yuanshanqing.apk",
-  "notes": "软件介绍进软件了：设置里多了软件介绍，优点、每个功能和后台用心一次看清；GitHub首页同步同一份介绍。",
-  "sha256": "8af78e4448ab36d5435b0e07a2f8fdde4860ab76d9b655d90f877e3c1fc9e550",
-  "size": 6116230
+  "versionCode": 324,
+  "versionName": "21.65",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.65/yuanshanqing.apk",
+  "notes": "我的页多了赞赏：自愿支持，微信收款码可保存到相册；不赞赏也一样用",
+  "sha256": "58062eafd518b909d4fe4588b567181b79181be40e1dcc8f36473cf852832f67",
+  "size": 6181840
 }

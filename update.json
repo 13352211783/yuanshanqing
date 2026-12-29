@@ -1,8 +1,8 @@
 {
-  "versionCode": 302,
-  "versionName": "21.43",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.43/yuanshanqing.apk",
-  "notes": "支付宝收款码不会认成付款码了：证件通添加蓝底支付宝收款码，名字自动填支付宝收款码；微信收款码和好友码也能分开认，收款码只裁纯二维码、不用上锁。",
-  "sha256": "2fd4f6818feb380c608f81eceb4e6cad93bf6b6ea4693ce791f3ecd17a4166b3",
+  "versionCode": 303,
+  "versionName": "21.44",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.44/yuanshanqing.apk",
+  "notes": "证件通里「设置 / 修改证件密码」按钮不再带边框了，看着更干净。点它照样能设置或修改证件密码，功能不变。",
+  "sha256": "9889b65611c631a417303d71432537c2ecb7b1a5adc419bf96edc8c401c5964e",
   "size": 4110237
 }

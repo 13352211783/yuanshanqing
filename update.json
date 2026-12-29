@@ -1,8 +1,8 @@
 {
-  "versionCode": 284,
-  "versionName": "21.25",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.25/yuanshanqing.apk",
-  "notes": "课表小组件变彩虹色了：桌面今日课表小组件换成浅彩虹底，下一节大卡鲜彩虹，条目白底，深字清晰。",
-  "sha256": "9678a6188c2a087b2fea3834ef185ec03eaddd658f8202e807b6605e21ae18b3",
+  "versionCode": 285,
+  "versionName": "21.26",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.26/yuanshanqing.apk",
+  "notes": "课程表更紧凑了，首页六个磁贴恢复原生磁贴并跟着页面一起滚动不错位。",
+  "sha256": "5f4778d0984c96d9d5762d67a402085c7a421ac03cc21ca53769f5a9e5cc7ebe",
   "size": 4093853
 }

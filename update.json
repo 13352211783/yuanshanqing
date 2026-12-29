@@ -1,6 +1,6 @@
 {
-  "versionCode": 244,
-  "versionName": "19.95",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.95/yuanshanqing.apk",
-  "notes": "洗衣提醒能记打开时间了，隐私说明页加了动画"
+  "versionCode": 245,
+  "versionName": "19.96",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.96/yuanshanqing.apk",
+  "notes": "Tim 会主动提醒你了：首页智能卡汇总下节课/快递/车票/洗衣/速记，速记智能排提醒防冲突，证件选图自动认类型填名字。"
 }

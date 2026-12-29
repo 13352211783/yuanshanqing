@@ -1,8 +1,8 @@
 {
-  "versionCode": 263,
-  "versionName": "21.4",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.4/yuanshanqing.apk",
-  "notes": "课表识别不容易超时了：图片先压小、等待放宽、没等到回复自动重试一次，识别时显示已等秒数，失败一键再试不用重新选图；双栏课表按星期读、晚自习算课、地点去周次、手写红字优先。",
-  "sha256": "eaf664816632ada0d9bbc4d257441d077c5760da07335cf50e6d5e999d21a159",
+  "versionCode": 264,
+  "versionName": "21.5",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.5/yuanshanqing.apk",
+  "notes": "桌面扫码进来顺了，也有震动了：启动画面分段过渡到扫码卡片，点小组件扫码恢复震动。",
+  "sha256": "579dbfa6c26a105820979713fa2277dbe15d20ccf1462bbd6eb735ed3eb7c196",
   "size": 4208462
 }

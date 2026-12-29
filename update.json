@@ -1,6 +1,6 @@
 {
-  "versionCode": 253,
-  "versionName": "20.4",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.4/yuanshanqing.apk",
-  "notes": "添加证件马上显示了：点确认添加后证件立即出现在列表里。洗衣提醒删清空统计、已开启改开关样式。设置声音改名声音与震动，音效和震动开关完全独立不联动。"
+  "versionCode": 254,
+  "versionName": "20.5",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.5/yuanshanqing.apk",
+  "notes": "提醒同步说明改对了：洗衣提醒小字改为已同步手机闹钟和日程，全软件旧文案已查改。"
 }

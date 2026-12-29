@@ -1,6 +1,6 @@
 {
-  "versionCode": 239,
-  "versionName": "19.90",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.90/yuanshanqing.apk",
-  "notes": "有火车票时不能隐藏了：有还没出发的车票时，火车票识别的隐藏按钮不显示；没有车票、删掉或过期后按钮回来。"
+  "versionCode": 240,
+  "versionName": "19.91",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.91/yuanshanqing.apk",
+  "notes": "跟随系统外观修好了：手机白天不再误变夜间，系统切换实时跟随。"
 }

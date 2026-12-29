@@ -1,8 +1,8 @@
 {
-  "versionCode": 298,
-  "versionName": "21.39",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.39/yuanshanqing.apk",
-  "notes": "快捷页每个模块都能隐藏了：代取互助、科目事项、翻译加隐藏按钮，底部可恢复。证件通选图裁切后显示裁后图，没选图不再误显示识别中。",
-  "sha256": "7cc041e5116eb0dfa067124b819237a118513ec0eb725c4c55a533026ccfe533",
+  "versionCode": 299,
+  "versionName": "21.40",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.40/yuanshanqing.apk",
+  "notes": "校园卡识别更准了；确认添加后新证件直接显示并定位。含快捷页模块隐藏、证件裁后预览、没选图不误显示识别中。",
+  "sha256": "a6fe24669ba719ef3a8be9f285436c90eba177542d0c7c70f35dfdb51dc6aa44",
   "size": 4106141
 }

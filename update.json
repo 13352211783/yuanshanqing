@@ -1,8 +1,8 @@
 {
-  "versionCode": 280,
-  "versionName": "21.21",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.21/yuanshanqing.apk",
-  "notes": "课表能按周看了：导入识别周次和单双周，滑块选周只看那一周，设为当前周后每周一自动往后推；下一节课提醒和桌面小组件也按周算，分享码带周次。首页六个磁贴只剩两个的问题从根上修了，六个一直都在。",
-  "sha256": "197a0eda55320ff455e20166b5a2f676b6ad764f6f9fbb8fa8f9e3b1c62c92cb",
-  "size": 4228942
+  "versionCode": 281,
+  "versionName": "21.22",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.22/yuanshanqing.apk",
+  "notes": "六个磁贴滚动时边框图标一起浮动跟随；App图标换B青山云海。",
+  "sha256": "8fc4b627a91b2453e80a2e84b466bf2470c3b48eb851676c3ace1a62c921e694",
+  "size": 4089678
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 306,
-  "versionName": "21.47",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.47/yuanshanqing.apk",
-  "notes": "Tim推荐问题个性化变化; 证件裁切识别再根治",
-  "sha256": "e473583cae27a503d175fdcb8daa3e8ab6bb0a0700796874b6e83d5441689228",
-  "size": 4118429
+  "versionCode": 307,
+  "versionName": "21.48",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.48/yuanshanqing.apk",
+  "notes": "证件通装上本地人脸模型了：添加证件时先在手机本地找出证件照片上的人脸，再按人脸在卡面上的固定位置把整张卡框出来裁好；人脸在左侧认成校园卡、在右侧认成身份证并自动上锁。二维码裁切没动。",
+  "sha256": "008d6275bd372617cb3cd5f5b3d5885bf5fd8c64b4d9e90f02771ccc76744338",
+  "size": 7252127
 }

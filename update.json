@@ -1,8 +1,8 @@
 {
-  "versionCode": 321,
-  "versionName": "21.62",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.62/yuanshanqing.apk",
-  "notes": "拼车选时间更简单了：出发时间和日期点快捷按钮就能选，不用再拨系统滚轮。苹果手机网页版同步更新。",
-  "sha256": "3a9c27f7441d4217c1d8599ebdcff4c04cad412bac2fa9800591f7a80d185087",
-  "size": 6103942
+  "versionCode": 322,
+  "versionName": "21.63",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.63/yuanshanqing.apk",
+  "notes": "苹果网页版底栏回来了：iOS网页版底栏菜单不再消失，五个菜单都能点；添加到主屏幕提示不再挡底栏。",
+  "sha256": "2f3bda27b6b5f2f240b5353115d7f50a3e596fe60a44a96dd4fea7674936901c",
+  "size": 6108038
 }

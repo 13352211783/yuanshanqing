@@ -1,8 +1,8 @@
 {
-  "versionCode": 290,
-  "versionName": "21.31",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.31/yuanshanqing.apk",
-  "notes": "删掉手机闹钟，这次真的跟着取消了：去掉两分钟等待门槛，后台删闹钟系统广播唤醒判定，同分钟重设先确认闹钟还在。",
-  "sha256": "13a129cbec0c472d352dd85cd19754cb323fc771d85a8968a4831d1cae6398cc",
-  "size": 4106141
+  "versionCode": 291,
+  "versionName": "21.32",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.32/yuanshanqing.apk",
+  "notes": "删掉手机闹钟换多信号判定跟着取消，悬浮球默认中间悬浮",
+  "sha256": "1afd2e90f04dbfc124d6103458cde6fa94704f962f80203518f36b974dcb3d41",
+  "size": 4110237
 }

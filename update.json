@@ -1,8 +1,8 @@
 {
-  "versionCode": 286,
-  "versionName": "21.27",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.27/yuanshanqing.apk",
-  "notes": "跟Tim说一声就能设提醒了：同步手机闹钟和日程，首页Tim提醒体现。今日留意小条任意停靠，靠近边缘四分之一吸附。",
-  "sha256": "2ef6e38d9c725203a67cdca3ad765afa5ed30fd08c79c589213271ff369b4cbc",
-  "size": 4097949
+  "versionCode": 287,
+  "versionName": "21.28",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.28/yuanshanqing.apk",
+  "notes": "导入课表后询问是否添加到手机日程，同意自动按周次排进日历；六磁贴滑动闪退根治；删系统洗衣闹钟后台自动取消倒计时补强。",
+  "sha256": "cfc12704d6e7f89f40769eb7eaf958ada25f8eb24f01155aa83b43e58adff11f",
+  "size": 4102045
 }

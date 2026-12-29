@@ -1,8 +1,8 @@
 {
-  "versionCode": 291,
-  "versionName": "21.32",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.32/yuanshanqing.apk",
-  "notes": "删掉手机闹钟换多信号判定跟着取消，悬浮球默认中间悬浮",
-  "sha256": "1afd2e90f04dbfc124d6103458cde6fa94704f962f80203518f36b974dcb3d41",
+  "versionCode": 292,
+  "versionName": "21.33",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.33/yuanshanqing.apk",
+  "notes": "扫码小组件彩虹配色",
+  "sha256": "481ed6e0bbb001cca60eb3b15db1988e3505bcca1f2ef88e4695b19d7043fa84",
   "size": 4110237
 }

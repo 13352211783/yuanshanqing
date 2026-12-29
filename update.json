@@ -1,8 +1,8 @@
 {
-  "versionCode": 326,
-  "versionName": "21.67",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.67/yuanshanqing.apk",
-  "notes": "软件介绍换了个好位置：挪到设置最上面「关于远山青」整行，介绍页重新排版。",
-  "sha256": "26240920344e0cb360ee0c8f9517b25d8121e1ecc7161e7f64e60bf9f6ce30a4",
-  "size": 6185936
+  "versionCode": 327,
+  "versionName": "21.68",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.68/yuanshanqing.apk",
+  "notes": "能扫码分享远山青了：设置「关于」里生成下载二维码海报，同学扫码下载。",
+  "sha256": "350a1641434e1077e802cdf141dfab49d7d9dd26fb7e0a9ff88ec703f1225768",
+  "size": 6190032
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 293,
-  "versionName": "21.34",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.34/yuanshanqing.apk",
-  "notes": "版本更新记录精简了：删掉啰嗦、重复和当时没做成的条目，其余改短，格式不变。",
-  "sha256": "a64298e35ad36cdbc10352ad521b9351dd90ecf86e5d658b17d55e8be680c07c",
+  "versionCode": 294,
+  "versionName": "21.35",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.35/yuanshanqing.apk",
+  "notes": "桌面快捷方式权限能认出来了：在系统里打开后，权限引导里会显示已开启。",
+  "sha256": "60f1e61306be8596c607a223c6809f3e9bf7dcd4743d83b820b27b5b3beab14b",
   "size": 4097949
 }

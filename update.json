@@ -1,8 +1,8 @@
 {
-  "versionCode": 319,
-  "versionName": "21.60",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.60/yuanshanqing.apk",
-  "notes": "发布拼车页上边改成和下边一样圆润的圆角。",
-  "sha256": "45dd9a3e531164863716babc20248afcf1c3aaf535e01fa8b435ad69eb191ab0",
+  "versionCode": 320,
+  "versionName": "21.61",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.61/yuanshanqing.apk",
+  "notes": "三个校门有自己的样子了：南门铜柱大门配银杏道、西南门红墙校名石刻配圆球墩、北门石梁拱门配北区高楼；版本更新记录页右上角的叉删掉了。",
+  "sha256": "99301d1a5a5104458d1e6f932d848ea0b36e6fc6d013931f75d18d530f434597",
   "size": 6103942
 }

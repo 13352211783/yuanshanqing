@@ -1,6 +1,6 @@
 {
-  "versionCode": 240,
-  "versionName": "19.91",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.91/yuanshanqing.apk",
-  "notes": "跟随系统外观修好了：手机白天不再误变夜间，系统切换实时跟随。"
+  "versionCode": 241,
+  "versionName": "19.92",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.92/yuanshanqing.apk",
+  "notes": "停车位置上首页了：有记录时首页显示照片、备注和时间，没记录不显示。点击音效和点击震动拆成两个开关。"
 }

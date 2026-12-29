@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.67";
+var WEB_VERSION="21.68";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -17039,7 +17039,7 @@ renderChips(false);
 fab.onclick=function(){
  /* v345c 25 重要弹窗开着时不打开Tim盖住它(证件认证/全屏证件/速记到期等) */
  var blocking=["certAuth","certOverlay","certPrivacyModal","noteDue",
-  "pinGuide","updateModal","courseManageModal","versionLogModal","appIntroModal","donateModal", /* v361donate */ /* v360appintro */
+  "pinGuide","updateModal","courseManageModal","versionLogModal","appIntroModal","donateModal","shareAppModal", /* v364shareapp */ /* v360appintro */
   "notifModal","weekReportModal","permGuide","globalSearch"].some(function(id){
    var el=document.getElementById(id);if(!el||el.hidden)return false;
    var cs=getComputedStyle(el);
@@ -25093,11 +25093,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.67"; /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.68"; /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.68",date:"2026-12-29",title:"能扫码分享远山青了",items:[
+  "「我的 → 设置」最上面的「关于」里多了「分享远山青」：点开是一张带二维码的分享图，同学扫码就能下载。安卓扫码下最新版安装包，苹果扫码打开网页版。",
+  "分享图可以直接发给同学、保存到相册，也可以复制下载链接发文字。"]},
  {v:"21.67",date:"2026-12-29",title:"软件介绍换了个好位置",items:[
   "「软件介绍」不再挤在检查更新下面的小字里了，挪到「我的 → 设置」最上面，做成一整行「关于远山青」，一眼就能找到，点起来也方便。",
   "点开的介绍页面也重新排版了：顶部有青山头图，下面有快捷导航，优点、功能、后台用心分卡片看，不再是一大篇挤在一起的字。"]},
@@ -25687,6 +25690,7 @@ var S=[
 ["权限引导","设置","mine","settingsCard","权限 开权限 相机 日历 通知读取","quanxian qx","🔑","permGuide","逐项开启需要的权限"],
 ["版本更新记录","设置","mine","versionLogBtn","更新记录 版本 历史 改了什么","banben gengxin bbjl","🧾","versionLog","每一版改了什么"],
 ["软件介绍","设置","mine","appIntroBtn","介绍 优点 功能说明 这是什么软件","ruanjianjieshao rjjs jieshao","⛰","appIntro","优点、每个功能和后台用心"], /* v360appintro */
+["分享远山青","设置","mine","shareAppRow","分享 下载 二维码 推荐给同学 安装包","fenxiang fx xiazai erweima","📤","shareApp","扫码下载，安卓苹果都能用"], /* v364shareapp */
 ["赞赏支持","我的","mine","donateCard","赞赏 支持 打赏 收款码 请喝奶茶","zanshang zs zhichi dashang","🧡","donate","自愿支持远山青"], /* v361donate */
 ["检查更新","设置","mine","checkUpdateBtn","更新 新版本 升级 检查新版","jianchagengxin jcgx gengxin","⬆","","看看有没有新版本"]
 ];
@@ -25853,6 +25857,8 @@ if(e.act==="versionLog"){setTimeout(function(){
 if(window.__versionLog)window.__versionLog.open();},80);return;}
 if(e.act==="appIntro"){setTimeout(function(){ /* v360appintro */
 if(window.__appIntro)window.__appIntro.open();},80);return;}
+if(e.act==="shareApp"){setTimeout(function(){ /* v364shareapp */
+if(window.__shareApp)window.__shareApp.open();},80);return;}
 if(e.act==="donate"){setTimeout(function(){ /* v361donate */
 if(window.__donate)window.__donate.open();},80);return;}
 if(e.act==="permGuide"){setTimeout(function(){
@@ -32514,6 +32520,202 @@ var tries=0;
 var tab=document.querySelector('#tabBar .tabBtn[data-tab="mine"]');
 if(tab)tab.addEventListener("click",function(){setTimeout(ensureRow,120);});
 window.__v363introplace=1;
+})();
+</script>
+
+
+<style id="v364shareapp">
+/* v364shareapp 分享远山青: 关于组第二行 + 分享海报弹窗 */
+#shareAppRow{display:flex!important;align-items:center;gap:13px;width:100%!important;
+ box-sizing:border-box;text-align:left;min-height:68px;padding:13px 15px!important;
+ margin-top:10px;border-radius:19px!important;border:1.5px solid var(--line2)!important;
+ background:var(--card2)!important;color:var(--ink)!important;box-shadow:none!important;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+#shareAppRow:active{transform:scale(.985)}
+#shareAppRow .saIco{flex:none;width:46px;height:46px;border-radius:15px;
+ display:flex;align-items:center;justify-content:center;color:#fff;
+ background:linear-gradient(150deg,#b45309,#f59e0b 60%,#fbbf24);
+ box-shadow:0 10px 20px -10px rgba(180,83,9,.65),inset 0 1px 0 rgba(255,255,255,.35)}
+#shareAppRow .saIco svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round}
+#shareAppRow .saTxt{flex:1;min-width:0}
+#shareAppRow .saTxt b{display:block;font-size:16px;font-weight:800;line-height:1.3}
+#shareAppRow .saTxt span{display:block;margin-top:2px;font-size:12.5px;line-height:1.55;
+ color:var(--muted);font-weight:400}
+#shareAppRow .saChev{flex:none;color:var(--muted);font-size:22px;font-weight:300;line-height:1}
+#shareAppModal,#shareAppModal.sheet,#shareAppModal.sheet.open{
+ position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ border-radius:0!important;overflow:hidden!important;box-sizing:border-box!important;
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;
+ background:rgba(10,16,13,.58)!important;z-index:10005!important}
+#shareAppModal .saSheet{width:100%!important;max-width:560px!important;
+ max-height:94dvh!important;margin:0!important;box-sizing:border-box!important;
+ overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+ border-radius:28px 28px 0 0!important;
+ padding:10px 22px calc(18px + env(safe-area-inset-bottom,0px))!important;
+ background:var(--card,#fff)!important;color:var(--ink)!important;text-align:center}
+#shareAppModal .saGrab{width:44px;height:5px;border-radius:99px;
+ background:var(--line2,#ccc);margin:4px auto 14px}
+#shareAppModal h3{margin:0 0 5px;font-size:20px;font-weight:800}
+#shareAppModal .saSub{margin:0 auto 14px;max-width:400px;font-size:13.5px;
+ line-height:1.7;color:var(--muted)}
+#shareAppModal .saPoster{display:block;width:min(320px,82vw);height:auto;margin:0 auto 14px;
+ border-radius:20px;box-shadow:0 20px 44px -20px rgba(20,40,30,.45)}
+#shareAppModal .saMsg{min-height:0;margin:0;font-size:13px;font-weight:700;color:#1f6a4d}
+#shareAppModal .saMsg:not(:empty){min-height:20px;margin:0 0 10px}
+html[data-theme="dark"] #shareAppModal .saMsg{color:#8fd0ab}
+#shareAppModal .saBtns{display:flex;gap:10px}
+#shareAppModal .saBtns button{flex:1;min-height:50px;border-radius:16px!important;
+ font-size:14.5px!important;font-weight:800;cursor:pointer}
+#shareAppModal .saShare{border:none!important;color:#fff!important;
+ background:linear-gradient(135deg,#17352a,#1f6a4d)!important;
+ box-shadow:0 10px 22px -12px rgba(23,53,42,.7)!important}
+#shareAppModal .saSave,#shareAppModal .saCopy{
+ border:1.5px solid var(--line2,#ccc)!important;background:transparent!important;
+ color:var(--ink)!important;box-shadow:none!important}
+#shareAppModal .saOk{width:100%;min-height:46px;margin-top:10px;border:none!important;
+ background:none!important;color:var(--muted)!important;font-size:14.5px!important;
+ font-weight:700;box-shadow:none!important;cursor:pointer}
+body:has(#shareAppModal) #tabBar{display:none!important;visibility:hidden!important;
+ pointer-events:none!important}
+</style>
+<script>
+/* v364shareapp 分享海报: 二维码指向下载落地页(安卓最新包/苹果网页版) */
+(function(){
+"use strict";
+var DL="https://13352211783.github.io/yuanshanqing/download.html";
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+ ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+ ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function poster(){
+ var W=720,H=960,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ var ctx=cv.getContext("2d");
+ var g=ctx.createLinearGradient(0,0,W,H);
+ g.addColorStop(0,"#0e2f24");g.addColorStop(.55,"#1f6a4d");g.addColorStop(1,"#57a773");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ var sun=ctx.createRadialGradient(596,118,8,596,118,120);
+ sun.addColorStop(0,"rgba(255,233,184,.95)");sun.addColorStop(.45,"rgba(255,196,107,.55)");
+ sun.addColorStop(1,"rgba(255,196,107,0)");
+ ctx.fillStyle=sun;ctx.beginPath();ctx.arc(596,118,120,0,7);ctx.fill();
+ ctx.fillStyle="#ffc46b";ctx.beginPath();ctx.arc(596,118,44,0,7);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.16)";ctx.beginPath();
+ ctx.moveTo(0,300);ctx.lineTo(110,214);ctx.lineTo(210,262);ctx.lineTo(320,196);
+ ctx.lineTo(430,256);ctx.lineTo(540,220);ctx.lineTo(720,264);ctx.lineTo(720,960);
+ ctx.lineTo(0,960);ctx.closePath();ctx.fill();
+ ctx.textAlign="center";ctx.fillStyle="#fff";
+ ctx.font="700 27px sans-serif";
+ ctx.fillText("⛰ 为沈航学生做的校园助手",W/2,92);
+ ctx.font="800 92px sans-serif";ctx.fillText("远山青",W/2,196);
+ ctx.font="400 29px sans-serif";ctx.globalAlpha=.93;
+ ctx.fillText("扫码、课表、快递、用水、洗衣、证件",W/2,248);
+ ctx.fillText("火车票、机票、拼车和提醒，一个软件全搞定",W/2,292);
+ ctx.globalAlpha=1;
+ /* 二维码白卡 */
+ var cardX=110,cardY=336,cardW=500,cardH=500;
+ ctx.fillStyle="#fff";rr(ctx,cardX,cardY,cardW,cardH,36);ctx.fill();
+ var qr=null;
+ for(var t=4;t<=40&&!qr;t++){try{
+  var q=new QRCode(t,QRErrorCorrectLevel.M);q.addData(DL);q.make();qr=q;
+ }catch(e){}}
+ if(qr){
+  var n=qr.getModuleCount(),box=420,cell=box/n;
+  var ox=cardX+(cardW-box)/2,oy=cardY+40;
+  ctx.fillStyle="#111";
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)
+   if(qr.isDark(r,c))ctx.fillRect(ox+c*cell,oy+r*cell,Math.ceil(cell),Math.ceil(cell));
+ }
+ ctx.fillStyle="#17352a";ctx.font="800 30px sans-serif";
+ ctx.fillText("扫码下载远山青",W/2,cardY+cardH-24);
+ ctx.fillStyle="#fff";ctx.font="400 26px sans-serif";ctx.globalAlpha=.92;
+ ctx.fillText("安卓扫码下安装包 · 苹果扫码打开网页版",W/2,896);
+ ctx.font="400 20px sans-serif";ctx.globalAlpha=.75;
+ ctx.fillText("Designed by Binhao Liu",W/2,932);ctx.globalAlpha=1;
+ return cv;
+}
+function openShare(){
+ var old=document.getElementById("shareAppModal");if(old)old.remove();
+ var cv=poster(),dataUrl=cv.toDataURL("image/jpeg",.92);
+ var d=document.createElement("div");d.id="shareAppModal";d.className="sheet open";
+ d.innerHTML='<div class="saSheet" role="dialog" aria-label="分享远山青">'
+  +'<div class="saGrab"></div><h3>📤 分享远山青</h3>'
+  +'<p class="saSub">把这张图发给同学，扫码就能下载：安卓下最新版安装包，'
+  +'苹果打开网页版加到主屏幕。</p>'
+  +'<img class="saPoster" alt="远山青下载二维码" src="'+dataUrl+'">'
+  +'<p class="saMsg" id="saMsg"></p>'
+  +'<div class="saBtns"><button type="button" class="saShare">分享图片</button>'
+  +'<button type="button" class="saSave">保存到相册</button>'
+  +'<button type="button" class="saCopy">复制链接</button></div>'
+  +'<button type="button" class="saOk">知道了</button></div>';
+ document.body.appendChild(d);
+ var msgEl=d.querySelector("#saMsg");
+ function msg(t){msgEl.textContent=t;}
+ function b64(){return dataUrl.split(",")[1];}
+ d.querySelector(".saShare").onclick=function(){
+  try{
+   if(window.AndroidBridge&&AndroidBridge.shareImage){
+    var ok=AndroidBridge.shareImage(b64(),"分享远山青");
+    msg(ok?"选微信或 QQ，把图发给同学就行。（相册会留一份副本，不需要可删）"
+          :"分享失败，先保存到相册再发。");return;
+   }
+  }catch(e){}
+  if(navigator.share&&navigator.canShare){
+   cv.toBlob(function(blob){
+    var f=new File([blob],"远山青-分享二维码.jpg",{type:"image/jpeg"});
+    if(navigator.canShare({files:[f]}))
+     navigator.share({files:[f],title:"远山青",text:"扫码下载远山青 "+DL})
+      .catch(function(){});
+    else msg("这个环境不支持直接分享，先保存到相册再发。");
+   },"image/jpeg",.92);
+  }else msg("这个环境不支持直接分享，先保存到相册再发。");
+ };
+ d.querySelector(".saSave").onclick=function(){
+  try{
+   if(window.AndroidBridge&&AndroidBridge.saveImage){
+    var ok=AndroidBridge.saveImage(b64(),"远山青-分享二维码.jpg");
+    msg(ok?"已保存到相册（Pictures/远山青），发给同学扫码下载。"
+          :"保存失败，检查相册权限后重试。");return;
+   }
+  }catch(e){}
+  var a=document.createElement("a");a.href=dataUrl;
+  a.download="远山青-分享二维码.jpg";a.click();
+  msg("已开始下载分享图。");
+ };
+ d.querySelector(".saCopy").onclick=function(){
+  var text="远山青（为沈航学生做的校园助手）下载："+DL
+   +" 安卓扫码下安装包，苹果打开网页版加到主屏幕。";
+  function done(){msg("下载链接已复制，发给同学就行。");}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(text).then(done,function(){msg("复制失败，链接是 "+DL);});
+  else msg("复制失败，链接是 "+DL);
+ };
+ function close(){d.remove();}
+ d.querySelector(".saOk").onclick=close;
+ d.addEventListener("click",function(e){if(e.target===d)close();});
+}
+function ensureRow(){
+ var about=document.getElementById("setAbout");
+ if(!about)return false;
+ if(document.getElementById("shareAppRow"))return true;
+ var b=document.createElement("button");
+ b.type="button";b.id="shareAppRow";b.setAttribute("aria-label","分享远山青");
+ b.innerHTML='<span class="saIco"><svg viewBox="0 0 24 24">'
+  +'<path d="M12 15V4M8 7.5 12 3.5 16 7.5"/>'
+  +'<path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></span>'
+  +'<span class="saTxt"><b>分享远山青</b>'
+  +'<span>生成下载二维码海报，同学扫码就能装</span></span>'
+  +'<span class="saChev">›</span>';
+ b.onclick=openShare;
+ about.appendChild(b);
+ return true;
+}
+var tries=0;
+(function wait(){if(!ensureRow()&&++tries<120)setTimeout(wait,150);})();
+[600,1500,3000,5000].forEach(function(ms){setTimeout(ensureRow,ms);});
+var tab=document.querySelector('#tabBar .tabBtn[data-tab="mine"]');
+if(tab)tab.addEventListener("click",function(){setTimeout(ensureRow,140);});
+window.__shareApp={open:openShare};
+window.__v364shareapp=1;
 })();
 </script>
 

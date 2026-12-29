@@ -1,6 +1,6 @@
 {
-  "versionCode": 238,
-  "versionName": "19.89",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.89/yuanshanqing.apk",
-  "notes": "哈啰默认每15分钟提醒一次；费用分段算：前20分钟1.8元，超过后每30分钟加1.5元；版本更新记录页山景时间线新样子。"
+  "versionCode": 239,
+  "versionName": "19.90",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.90/yuanshanqing.apk",
+  "notes": "有火车票时不能隐藏了：有还没出发的车票时，火车票识别的隐藏按钮不显示；没有车票、删掉或过期后按钮回来。"
 }

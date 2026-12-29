@@ -1,8 +1,8 @@
 {
-  "versionCode": 313,
-  "versionName": "21.54",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.54/yuanshanqing.apk",
-  "notes": "拼车页面更紧凑了：去掉顶部标题卡片贴顶，出发地/目的地下拉选择，入口改名发布拼车，广场列表移到发布页右上角。",
-  "sha256": "18cc948e13e9422b367c85cd5170939eea89d68c4071dce7e27e4e1b49bb52c4",
+  "versionCode": 314,
+  "versionName": "21.55",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.55/yuanshanqing.apk",
+  "notes": "身份证正面裁完整了：按人脸推算整卡放宽，并与本地找到的卡边取更完整的一框，姓名栏不再被切。点检查更新可升。",
+  "sha256": "a44d86259c69dd1cacbe81199fccacfdb0094afaec661c2dcbb5c984d014cf1f",
   "size": 6099846
 }

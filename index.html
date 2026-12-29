@@ -22,7 +22,11 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.62";
+var WEB_VERSION="21.63";
+/* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
+   否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
+   body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
+try{localStorage.setItem("permGuideV148","1");}catch(e){}
 
 /* ---------- 基础工具 ---------- */
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -399,7 +403,7 @@ window.AndroidBridge={
   updateResidentStatus:function(){},
   residentStatus:function(){return JSON.stringify({notify:false,running:false});},
   /* 版本/更新: 网页版刷新即最新 */
-  appVersionInfo:function(){return JSON.stringify({versionCode:320,versionName:WEB_VERSION});},
+  appVersionInfo:function(){return JSON.stringify({versionCode:322,versionName:WEB_VERSION});},
   checkUpdate:function(){
     try{
       if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});
@@ -457,7 +461,11 @@ window.AndroidBridge={
 
 /* ---------- 网页版界面收尾 ---------- */
 function hideAndroidOnly(){
-  var ids=["widgetCard","widgetRestore","permGuide","keepGuide","exactAlarmGuide",
+  /* v359iostabbar 权限引导在网页版直接移除元素, 不能只display:none
+     (元素留DOM会触发:has规则藏底栏); 已打开过旧版的用户刷新即恢复 */
+  var pg=document.getElementById("permGuide");
+  if(pg)pg.remove();
+  var ids=["widgetCard","widgetRestore","keepGuide","exactAlarmGuide",
     "pinWidgetBtn","pinWidgetHint","courseWidgetBox","notifOpen","residentSwitch"];
   ids.forEach(function(id){
     var el=document.getElementById(id);
@@ -476,7 +484,8 @@ function installBanner(){
   var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
   var bar=document.createElement("div");
   bar.id="webInstallBanner";
-  bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;"+
+  /* v359iostabbar 提示条抬到底栏上方, 不再盖住底栏菜单 */
+  bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:9999;"+
     "background:rgba(20,32,26,.94);color:#fff;border-radius:18px;padding:14px 16px;"+
     "font-size:14px;line-height:1.55;box-shadow:0 12px 32px rgba(0,0,0,.28);backdrop-filter:blur(8px)";
   bar.innerHTML="<b>远山青网页版</b>　"+
@@ -2320,7 +2329,7 @@ body:has(#pinGuide.open) #tabBar,
 body:has(#noteDue.open) #tabBar,
 body:has(#certAuth) #tabBar,
 body:has(#certOverlay) #tabBar,
-body:has(#permGuide) #tabBar,
+/* v359iostabbar 权限引导隐藏时不连带藏底栏 */
 body:has(#qrOverlay) #tabBar,
 body:has(#scanOverlay.open) #tabBar{
  transform:translateY(140%);opacity:0;pointer-events:none}
@@ -24133,7 +24142,7 @@ body.v186sheetOpen #tabBar{display:none!important;visibility:hidden!important;
 body:has(#v169sheet.on) #tabBar,body:has(.v6sheet.open) #tabBar,
 body:has(#certPrivacyModal) #tabBar,body:has(#pinGuide.open) #tabBar,
 body:has(#noteDue.open) #tabBar,body:has(#certAuth) #tabBar,
-body:has(#certOverlay) #tabBar,body:has(#permGuide) #tabBar,
+body:has(#certOverlay) #tabBar,/* v359iostabbar 权限引导隐藏时不连带藏底栏 */
 body:has(#qrOverlay) #tabBar,body:has(#scanOverlay.open) #tabBar,
 body:has(#weekReportModal) #tabBar{
  display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -25084,11 +25093,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.62"; /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.63"; /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.63",date:"2026-12-29",title:"苹果网页版底栏回来了",items:[
+  "苹果手机打开网页版时，下面的菜单栏（首页、快捷、扫码、提醒、我的）之前会不见，只能停在首页。现在修好了，底栏正常显示，五个菜单都能点。",
+  "网页版顶部的「添加到主屏幕」提示也不再挡住底栏了。"]},
  {v:"21.62",date:"2026-12-29",title:"拼车选时间更简单了",items:[
   "发布拼车选出发时间，不再弹手机系统那个滚轮了，改成软件自己的面板：点「30分钟后」「1小时后」这种快捷按钮一下就选好，也可以点小时和分钟慢慢调。",
   "出发日期也一样，点「今天」「明天」「后天」就能选。苹果手机网页版也同步了这个改动。"]},

@@ -1,6 +1,6 @@
 {
-  "versionCode": 247,
-  "versionName": "19.98",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.98/yuanshanqing.apk",
-  "notes": "通知自动识别入口收小了：哈啰骑行卡里改成右边一行蓝色小字，没有边框，状态小圆点还在，点它打开设置。"
+  "versionCode": 248,
+  "versionName": "19.99",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.99/yuanshanqing.apk",
+  "notes": "添加证件弹窗最上面写清楚了：选图片，Tim 智能分类，自动填好名字，敏感证件自动上锁。"
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 310,
-  "versionName": "21.51",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.51/yuanshanqing.apk",
-  "notes": "机票识别来了：快捷页火车票下面新增机票识别，选截图识别航班、机场航站楼、起降时间、座位和登机口，倒计时并可加起飞前3小时提醒；火车票隐藏按钮一直显示。",
-  "sha256": "e7b31bd74ad18259d26ce09e72afb7129d7ec4c72f8373583ac83cc0a9d9d4e2",
-  "size": 6087558
+  "versionCode": 311,
+  "versionName": "21.52",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.52/yuanshanqing.apk",
+  "notes": "拼车互助联网了：快捷页新增联网拼车广场，可发布车找人/人找车、搜地点、复制联系方式；火车票机票提醒按钮点了有明确反馈。",
+  "sha256": "7e268c6777e4809d46d54684c9c76003c3ef93c0195182c033d306b9046b7593",
+  "size": 6091654
 }

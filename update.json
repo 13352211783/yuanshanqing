@@ -1,8 +1,8 @@
 {
-  "versionCode": 282,
-  "versionName": "21.23",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.23/yuanshanqing.apk",
-  "notes": "今日留意弹窗换浅彩虹配色，字看得清了；小条可以随便拖，松手吸到最近的边上藏好。",
-  "sha256": "e5b8af434c9b4b51e90dc238e502a6daf4f54bcb3c034096e056f7b14532d82e",
-  "size": 4089678
+  "versionCode": 283,
+  "versionName": "21.24",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.24/yuanshanqing.apk",
+  "notes": "Tim 提醒卡变彩虹色了；今日留意小条拖到左边松手不再跑回右边。",
+  "sha256": "f8fae1746f360cc9a405767e1d71f261c19d09b7767a7d8c0bcba14674feae82",
+  "size": 4093774
 }

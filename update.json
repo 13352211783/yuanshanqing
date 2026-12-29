@@ -1,8 +1,8 @@
 {
-  "versionCode": 315,
-  "versionName": "21.56",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.56/yuanshanqing.apk",
-  "notes": "身份证正面裁完整了，姓名栏不再被切；发布拼车右上角「广场列表」改名「去广场看看」。点检查更新可升。",
-  "sha256": "07a0ecb50f9bf59862ab3234adf65a8ec5b98eec93b1fc13c67d2ed7e2bf452a",
+  "versionCode": 316,
+  "versionName": "21.57",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.57/yuanshanqing.apk",
+  "notes": "天气恢复条到底部了：首页天气卡隐藏后，恢复条固定在整个页面最下边。",
+  "sha256": "3ee68494d500b8f244e2499047419c6479d1e593a33fe64d57397ddba1cfe54b",
   "size": 6099846
 }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 252,
-  "versionName": "20.3",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.3/yuanshanqing.apk",
-  "notes": "弹窗关闭按钮变圆了：更新弹窗右上角关闭叉改成真正的圆形，其他弹窗关闭按钮一起统一成圆形。"
+  "versionCode": 253,
+  "versionName": "20.4",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.4/yuanshanqing.apk",
+  "notes": "添加证件马上显示了：点确认添加后证件立即出现在列表里。洗衣提醒删清空统计、已开启改开关样式。设置声音改名声音与震动，音效和震动开关完全独立不联动。"
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 295,
-  "versionName": "21.36",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.36/yuanshanqing.apk",
-  "notes": "一键恢复显示按钮改小了：设置里「一键取消所有隐藏 · 恢复全部显示」改成无边框蓝色小字，靠右放，不容易误触。功能不变。",
-  "sha256": "725b2bdaec8a5ac7800d90c7c963fbb025032a298ce90a82789f326ace764c72",
-  "size": 4097949
+  "versionCode": 296,
+  "versionName": "21.37",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.37/yuanshanqing.apk",
+  "notes": "证件通会自动裁边了：添加证件自动裁掉四周空白，身份证、学生证更突出；微信好友码、付款码自动单独裁出纯二维码。裁不准保留原图。",
+  "sha256": "717db484c055589dc284fe287bc8bc4a6b3d13dff22b19b24006868d6b8c1537",
+  "size": 4102045
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 260,
-  "versionName": "21.1",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.1/yuanshanqing.apk",
-  "notes": "日夜切换整页同帧，不再上黑下白；Tim页高级排版配色，今日留意卡可折叠并记住状态。",
-  "sha256": "5eb8728633019045bab40861a1069cb8dd79a5bf402e6c95ba736bd853273fa0",
+  "versionCode": 261,
+  "versionName": "21.2",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.2/yuanshanqing.apk",
+  "notes": "Tim 发送按钮能一眼看清了：没输入灰色，打字或选图后渐变实心白箭头。「我的」页设置在最下、证件通在设置上方。",
+  "sha256": "8c71fb118dcb3138a93ed0623792f0595209557f75d3d08d97becbebf88f857e",
   "size": 4204366
 }

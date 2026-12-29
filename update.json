@@ -1,8 +1,8 @@
 {
-  "versionCode": 287,
-  "versionName": "21.28",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.28/yuanshanqing.apk",
-  "notes": "导入课表后询问是否添加到手机日程，同意自动按周次排进日历；六磁贴滑动闪退根治；删系统洗衣闹钟后台自动取消倒计时补强。",
-  "sha256": "cfc12704d6e7f89f40769eb7eaf958ada25f8eb24f01155aa83b43e58adff11f",
-  "size": 4102045
+  "versionCode": 288,
+  "versionName": "21.29",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.29/yuanshanqing.apk",
+  "notes": "删掉手机闹钟，提醒会跟着取消了：修好在手机时钟里删掉同步闹钟后，远山青里的洗衣倒计时、骑行、速记提醒没有自动取消的问题。",
+  "sha256": "22a8ac5b303262db49796e2d73826675e5c1e0567e3d4b1cfee1cdbbbc7e8d75",
+  "size": 4106141
 }

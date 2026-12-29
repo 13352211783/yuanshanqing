@@ -1,8 +1,8 @@
 {
-  "versionCode": 325,
-  "versionName": "21.66",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.66/yuanshanqing.apk",
-  "notes": "赞赏按钮横排、收款码页布局修复、证件通空图占位删除",
-  "sha256": "3b326bdfc0b7f1ad23d87e12322c32eb25ad463bae4f54ed40708979e6aa8f63",
-  "size": 6181840
+  "versionCode": 326,
+  "versionName": "21.67",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.67/yuanshanqing.apk",
+  "notes": "软件介绍换了个好位置：挪到设置最上面「关于远山青」整行，介绍页重新排版。",
+  "sha256": "26240920344e0cb360ee0c8f9517b25d8121e1ecc7161e7f64e60bf9f6ce30a4",
+  "size": 6185936
 }

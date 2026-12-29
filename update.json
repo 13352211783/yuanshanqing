@@ -1,8 +1,8 @@
 {
-  "versionCode": 271,
-  "versionName": "21.12",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.12/yuanshanqing.apk",
-  "notes": "关掉手机闹钟，提醒自己删：速记/洗衣/哈啰关系统闹钟自动删，日程一起清。",
-  "sha256": "09c8f924966d5ed3f0c8c1495f36c4cc0e928df6fc8f95739a3c2262146956d1",
+  "versionCode": 272,
+  "versionName": "21.13",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.13/yuanshanqing.apk",
+  "notes": "洗衣记录，选中更明显：洗衣提醒改名洗衣记录；全App胶囊选中统一深绿白粗字。",
+  "sha256": "ced162d1a193cfdba151bc500e3b4c464cf33fa94b7181be7446ec36f4645f19",
   "size": 4216654
 }

@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.71";
+var WEB_VERSION="21.72";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25093,11 +25093,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.71"; /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.72"; /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.72",date:"2026-12-29",title:"分享图更干净了",items:[
+  "分享远山青的图里，二维码下面的字删掉了，只留干净的二维码，扫起来更清楚。",
+  "分享弹窗的「保存到相册」按钮五个字排成一行，不再换行挤着。"]},
  {v:"21.71",date:"2026-12-29",title:"介绍页头图排对了",items:[
   "软件介绍页最上面的头图之前排错了：小徽标被挤成竖排，标题和说明挤在一行还被截断。现在徽标、标题、说明上下排整齐，一眼看清。"]},
  {v:"21.70",date:"2026-12-29",title:"介绍页头图整齐了",items:[
@@ -32635,13 +32638,11 @@ function poster(){
  }catch(e){}}
  if(qr){
   var n=qr.getModuleCount(),box=420,cell=box/n;
-  var ox=cardX+(cardW-box)/2,oy=cardY+40;
+  var ox=cardX+(cardW-box)/2,oy=cardY+(cardH-box)/2;
   ctx.fillStyle="#111";
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)
    if(qr.isDark(r,c))ctx.fillRect(ox+c*cell,oy+r*cell,Math.ceil(cell),Math.ceil(cell));
  }
- ctx.fillStyle="#17352a";ctx.font="800 30px sans-serif";
- ctx.fillText("扫码下载远山青",W/2,cardY+cardH-24);
  ctx.fillStyle="#fff";ctx.font="400 26px sans-serif";ctx.globalAlpha=.92;
  ctx.fillText("安卓扫码下安装包 · 苹果扫码打开网页版",W/2,896);
  ctx.font="400 20px sans-serif";ctx.globalAlpha=.75;
@@ -32758,6 +32759,13 @@ window.__v364shareapp=1;
  overflow:visible!important;text-overflow:clip!important}
 #appIntroModal .aiHead p{display:block!important;white-space:normal!important;
  overflow:visible!important;text-overflow:clip!important;opacity:.93!important}
+</style>
+
+
+<style id="v368sharebtn">
+/* v368sharebtn 分享弹窗按钮五字一行 */
+#shareAppModal .saBtns button{white-space:nowrap!important;padding:0 6px!important;
+ font-size:14px!important;min-width:0}
 </style>
 
 </body>

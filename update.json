@@ -1,6 +1,6 @@
 {
-  "versionCode": 249,
-  "versionName": "20.0",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.0/yuanshanqing.apk",
-  "notes": "添加证件更简单了：预设按钮删掉，选择图片按钮挪到最上面并美化，Tim 智能分类自动填名，敏感证件自动上锁。"
+  "versionCode": 250,
+  "versionName": "20.1",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.1/yuanshanqing.apk",
+  "notes": "Tim提醒卡右上角只留置顶；和Tim聊聊打开自动带提醒汇总总结；Tim页事项提醒卡融入聊天。"
 }

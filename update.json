@@ -1,8 +1,8 @@
 {
-  "versionCode": 300,
-  "versionName": "21.41",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.41/yuanshanqing.apk",
-  "notes": "微信码只裁二维码了：证件通添加微信好友码、付款码只留纯二维码，头像名字说明不带进来；圆点码也能裁，Tim认出后自动补裁；校园卡识别更准。",
-  "sha256": "2d8d367a958134ee194abcda45970c4f6e0f0221e4c254a22bfbdd49bbce717a",
-  "size": 4106141
+  "versionCode": 301,
+  "versionName": "21.42",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.42/yuanshanqing.apk",
+  "notes": "证件裁切让 Tim 先定位了：Tim 认名字的同时框出证件或二维码位置，再按框精裁贴紧边缘；校园卡只留卡本身，微信码只留二维码。",
+  "sha256": "01c2f0a3e93aea4dd9a99434c55ead8daea66b0e0964871655dda675c8709845",
+  "size": 4110237
 }

@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.64";
+var WEB_VERSION="21.65";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -17039,7 +17039,7 @@ renderChips(false);
 fab.onclick=function(){
  /* v345c 25 重要弹窗开着时不打开Tim盖住它(证件认证/全屏证件/速记到期等) */
  var blocking=["certAuth","certOverlay","certPrivacyModal","noteDue",
-  "pinGuide","updateModal","courseManageModal","versionLogModal","appIntroModal", /* v360appintro */
+  "pinGuide","updateModal","courseManageModal","versionLogModal","appIntroModal","donateModal", /* v361donate */ /* v360appintro */
   "notifModal","weekReportModal","permGuide","globalSearch"].some(function(id){
    var el=document.getElementById(id);if(!el||el.hidden)return false;
    var cs=getComputedStyle(el);
@@ -25093,11 +25093,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.64"; /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.65"; /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.65",date:"2026-12-29",title:"我的页多了赞赏",items:[
+  "「我的」页面多了一张「支持远山青」卡。如果这个软件帮到了你，可以自愿赞赏支持一下，点开是微信收款码，还能保存到相册再用微信扫。",
+  "完全自愿，不赞赏也一样用，全部功能照常免费。"]},
  {v:"21.64",date:"2026-12-29",title:"软件介绍进软件了",items:[
   "「我的 → 设置」里多了「软件介绍」，就在检查更新下面。点开能一次看清远山青的优点、每个功能怎么用，还有后台那些看不见但有用的用心。",
   "GitHub 仓库首页也同步放了同一份介绍，苹果网页版一样能看。"]},
@@ -25677,6 +25680,7 @@ var S=[
 ["权限引导","设置","mine","settingsCard","权限 开权限 相机 日历 通知读取","quanxian qx","🔑","permGuide","逐项开启需要的权限"],
 ["版本更新记录","设置","mine","versionLogBtn","更新记录 版本 历史 改了什么","banben gengxin bbjl","🧾","versionLog","每一版改了什么"],
 ["软件介绍","设置","mine","appIntroBtn","介绍 优点 功能说明 这是什么软件","ruanjianjieshao rjjs jieshao","⛰","appIntro","优点、每个功能和后台用心"], /* v360appintro */
+["赞赏支持","我的","mine","donateCard","赞赏 支持 打赏 收款码 请喝奶茶","zanshang zs zhichi dashang","🧡","donate","自愿支持远山青"], /* v361donate */
 ["检查更新","设置","mine","checkUpdateBtn","更新 新版本 升级 检查新版","jianchagengxin jcgx gengxin","⬆","","看看有没有新版本"]
 ];
 function dataEntries(){
@@ -25842,6 +25846,8 @@ if(e.act==="versionLog"){setTimeout(function(){
 if(window.__versionLog)window.__versionLog.open();},80);return;}
 if(e.act==="appIntro"){setTimeout(function(){ /* v360appintro */
 if(window.__appIntro)window.__appIntro.open();},80);return;}
+if(e.act==="donate"){setTimeout(function(){ /* v361donate */
+if(window.__donate)window.__donate.open();},80);return;}
 if(e.act==="permGuide"){setTimeout(function(){
 if(window.__showPermGuide)window.__showPermGuide(true);},80);return;}
 if(e.target==="carpoolCard"){ /* v349carpooltopdrag 搜索直达拼车广场 */
@@ -31251,6 +31257,8 @@ var STACK=[
    var c=el.querySelector(".vlClose,.vlOk");if(c)c.click();else el.remove();}],
  ["appIntroModal",function(el){ /* v360appintro */
    var c=el.querySelector(".aiOk");if(c)c.click();else el.remove();}],
+ ["donateModal",function(el){ /* v361donate */
+   var c=el.querySelector(".dnOk");if(c)c.click();else el.remove();}],
  ["notifModal",function(el){
    var c=el.querySelector(".nmClose");if(c)c.click();else el.remove();}],
  ["weekReportModal",function(el){
@@ -32142,6 +32150,134 @@ var tries=0;
 var tab=document.querySelector('#tabBar .tabBtn[data-tab="mine"]');
 if(tab)tab.addEventListener("click",function(){setTimeout(ensureEntry,120);});
 window.__appIntro={open:openIntro};
+})();
+</script>
+
+
+<style id="v361donate">
+/* v361donate 我的页赞赏卡 + 收款码弹窗: 温暖低调, 自愿支持 */
+#donateCard{position:relative;overflow:hidden;
+ background:linear-gradient(140deg,#fff7ed,#fff 55%,#ecfdf3)}
+html[data-theme="dark"] #donateCard{background:linear-gradient(140deg,#2a2118,#1c2420 60%,#16241c)}
+#donateCard .dnRow{display:flex;align-items:center;gap:14px}
+#donateCard .dnIco{flex:none;width:52px;height:52px;border-radius:17px;
+ display:flex;align-items:center;justify-content:center;font-size:26px;
+ background:linear-gradient(145deg,#ffb25e,#ff7a59);
+ box-shadow:0 10px 22px -10px rgba(255,122,89,.75),inset 0 1px 0 rgba(255,255,255,.5)}
+#donateCard .dnTxt{flex:1;min-width:0}
+#donateCard .dnTxt h2{margin:0 0 3px;padding-right:72px}
+#donateCard .dnTxt p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+#donateCard .dnBtn{flex:none;min-height:44px;padding:0 20px;border:none;
+ border-radius:999px;background:linear-gradient(135deg,#ff9a3d,#ff6b4a);
+ color:#fff;font-size:15px;font-weight:800;letter-spacing:.04em;
+ box-shadow:0 12px 24px -12px rgba(255,107,74,.85)}
+#donateCard .dnBtn:active{transform:scale(.96)}
+#donateModal{position:fixed;inset:0;z-index:10005;background:rgba(10,16,13,.58);
+ display:flex;align-items:flex-end;justify-content:center}
+#donateModal .dnSheet{background:var(--card,#fff);color:var(--ink);width:100%;
+ max-width:560px;max-height:94dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+ border-radius:28px 28px 0 0;padding:10px 24px calc(20px + env(safe-area-inset-bottom,0px));
+ animation:v194up .32s ease both;text-align:center}
+#donateModal .dnGrab{width:44px;height:5px;border-radius:99px;
+ background:var(--line2,#ccc);margin:4px auto 16px}
+#donateModal h3{margin:0 0 6px;font-size:20px;font-weight:800}
+#donateModal .dnSub{margin:0 auto 16px;max-width:400px;font-size:13.5px;
+ line-height:1.7;color:var(--muted)}
+#donateModal .dnQr{background:#fff;border:1.5px solid var(--line);
+ border-radius:22px;padding:14px;margin:0 auto 14px;max-width:340px;
+ box-shadow:0 16px 36px -20px rgba(20,40,30,.35)}
+#donateModal .dnQr img{display:block;width:100%;height:auto;border-radius:10px}
+#donateModal .dnTip{margin:0 auto 16px;max-width:400px;font-size:12.5px;
+ line-height:1.7;color:var(--muted)}
+#donateModal .dnMsg{min-height:20px;margin:0 0 10px;font-size:13px;
+ font-weight:700;color:#1f6a4d}
+html[data-theme="dark"] #donateModal .dnMsg{color:#8fd0ab}
+#donateModal .dnBtns{display:flex;gap:12px}
+#donateModal .dnSave{flex:1.4;min-height:50px;border:none;border-radius:16px;
+ background:linear-gradient(135deg,#12b76a,#07c160);color:#fff;
+ font-size:15px;font-weight:800}
+#donateModal .dnOk{flex:1;min-height:50px;border-radius:16px;
+ border:1.5px solid var(--line2,#ccc);background:transparent;
+ color:var(--ink);font-size:15px;font-weight:700}
+body:has(#donateModal) #tabBar{display:none!important;visibility:hidden!important;
+ pointer-events:none!important}
+</style>
+<script>
+/* v361donate 赞赏: 我的页卡片(证件通上方, 设置仍最下) + 收款码弹窗 */
+(function(){
+"use strict";
+var QR="img/donate-wechat.jpg";
+function openDonate(){
+ var old=document.getElementById("donateModal");if(old)old.remove();
+ var d=document.createElement("div");d.id="donateModal";d.className="sheet open";
+ d.innerHTML='<div class="dnSheet" role="dialog" aria-label="赞赏支持">'+
+  '<div class="dnGrab"></div>'+
+  '<h3>🧡 支持远山青</h3>'+
+  '<p class="dnSub">远山青是为沈航同学一个人慢慢打磨出来的。如果它帮到了你，'+
+  '可以自愿赞赏支持一下，多少都是一份心意；不赞赏也一样用，全部功能照常免费。</p>'+
+  '<div class="dnQr"><img src="'+QR+'" alt="微信收款码"></div>'+
+  '<p class="dnTip">用另一台手机微信扫一扫即可。本机赞赏：先点「保存收款码到相册」，'+
+  '再打开微信「扫一扫 → 相册」选这张图。</p>'+
+  '<p class="dnMsg" id="dnMsg"></p>'+
+  '<div class="dnBtns"><button type="button" class="dnSave">保存收款码到相册</button>'+
+  '<button type="button" class="dnOk">知道了</button></div></div>';
+ document.body.appendChild(d);
+ function close(){d.remove();}
+ d.addEventListener("click",function(e){if(e.target===d)close();});
+ d.querySelector(".dnOk").onclick=close;
+ d.querySelector(".dnSave").onclick=function(){
+  var msg=d.querySelector("#dnMsg");msg.textContent="正在保存…";
+  fetch(QR).then(function(r){return r.blob();}).then(function(blob){
+   var rd=new FileReader();
+   rd.onload=function(){
+    var b64=String(rd.result).split(",")[1]||"";
+    var ok=false;
+    try{
+     if(window.AndroidBridge&&AndroidBridge.saveImage)
+      ok=AndroidBridge.saveImage(b64,"远山青-微信收款码.jpg");
+    }catch(e){}
+    if(ok){msg.textContent="已保存到相册，去微信扫一扫选它就行，谢谢你的心意 🧡";return;}
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="远山青-微信收款码.jpg";a.click();
+    msg.textContent="已开始保存，保存好后去微信扫一扫选它，谢谢你的心意 🧡";
+   };
+   rd.onerror=function(){msg.textContent="保存失败，长按上面的收款码试试。";};
+   rd.readAsDataURL(blob);
+  }).catch(function(){msg.textContent="保存失败，长按上面的收款码试试。";});
+ };
+}
+function ensureCard(){
+ var mine=document.getElementById("panel-mine");
+ if(!mine)return false;
+ var card=document.getElementById("donateCard");
+ if(!card){
+  card=document.createElement("section");
+  card.className="card";card.id="donateCard";
+  card.innerHTML='<div class="dnRow"><div class="dnIco">🧡</div>'+
+   '<div class="dnTxt"><h2>支持远山青</h2>'+
+   '<p>如果这个软件帮到了你，可以自愿赞赏支持一下。完全自愿，不赞赏也一样用。</p></div>'+
+   '<button type="button" class="dnBtn" id="donateBtn">赞赏</button></div>';
+  card.querySelector("#donateBtn").onclick=openDonate;
+ }
+ /* 位置: 证件通上方(证件通仍紧贴设置); 证件通置顶时放设置上方 */
+ var cert=document.getElementById("certCard");
+ var settings=document.getElementById("settingsCard");
+ var pinned=false;
+ try{pinned=localStorage.getItem("minePin_certCard_V1")==="1";}catch(e){}
+ var anchor=(!pinned&&cert&&cert.parentNode===mine)?cert:
+   ((settings&&settings.parentNode===mine)?settings:null);
+ if(anchor){
+  if(card.parentNode!==mine||card.nextSibling!==anchor)
+   mine.insertBefore(card,anchor);
+ }else if(card.parentNode!==mine)mine.appendChild(card);
+ return true;
+}
+var tries=0;
+(function wait(){if(!ensureCard()&&++tries<80)setTimeout(wait,150);})();
+[400,900,1600,2600,4000].forEach(function(ms){setTimeout(ensureCard,ms);});
+var tab=document.querySelector('#tabBar .tabBtn[data-tab="mine"]');
+if(tab)tab.addEventListener("click",function(){setTimeout(ensureCard,160);});
+window.__donate={open:openDonate};
 })();
 </script>
 

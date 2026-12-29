@@ -1,8 +1,8 @@
 {
-  "versionCode": 297,
-  "versionName": "21.38",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.38/yuanshanqing.apk",
-  "notes": "证件自动起名修好了：选图后 Tim 自动认出并填好名字，识别时显示已等秒数；识别没回来就点确认，填好后自动保存。",
-  "sha256": "297a4ccd03a77f0edf114a63b070887041b87c7bbaea0c565662463f7a32888d",
-  "size": 4102045
+  "versionCode": 298,
+  "versionName": "21.39",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.39/yuanshanqing.apk",
+  "notes": "快捷页每个模块都能隐藏了：代取互助、科目事项、翻译加隐藏按钮，底部可恢复。证件通选图裁切后显示裁后图，没选图不再误显示识别中。",
+  "sha256": "7cc041e5116eb0dfa067124b819237a118513ec0eb725c4c55a533026ccfe533",
+  "size": 4106141
 }

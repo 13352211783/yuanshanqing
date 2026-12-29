@@ -1,8 +1,8 @@
 {
-  "versionCode": 275,
-  "versionName": "21.16",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.16/yuanshanqing.apk",
-  "notes": "Tim顶部空白删掉贴状态栏；自动总结消息隐藏不再冒充你问的；今日留意悬浮球贴边变细长条。",
-  "sha256": "2b7b1c6331027d0d1c4bc782dca3509f63fe4162a437f28b75138e1074e4c074",
+  "versionCode": 276,
+  "versionName": "21.17",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.17/yuanshanqing.apk",
+  "notes": "全局搜索取消在左、搜索框在右；含Tim顶部空白删除、自动总结消息隐藏、悬浮球贴边细长条。",
+  "sha256": "5ef8969815291113df23bc1d285f40658eb82fe4abc377534586ccff49f52aaf",
   "size": 4220750
 }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 241,
-  "versionName": "19.92",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.92/yuanshanqing.apk",
-  "notes": "停车位置上首页了：有记录时首页显示照片、备注和时间，没记录不显示。点击音效和点击震动拆成两个开关。"
+  "versionCode": 242,
+  "versionName": "19.93",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.93/yuanshanqing.apk",
+  "notes": "隐私说明变蓝字无边框并上移，哈啰骑行计时提醒标题一行显示。"
 }

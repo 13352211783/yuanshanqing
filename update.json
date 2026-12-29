@@ -1,8 +1,8 @@
 {
-  "versionCode": 276,
-  "versionName": "21.17",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.17/yuanshanqing.apk",
-  "notes": "全局搜索取消在左、搜索框在右；含Tim顶部空白删除、自动总结消息隐藏、悬浮球贴边细长条。",
-  "sha256": "5ef8969815291113df23bc1d285f40658eb82fe4abc377534586ccff49f52aaf",
+  "versionCode": 279,
+  "versionName": "21.20",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.20/yuanshanqing.apk",
+  "notes": "更新下载大小显示真实大小；今日留意小条换暮色配色、打开面板时隐藏；首页六个磁贴齐全了。",
+  "sha256": "a3076b20d5e0049b7122741738b3d4338bf90b7b158d7d3b2366fb642319cd6e",
   "size": 4220750
 }

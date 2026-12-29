@@ -1,8 +1,8 @@
 {
-  "versionCode": 273,
-  "versionName": "21.14",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.14/yuanshanqing.apk",
-  "notes": "今日留意变悬浮球了：吸在屏幕边上半隐藏，点开看事项，能拖动吸附。Tim顶部额头缩小，输入框贴底白边减小。",
-  "sha256": "1db71ca813d39d4dee80d5663ba11c250b38591b7ad1d45622569b882931f78e",
+  "versionCode": 275,
+  "versionName": "21.16",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.16/yuanshanqing.apk",
+  "notes": "Tim顶部空白删掉贴状态栏；自动总结消息隐藏不再冒充你问的；今日留意悬浮球贴边变细长条。",
+  "sha256": "2b7b1c6331027d0d1c4bc782dca3509f63fe4162a437f28b75138e1074e4c074",
   "size": 4220750
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 261,
-  "versionName": "21.2",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.2/yuanshanqing.apk",
-  "notes": "Tim 发送按钮能一眼看清了：没输入灰色，打字或选图后渐变实心白箭头。「我的」页设置在最下、证件通在设置上方。",
-  "sha256": "8c71fb118dcb3138a93ed0623792f0595209557f75d3d08d97becbebf88f857e",
+  "versionCode": 262,
+  "versionName": "21.3",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.3/yuanshanqing.apk",
+  "notes": "精确提醒权限已开就不再显示按钮，从系统设置返回自动隐藏。含21.2：Tim发送按钮可发态、我的页设置最下证件通在设置上方。",
+  "sha256": "f2dedd6dbf625a4afdb3c09904cb65de647231e26a3d7f26fb7a9a2f7ac4e848",
   "size": 4204366
 }

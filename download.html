@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>远山青 · 下载</title>
+<meta name="description" content="远山青 - 为沈航学生做的校园助手。安卓下载安装包，苹果用网页版添加到主屏幕。">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ background:#f6f5f2;color:#17352a;min-height:100dvh;
+ display:flex;align-items:center;justify-content:center;padding:22px}
+.card{width:100%;max-width:430px;background:#fff;border-radius:28px;overflow:hidden;
+ box-shadow:0 24px 60px -24px rgba(23,53,42,.35)}
+.head{position:relative;padding:34px 28px 44px;color:#fff;overflow:hidden;
+ background:linear-gradient(155deg,#0e2f24,#1f6a4d 58%,#57a773)}
+.sun{position:absolute;top:22px;right:34px;width:54px;height:54px;border-radius:50%;
+ background:radial-gradient(circle,#ffe9b8,#ffc46b 70%);
+ box-shadow:0 0 46px 14px rgba(255,196,107,.45)}
+.mtn{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:54px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11.5px;
+ font-weight:700;letter-spacing:.06em;background:rgba(255,255,255,.18);
+ border:1px solid rgba(255,255,255,.35)}
+h1{position:relative;font-size:34px;margin:14px 0 6px;letter-spacing:.04em}
+.sub{position:relative;font-size:14px;line-height:1.7;opacity:.93}
+.body{padding:24px 24px 28px}
+.btn{display:flex;align-items:center;gap:13px;width:100%;text-decoration:none;
+ padding:16px;border-radius:19px;margin-bottom:13px;border:1.5px solid #d8e2da;
+ color:#17352a;background:#fbfcfa}
+.btn.main{background:linear-gradient(135deg,#17352a,#1f6a4d);color:#fff;border:none;
+ box-shadow:0 14px 28px -14px rgba(23,53,42,.7)}
+.ico{flex:none;width:46px;height:46px;border-radius:15px;display:flex;
+ align-items:center;justify-content:center;font-size:23px;
+ background:rgba(31,106,77,.12)}
+.btn.main .ico{background:rgba(255,255,255,.18)}
+.btn b{display:block;font-size:16.5px}
+.btn span{display:block;margin-top:2px;font-size:12.5px;opacity:.75;line-height:1.55}
+.chev{margin-left:auto;font-size:22px;opacity:.55}
+.note{font-size:12.5px;line-height:1.75;color:#7a8a80;text-align:center;margin-top:6px}
+.foot{text-align:center;font-size:11px;letter-spacing:.14em;color:#9db0a4;padding:0 0 22px}
+</style>
+</head>
+<body>
+<div class="card">
+ <div class="head">
+  <span class="sun"></span>
+  <svg class="mtn" viewBox="0 0 640 54" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M0 54 L90 18 L170 42 L260 8 L350 38 L440 14 L530 40 L640 16 L640 54 Z" fill="rgba(255,255,255,.16)"/>
+   <path d="M0 54 L120 32 L230 48 L340 24 L470 46 L570 30 L640 42 L640 54 Z" fill="rgba(10,36,27,.35)"/>
+  </svg>
+  <span class="badge">⛰ 为沈航学生做的校园助手</span>
+  <h1>远山青</h1>
+  <p class="sub">扫码、课表、快递、用水、洗衣、证件、火车票、机票、拼车和提醒，一个软件全搞定。</p>
+ </div>
+ <div class="body">
+  <a class="btn main" id="androidBtn"
+     href="https://github.com/13352211783/yuanshanqing/releases/latest/download/yuanshanqing.apk">
+   <span class="ico">⬇️</span>
+   <span><b>安卓手机 · 下载安装</b><span>最新版安装包，下载后点开安装即可</span></span>
+   <span class="chev">›</span>
+  </a>
+  <a class="btn" id="iosBtn" href="./">
+   <span class="ico">🍎</span>
+   <span><b>苹果手机 · 打开网页版</b><span>Safari 打开后点「分享 → 添加到主屏幕」</span></span>
+   <span class="chev">›</span>
+  </a>
+  <p class="note" id="hint">安卓安装时如提示未知来源，允许安装即可。<br>苹果不用下载，网页版加到主屏幕就像 App 一样用。</p>
+ </div>
+ <p class="foot">Designed by Binhao Liu</p>
+</div>
+<script>
+var ua=navigator.userAgent||"";
+if(/iPhone|iPad|iPod/i.test(ua)){
+ document.getElementById("iosBtn").classList.add("main");
+ document.getElementById("androidBtn").classList.remove("main");
+ document.getElementById("hint").innerHTML="苹果不用下载：点上面打开网页版，<br>再点 Safari「分享 → 添加到主屏幕」。";
+}
+</script>
+</body>
+</html>

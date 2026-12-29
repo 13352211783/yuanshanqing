@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.63";
+var WEB_VERSION="21.64";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -17039,7 +17039,7 @@ renderChips(false);
 fab.onclick=function(){
  /* v345c 25 重要弹窗开着时不打开Tim盖住它(证件认证/全屏证件/速记到期等) */
  var blocking=["certAuth","certOverlay","certPrivacyModal","noteDue",
-  "pinGuide","updateModal","courseManageModal","versionLogModal",
+  "pinGuide","updateModal","courseManageModal","versionLogModal","appIntroModal", /* v360appintro */
   "notifModal","weekReportModal","permGuide","globalSearch"].some(function(id){
    var el=document.getElementById(id);if(!el||el.hidden)return false;
    var cs=getComputedStyle(el);
@@ -25093,11 +25093,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.63"; /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.64"; /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.64",date:"2026-12-29",title:"软件介绍进软件了",items:[
+  "「我的 → 设置」里多了「软件介绍」，就在检查更新下面。点开能一次看清远山青的优点、每个功能怎么用，还有后台那些看不见但有用的用心。",
+  "GitHub 仓库首页也同步放了同一份介绍，苹果网页版一样能看。"]},
  {v:"21.63",date:"2026-12-29",title:"苹果网页版底栏回来了",items:[
   "苹果手机打开网页版时，下面的菜单栏（首页、快捷、扫码、提醒、我的）之前会不见，只能停在首页。现在修好了，底栏正常显示，五个菜单都能点。",
   "网页版顶部的「添加到主屏幕」提示也不再挡住底栏了。"]},
@@ -25673,6 +25676,7 @@ var S=[
 ["后台保活","设置","mine","setKeepAlive","保活 自启动 电池 通知权限 后台","houtaibaohuo htby ziqidong","🔋","","通知识别不被系统杀掉"],
 ["权限引导","设置","mine","settingsCard","权限 开权限 相机 日历 通知读取","quanxian qx","🔑","permGuide","逐项开启需要的权限"],
 ["版本更新记录","设置","mine","versionLogBtn","更新记录 版本 历史 改了什么","banben gengxin bbjl","🧾","versionLog","每一版改了什么"],
+["软件介绍","设置","mine","appIntroBtn","介绍 优点 功能说明 这是什么软件","ruanjianjieshao rjjs jieshao","⛰","appIntro","优点、每个功能和后台用心"], /* v360appintro */
 ["检查更新","设置","mine","checkUpdateBtn","更新 新版本 升级 检查新版","jianchagengxin jcgx gengxin","⬆","","看看有没有新版本"]
 ];
 function dataEntries(){
@@ -25779,7 +25783,7 @@ var PARENT_CARD={certPrivacyLink:"certCard",certAddBtn:"certCard",
  setAppearance:"settingsCard",setSound:"settingsCard",
  setResident:"settingsCard",setRestoreAll:"settingsCard",
  setKeepAlive:"settingsCard",checkUpdateBtn:"settingsCard",
- versionLogBtn:"settingsCard"};
+ versionLogBtn:"settingsCard",appIntroBtn:"settingsCard"}; /* v360appintro */
 function restoreHidden(target){
 try{
 var parent=PARENT_CARD[target]||"";
@@ -25836,6 +25840,8 @@ if(e.act==="tim"){setTimeout(function(){
 var f=document.getElementById("aiFab");if(f)f.click();},80);return;}
 if(e.act==="versionLog"){setTimeout(function(){
 if(window.__versionLog)window.__versionLog.open();},80);return;}
+if(e.act==="appIntro"){setTimeout(function(){ /* v360appintro */
+if(window.__appIntro)window.__appIntro.open();},80);return;}
 if(e.act==="permGuide"){setTimeout(function(){
 if(window.__showPermGuide)window.__showPermGuide(true);},80);return;}
 if(e.target==="carpoolCard"){ /* v349carpooltopdrag 搜索直达拼车广场 */
@@ -31243,6 +31249,8 @@ var STACK=[
  ["qrOverlay",function(el){el.click();if(el.parentNode)el.remove();}],
  ["versionLogModal",function(el){
    var c=el.querySelector(".vlClose,.vlOk");if(c)c.click();else el.remove();}],
+ ["appIntroModal",function(el){ /* v360appintro */
+   var c=el.querySelector(".aiOk");if(c)c.click();else el.remove();}],
  ["notifModal",function(el){
    var c=el.querySelector(".nmClose");if(c)c.click();else el.remove();}],
  ["weekReportModal",function(el){
@@ -32059,6 +32067,81 @@ function watch(){
 var tries=0;
 (function go(){watch();if(!mo&&++tries<80)setTimeout(go,200);})();
 [400,1200,2600].forEach(function(ms){setTimeout(watch,ms);});
+})();
+</script>
+
+
+<style id="v360appintro">
+/* v360appintro 软件介绍: 设置页蓝色小字入口 + 全屏介绍页(同版本记录风格) */
+#updateVersionWrap .uvFoot{flex-wrap:wrap}
+#appIntroBtn{width:auto!important;min-height:32px!important;padding:4px 2px!important;
+ border:none!important;background:none!important;box-shadow:none!important;border-radius:0!important;
+ color:#2f6fd0!important;font-size:12.5px!important;font-weight:600!important;
+ margin-left:auto;text-align:right}
+html[data-theme="dark"] #appIntroBtn{color:#7db3f2!important}
+#appIntroModal{position:fixed;inset:0;z-index:10004;background:rgba(10,16,13,.55);
+ display:flex;align-items:flex-end;justify-content:center}
+#appIntroModal .aiSheet{background:var(--card,#fff);color:var(--ink);width:100%;
+ max-width:640px;height:100dvh;max-height:100dvh;display:flex;
+ flex-direction:column;overflow:hidden;animation:v194up .32s ease both}
+#appIntroModal .aiHead{position:relative;flex:none;
+ padding:calc(24px + env(safe-area-inset-top,0px)) 24px 18px;color:#fff;
+ background:linear-gradient(150deg,#123c2e,#1f6a4d 65%,#4c956c)}
+#appIntroModal .aiHead h3{margin:0 0 5px;font-size:21px;font-weight:800}
+#appIntroModal .aiHead p{margin:0;font-size:13px;line-height:1.6;opacity:.9}
+#appIntroModal .aiBody{overflow-y:auto;-webkit-overflow-scrolling:touch;
+ padding:10px 22px 18px;min-height:0;font-size:14.5px;line-height:1.8;color:var(--ink2)}
+#appIntroModal .aiBody h2{font-size:18px;color:var(--ink);margin:26px 0 8px;
+ padding-bottom:6px;border-bottom:2px solid #1f6a4d}
+#appIntroModal .aiBody h3{font-size:16px;color:var(--ink);margin:20px 0 6px}
+#appIntroModal .aiBody h4{font-size:15px;color:#1f6a4d;margin:16px 0 4px}
+html[data-theme="dark"] #appIntroModal .aiBody h4{color:#8fd0ab}
+#appIntroModal .aiBody p{margin:6px 0}
+#appIntroModal .aiBody ul{margin:6px 0;padding-left:19px}
+#appIntroModal .aiBody li{margin:4px 0}
+#appIntroModal .aiBody hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+#appIntroModal .aiQuote{color:var(--muted);font-weight:600}
+#appIntroModal .aiFoot{flex:none;padding:12px 22px calc(16px + env(safe-area-inset-bottom,0px));
+ border-top:1px solid var(--line)}
+#appIntroModal .aiOk{width:100%;min-height:50px;border-radius:16px;border:none;
+ background:#17352a;color:#fff;font-size:15.5px;font-weight:700}
+body:has(#appIntroModal) #tabBar{display:none!important;visibility:hidden!important;
+ pointer-events:none!important}
+</style>
+<script>
+/* v360appintro 软件介绍页: 内容与 GitHub README 同一份文稿 */
+(function(){
+"use strict";
+var INTRO_HTML="<p class=\"aiQuote\">为沈航学生做的校园助手</p>\n<p class=\"aiQuote\">Designed by Binhao Liu</p>\n<h2>一句话介绍</h2>\n<p>远山青把沈航学生每天都要用的扫码、课表、快递、用水、洗衣、骑行、证件、火车票、机票、拼车和提醒，收进一个打开就能用的软件里。能直达的直接打开，不能直达的就扫原码、开原链接，不绕弯子，也不糊弄。</p>\n<p>它不是把一堆功能堆在一起，而是按沈航学生的真实一天来排：早上看课表和天气，出门扫哈啰，上课打开学习通、雨课堂，洗澡用用水码，取快递看单号，洗衣服开 U 净，回家看火车票、机票，拼车去车站和机场。每个功能都尽量少点一步、少记一件事。</p>\n<hr>\n<h2>一、远山青的优点</h2>\n<h3>1. 专为沈航学生做，不是通用模板</h3>\n<ul>\n<li>天气定位到沈北、沈航附近，不是随便一个城市天气。</li>\n<li>拼车出发地就是沈航南门、西南门、北门，三个校门还照着真实校门的样子画了插画，一眼能分清。</li>\n<li>拼车目的地围绕沈阳北站、沈阳站、桃仙机场，也能自己填其他地点。</li>\n<li>课表、用水码、U 净洗衣、哈啰骑行、学习通、雨课堂，都是沈航学生每天真会碰到的事。</li>\n</ul>\n<h3>2. 打开快，常用的都在手边</h3>\n<ul>\n<li>首页六个官方图标磁贴：哈啰、学习通、雨课堂、U 净、微信、支付宝。</li>\n<li>哈啰、支付宝能直达扫码；微信打开首页；学习通、雨课堂、U 净没有公开直达办法时，就老老实实打开首页，或者扫原码后打开原链接。</li>\n<li>底部中间是扫码按钮，任何页面都能一键扫。</li>\n<li>桌面小组件能把扫码和下一节课放到手机桌面，不用先进软件。</li>\n</ul>\n<h3>3. 每个模块都能按自己的习惯排</h3>\n<ul>\n<li>模块可以置顶、隐藏，长按拖动还能和另一个模块互换位置，顺序会记住。</li>\n<li>不常用的藏起来，常用的放前面；藏错了能在底部恢复条或设置里一键恢复全部显示。</li>\n<li>全局搜索能搜功能，也能搜自己的课表、证件名、快递、科目、速记和车票，支持别名和拼音。</li>\n<li>外观有白天、夜间、跟随系统和按时间自动切换；点击声音和震动可以分别开关。</li>\n</ul>\n<h3>4. 提醒不是只在软件里响</h3>\n<ul>\n<li>速记、洗衣、骑行等提醒会同步到手机闹钟和日程，软件关了也能收到。</li>\n<li>完成或删除提醒时，同步的闹钟和日程也会一起清掉。</li>\n<li>在手机时钟里删掉同步闹钟，软件会尽量识别并自动取消对应提醒。</li>\n<li>Tim 还能听懂“明天下午两点半提醒我去北区”这种话，直接帮你建提醒。</li>\n</ul>\n<h3>5. 截图不用自己抄，Tim 帮你认</h3>\n<ul>\n<li>课表可以拍照、选相册、选 PDF、打字导入，Tim 自动整理成课程。</li>\n<li>火车票、机票选一张截图，Tim 自动提取车次、航班、站点、机场、时间、座位等信息，并倒计时。</li>\n<li>快递单号可以从通知、剪贴板、截图或手动输入进来。</li>\n<li>证件选图后 Tim 自动分类、起名字，敏感证件自动上锁。</li>\n<li>翻译支持中文、英文、日文互译，也能识图翻译。</li>\n</ul>\n<h3>6. 证件放在手机里，尽量安全</h3>\n<ul>\n<li>身份证、校园卡、银行卡等敏感证件自动上锁，图片加密保存，查看要指纹或密码。</li>\n<li>微信好友码、收款码这类常用码不用锁，打开就能出示，还会自动裁成纯二维码。</li>\n<li>证件图会自动裁掉桌面和截图边框，尽量只留整张卡或纯二维码。</li>\n<li>切到后台会重新上锁，锁屏通知不露敏感内容。</li>\n</ul>\n<h3>7. 安卓和苹果都能用</h3>\n<ul>\n<li>安卓版是完整版，提醒、闹钟、日程、小组件、通知识别都齐。</li>\n<li>苹果手机用网页版，Safari 打开后添加到主屏幕，像 App 一样点开用。</li>\n<li>拼车广场安卓和网页版是同一个联网广场，两边发的拼车互相能看到。</li>\n<li>安卓版在软件里就能检查更新，覆盖安装，数据保留。</li>\n</ul>\n<h3>8. 一直在按真实反馈改</h3>\n<ul>\n<li>从最初只有几个扫码入口，到现在一百多个版本记录，每一版改了什么都用直白的话写在软件里。</li>\n<li>很多细节都是真机用出来的：按钮点没反应要有文字反馈，选中状态要一眼看清，隐藏恢复条要放页面最下边，时间选择要简单，校门要画得像真校门。</li>\n<li>发现 bug 会集中审计、逐项修，不只修表面。</li>\n</ul>\n<hr>\n<h2>二、每个功能介绍</h2>\n<h3>首页</h3>\n<h4>Tim 提醒卡</h4>\n<p>打开首页先看今天最要紧的事：下一节课、科目截止、火车票、机票、快递、速记、洗衣和骑行状态，Tim 会汇总成一张提醒卡。紧急事项会用更醒目的颜色标出来，不用自己逐个模块翻。</p>\n<h4>一键打开 App</h4>\n<p>六个官方图标磁贴整齐排好，点一下打开对应软件。哈啰、支付宝直达扫码，省去先开软件再找扫码按钮。每个磁贴都能单独置顶，常用的放最前面。</p>\n<h4>中间扫码</h4>\n<p>底部中间绿色扫码按钮随时打开相机。扫到已知平台的码会打开原链接，扫到可疑链接会先提醒防骗，不会闷头跳转。剪贴板里有链接时也会提示打开。</p>\n<h4>快递查询</h4>\n<p>快递单号可以自动从通知识别，也可以粘贴、截图识别或手动添加。能看状态和取件信息，查物流时复制单号并打开菜鸟，方便粘贴查询。预计送达按真实日期算，不会每天自己往后顺延。</p>\n<h4>我的用水码</h4>\n<p>洗澡用的 8 位用水码存在首页，点开就能看、能改，长按复制。没填时不预置别人的码，清空保存就真的清空。</p>\n<h4>沈阳天气</h4>\n<p>显示沈北、沈航附近的温度、天气、风力和穿衣参考，数据带来源和更新时间。旧缓存会明确标成旧数据，不会冒充今天的天气。天气卡隐藏后，恢复条固定在页面最下边，不占上面位置。</p>\n<h4>桌面小组件引导</h4>\n<p>首页有小组件引导，教你把扫码和课表放到桌面。已经添加成功后引导会自动隐藏，不一直占地方。</p>\n<h4>火车票小卡和停车卡</h4>\n<p>有未出发的火车票时，首页会出现小卡提醒行程；记了临时停车位置时，也会在首页显示，方便找车。没有这些事时不出现，不占地方。</p>\n<h3>快捷页</h3>\n<h4>发布拼车 / 拼车广场</h4>\n<p>快捷页右上角是「发布拼车」。可以发布车找人、人找车：出发地选沈航南门、西南门、北门，目的地选沈阳北站、沈阳站、桃仙机场或其他地点，再选日期、时间、空座或人数、价格、联系方式和备注。</p>\n<p>点「去广场看看」能看大家发布的拼车，可以按车找人、人找车筛选，也可以搜地点，复制联系方式联系对方。自己的发布可以删除，过期的自动不显示。广场是联网的，安卓和苹果网页版都能看到同一批拼车，不用登录。</p>\n<p>出发前请自行核对对方身份，不要提前转账。联系方式会公开给打开广场的同学，只填愿意公开的微信号或手机号。</p>\n<h4>代取互助</h4>\n<p>找人代取快递或外卖时，不用手打一大段话。选好取件地点、柜号、送到哪里、报酬和预计送达，软件实时生成分享图，微信好友码会自动裁成纯二维码放进去。可以一键分享、保存到相册或复制文字版。最多支持多个单号一起发。</p>\n<h4>科目事项</h4>\n<p>每门课的考试、作业、老师要求和截止时间分开记。快到期会在 Tim 提醒和推荐问题里出现。输入没保存时页面刷新也不会把你打的字弄丢。</p>\n<h4>火车票识别</h4>\n<p>选一张 12306 截图，Tim 自动识别车次、出发站、到达站、时间、座位和检票口，存下来倒计时。改签后重新识别，只保留新票。可以一键加出发前提醒到日程，也能直接打开 12306。火车票模块可以隐藏，首页小卡和 Tim 提醒还会独立提醒行程，不怕忘。</p>\n<h4>机票识别</h4>\n<p>和火车票一样的用法：选航司或订票软件截图，Tim 识别航班号、航司、机场、航站楼、起降时间、座位、舱位、登机口和值机柜台，跨天到达会单独标日期。联程多段可以一起存，改签只留新票。可以加起飞前提醒，也能隐藏模块。</p>\n<h4>翻译</h4>\n<p>中文、英文、日文互译，可以打字，也可以识图。适合看英文通知、课件和日常句子，不用再切到别的翻译软件。</p>\n<h3>提醒页</h3>\n<h4>速记提醒</h4>\n<p>随手记一件事，选好时间，到点提醒。速记会同步手机闹钟和日程，软件关了也能响。也可以直接在 Tim 里说“明天早上八点提醒我带身份证”，Tim 帮你建好。</p>\n<h4>下一节课</h4>\n<p>上课前 30 分钟内会出现下一节课卡片，告诉你课程、时间和地点。太早不出现，不占地方；不想看可以关掉这次提醒。</p>\n<h4>U 净洗衣倒计时</h4>\n<p>开始洗衣服后计时，告诉你还剩多久、什么时候取。计时中误触会先确认，不会一下把时间重置。洗完会有提示。</p>\n<h4>哈啰骑行计时</h4>\n<p>骑哈啰时计时，提醒你骑了多久、费用怎么算：前 20 分钟 1.8 元，之后每 30 分钟 1.5 元。每 15 分钟提醒一次，避免忘了还车。开通知自动识别后，开锁和还车能自动开始、停止计时。</p>\n<h4>洗衣记录</h4>\n<p>记录每次打开 U 净的时间，能看上次洗衣、最近记录和常用时段。可以设置隔几天提醒洗衣服，太久没洗会提醒“该洗衣服啦”。默认隐藏，需要时再打开。</p>\n<h4>临时停车位置</h4>\n<p>把车停在哪拍张照、写句备注记下来，回来找车时打开就能看。清除记录要确认，不会误删。</p>\n<h3>我的页</h3>\n<h4>课程表</h4>\n<p>课表可以拍照、选相册、选 PDF、打字或用分享码导入，Tim 自动整理。按周查看，拖动周次滑杆看第几周的课，设为当前周后每周一自动往后走。单双周、指定周次的课都能正确显示，下一节课和桌面小组件也按周算。</p>\n<p>导入后会问要不要加到手机日程，同意就自动生成每周重复的日程，带地点和课前提醒。课表还能生成分享码发给同学，同学扫码或粘贴就能导入。</p>\n<h4>本周校园报告</h4>\n<p>周日第一次打开会提醒看本周报告，汇总这一周的课、提醒、洗衣、骑行等情况。周一自动隐藏，平时不占地方。</p>\n<h4>证件通</h4>\n<p>证件和二维码都放在这里：身份证、校园卡、学生证、银行卡、微信好友码、支付宝收款码等。选图后 Tim 自动分类、起名字，敏感证件自动上锁，常用码不用锁。</p>\n<p>图片会自动裁切：二维码只留纯二维码，证件尽量只留整张卡，裁掉桌面和截图边框。添加时能预览裁好的样子，确认后再保存。正反面都能存，点开全屏看，二维码会自动调亮方便扫，敏感证件不会调亮。长按删除，名字可以改，身份证名字不乱改。</p>\n<h4>设置</h4>\n<p>设置在我的页最下面：外观、点击声音、震动、常驻通知、后台保活、权限引导、一键恢复全部显示、检查更新、版本更新记录和软件介绍都在这里。</p>\n<p>检查更新会告诉你新版本多大，下载有进度，可以取消，下载完直接安装。版本更新记录用直白的话写每一版改了什么。软件介绍就是这一页，把每个功能和背后的用心一次说清。</p>\n<h3>Tim 智能助手</h3>\n<p>顶栏点「和 Tim 聊聊」打开 Tim。Tim 能聊天、识图、解题、翻译、整理课表、识别车票机票、给证件分类，也能帮你设提醒。</p>\n<p>打开 Tim 时，它会先把重要提醒汇总好，不用你再问一遍。推荐问题会根据你的下一节课、科目截止、车票、快递、速记、天气和时间变化，不是一直固定那几句；不喜欢可以点「换一换」。</p>\n<p>今日留意悬浮球可以拖到左右两侧变成细条，也可以悬浮在中间，点开看今天要留意的事，不挡正常聊天。</p>\n<h3>全局搜索</h3>\n<p>顶栏放大镜打开全局搜索，取消按钮在左边，方便左手。能搜功能、设置，也能搜自己的课程、证件名、快递、科目、速记和车票。只有一个准确结果时直接跳过去并高亮，多个结果就列出来让你选。隐藏的模块搜到后会自动恢复显示。</p>\n<h3>桌面小组件</h3>\n<p>扫码小组件和课表小组件可以放到手机桌面。扫码小组件点一下直接打开扫码，课表小组件看下一节课。样式和软件图标统一，彩虹点缀，桌面上一眼能找到。</p>\n<hr>\n<h2>三、后台有意义的修改和技术亮点</h2>\n<p>这一部分是用户平时看不见、但决定软件好不好用、稳不稳的地方。</p>\n<h3>1. 能直达才直达，不逆向、不冒充登录</h3>\n<p>远山青只用公开的打开方式：哈啰、支付宝用公开扫码入口，微信打开首页，学习通、雨课堂、U 净没有公开直达办法时就打开首页或扫原码开原链接。软件不逆向别的软件、不套用别人的登录状态、不模拟登录教务或购物账号。边界说清，不拿“好像能用”糊弄人。</p>\n<h3>2. 首页磁贴是原生层，不是网页图片糊弄</h3>\n<p>首页六个磁贴做成了原生层叠在页面上，滚动时和页面同帧移动，不错位、不变白、不闪。底栏和扫码按钮有防误触保护，弹窗打开时磁贴不会浮到上面抢点击。软件还请求 120Hz 显示，滑动更顺，但不牺牲画质。</p>\n<h3>3. 证件裁切植入了本地人脸模型</h3>\n<p>证件自动裁切不是只靠猜边框。软件里植入了本地人脸检测模型（BlazeFace + TensorFlow Lite），在手机本地运行，不联网、不保存人脸模板。模型先找到照片里的人脸位置，再结合卡片边缘推算整张卡的位置，校园卡、身份证这类带照片的证件能裁得更完整。</p>\n<p>同时还有多套本地找卡方法互相校验：边缘覆盖、长宽比、留边、并集取整。原则是宁可多留一点背景，也不切掉卡面。二维码则单独定位，只裁纯二维码。</p>\n<h3>4. 敏感证件真加密，不是简单藏起来</h3>\n<p>敏感证件图片用 AES-256-GCM 加密保存，密钥再用密码和指纹分别保护。查看要解锁，切后台自动重新上锁，解密失败不会静默删图，密码保存失败会明确报错并回滚。网页版没有指纹时，密码加密仍然是真加密，格式和安卓版一致。</p>\n<h3>5. 提醒三重保险，删闹钟也能同步</h3>\n<p>提醒同时建软件内提醒、手机闹钟和日程，关软件、锁屏也能收到。完成或删除时三处一起清。</p>\n<p>更难的是反过来：在手机时钟里删掉同步闹钟，软件要知道。安卓只公开“下一个闹钟”，软件用多信号判断：时钟应用的闹钟记录、系统下一个闹钟变化、提醒是否消失，多次确认后才取消，避免误删。设定后有保护期，确认有延迟，都是为了不误取消。</p>\n<h3>6. 拼车广场无账号联网</h3>\n<p>拼车广场基于公共 MQTT 服务器，不用注册、不用登录、不用自建服务器。打开软件就订阅广场，别人发布实时出现；每条拼车是一条保留消息，关掉再打开也能拿到全部。安卓和苹果网页版共用同一个广场。发布有条数和频率限制，过期自动不显示，自己的发布可以删除。</p>\n<p>代价也说清：公共通道没有实名审核，联系方式公开，所以界面里明确提醒核对身份、不要提前转账，作者对后果不负责。</p>\n<h3>7. 天气用沈航坐标和气象模型</h3>\n<p>天气不是随便查一个城市，而是用沈航附近坐标和中国气象局 GRAPES 模型数据，带来源和更新时间，十分钟缓存。拿不到新数据时明确标旧缓存，不冒充实时。</p>\n<h3>8. Tim 短任务关掉深度思考，快很多</h3>\n<p>课表、证件、快递、车票、翻译这类“看图抄信息”的任务，不需要长篇思考。软件对这些短任务关掉深度思考并限制输出长度，课表识别从几分钟降到几秒；正常聊天保留思考，回答质量不降。识别有进度、已等秒数和重试，不让用户干等。</p>\n<h3>9. 更新包四重校验</h3>\n<p>软件内检查更新不是下个包就装。下载前校验来源和大小，下载后校验文件指纹、包名、版本号和签名，防止下错包、装旧包或被替换。更新清单带真实大小，下载进度显示真实兆数。GitHub 上只保留最新版本，历史版本清理，版本更新历史单独成文档。</p>\n<h3>10. 做过整轮 bug 审计</h3>\n<p>软件做过一百多项的静态审计，修了扫码注入、链接防骗、分享码上限、保存失败假成功、改签换错票、旧票变明年、快递日期顺延、返回键关弹窗、渲染崩溃白屏、磁贴误触、悬浮球出界、更新超时等一整批问题。原则是：保存失败就如实说失败，不显示假成功；数据宁可提示确认，也不静默删。</p>\n<h3>11. 网页版是离线可用的 PWA</h3>\n<p>苹果网页版不是一张宣传页，而是把同一套界面适配到 Safari：添加到主屏幕后像 App 一样打开，打开过一次后没网也能进界面。扫码在网页内解码，证件密码加密照常，加日程生成日历文件，拼车和安卓同广场。限制也写清：网页版提醒只在打开时响，没有小组件、通知识别和指纹，重要行程建议加日程。</p>\n<h3>12. 每个细节都按真机反馈磨</h3>\n<ul>\n<li>选中胶囊改成深绿高亮，一眼看清选没选。</li>\n<li>按钮点了没反应不行，必须有文字反馈，比如提醒按钮会变「已加出发提醒」。</li>\n<li>搜索取消放左边，Tim 清空退出放左边，照顾左手习惯。</li>\n<li>空状态不占地方，卡片留白收紧，隐藏恢复条放最下边。</li>\n<li>下拉选择不用系统菜单，改成软件自己的底部面板，校门、车站、机场都有图标和说明。</li>\n<li>时间选择不用复杂滚轮，点「30 分钟后」「明天」一下选好。</li>\n<li>版本记录只用直白的话，不用术语糊弄用户。</li>\n</ul>\n<hr>\n<h2>四、怎么用、怎么更新</h2>\n<ul>\n<li><strong>安卓</strong>：安装远山青后，在「我的 → 设置 → 检查更新」就能更新，覆盖安装，数据保留。</li>\n<li><strong>苹果</strong>：用 Safari 打开网页版，点「分享 → 添加到主屏幕」，以后从桌面图标打开。</li>\n<li><strong>第一次用</strong>：按权限引导开需要的权限就行，不想开的可以跳过；小组件、通知识别、后台保活都是可选的，开了更方便，不开也能用主要功能。</li>\n<li><strong>数据</strong>：课表、证件、速记等主要存在自己手机里。换手机或卸载前请注意，本地数据不会自动跟过去；重要行程建议同步到日程。</li>\n</ul>\n<h2>五、边界和说明</h2>\n<ul>\n<li>远山青是为沈航学生做的校园助手，不是学校官方软件，也不冒充任何平台。</li>\n<li>学习通、雨课堂、U 净等没有公开直达入口的功能，只能打开首页或扫原码开原链接，这是平台限制，不会用逆向或冒充登录去绕。</li>\n<li>拼车广场基于公共 MQTT 服务器，出发前请自行核对对方身份，本作者对产生的一切后果概不负责。不要提前转账，不要填身份证号、学号等敏感信息。</li>\n<li>Tim 识别结果请自己核对一遍，尤其是课表教室、车票时间、证件名字，识别错了可以手动改。</li>\n<li>软件介绍、版本更新记录和更新入口都在「我的 → 设置」里，随时能看。</li>\n</ul>\n<hr>\n<p>*远山青 · 为沈航学生做的校园助手**Designed by Binhao Liu*</p>";
+function openIntro(){
+ var old=document.getElementById("appIntroModal");if(old)old.remove();
+ var d=document.createElement("div");d.id="appIntroModal";d.className="sheet open";
+ d.innerHTML='<div class="aiSheet" role="dialog" aria-label="软件介绍">'+
+  '<div class="aiHead"><h3>软件介绍</h3><p>远山青 · 为沈航学生做的校园助手，优点、每个功能和后台用心，一次说清。</p></div>'+
+  '<div class="aiBody">'+INTRO_HTML+'</div>'+
+  '<div class="aiFoot"><button type="button" class="aiOk">知道了</button></div></div>';
+ document.body.appendChild(d);
+ function close(){d.remove();}
+ d.addEventListener("click",function(e){if(e.target===d)close();});
+ d.querySelector(".aiOk").onclick=close;
+}
+function ensureEntry(){
+ if(document.getElementById("appIntroBtn"))return true;
+ var foot=document.querySelector("#updateVersionWrap .uvFoot");
+ if(!foot)return false;
+ var b=document.createElement("button");
+ b.type="button";b.id="appIntroBtn";b.textContent="软件介绍";
+ b.onclick=openIntro;
+ var vl=document.getElementById("versionLogEntry");
+ if(vl&&vl.parentNode===foot)foot.insertBefore(b,vl);else foot.appendChild(b);
+ return true;
+}
+var tries=0;
+(function wait(){if(!ensureEntry()&&++tries<80)setTimeout(wait,150);})();
+[400,900,1600,2600,4000].forEach(function(ms){setTimeout(ensureEntry,ms);});
+var tab=document.querySelector('#tabBar .tabBtn[data-tab="mine"]');
+if(tab)tab.addEventListener("click",function(){setTimeout(ensureEntry,120);});
+window.__appIntro={open:openIntro};
 })();
 </script>
 

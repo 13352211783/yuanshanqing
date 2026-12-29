@@ -1,8 +1,8 @@
 {
-  "versionCode": 296,
-  "versionName": "21.37",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.37/yuanshanqing.apk",
-  "notes": "证件通会自动裁边了：添加证件自动裁掉四周空白，身份证、学生证更突出；微信好友码、付款码自动单独裁出纯二维码。裁不准保留原图。",
-  "sha256": "717db484c055589dc284fe287bc8bc4a6b3d13dff22b19b24006868d6b8c1537",
+  "versionCode": 297,
+  "versionName": "21.38",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.38/yuanshanqing.apk",
+  "notes": "证件自动起名修好了：选图后 Tim 自动认出并填好名字，识别时显示已等秒数；识别没回来就点确认，填好后自动保存。",
+  "sha256": "297a4ccd03a77f0edf114a63b070887041b87c7bbaea0c565662463f7a32888d",
   "size": 4102045
 }

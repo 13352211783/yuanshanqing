@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.66";
+var WEB_VERSION="21.67";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25093,11 +25093,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.66"; /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.67"; /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.67",date:"2026-12-29",title:"软件介绍换了个好位置",items:[
+  "「软件介绍」不再挤在检查更新下面的小字里了，挪到「我的 → 设置」最上面，做成一整行「关于远山青」，一眼就能找到，点起来也方便。",
+  "点开的介绍页面也重新排版了：顶部有青山头图，下面有快捷导航，优点、功能、后台用心分卡片看，不再是一大篇挤在一起的字。"]},
  {v:"21.66",date:"2026-12-29",title:"赞赏按钮排整齐了",items:[
   "「支持远山青」卡上的「赞赏」和「隐藏」两个按钮改成左右横排，和其他模块一样大，不再上下叠着。",
   "点开赞赏的收款码页面布局也修好了，整页贴合屏幕，收款码和按钮都完整显示。",
@@ -32356,6 +32359,161 @@ var tries=0;(function wait(){
  else if(++tries<80)setTimeout(wait,150);
 })();
 [600,1500,3000].forEach(function(ms){setTimeout(clean,ms);});
+})();
+</script>
+
+
+<style id="v363introplace">
+/* v363introplace 软件介绍入口: 设置卡顶部「关于」整行, 不再挤检查更新小字行 */
+#updateVersionWrap #appIntroBtn{display:none!important}
+#setAbout{margin:2px 0 6px}
+#appIntroRow{display:flex!important;align-items:center;gap:13px;width:100%!important;
+ box-sizing:border-box;text-align:left;min-height:68px;padding:13px 15px!important;
+ border-radius:19px!important;border:1.5px solid var(--line2)!important;
+ background:linear-gradient(135deg,rgba(31,106,77,.10),rgba(76,149,108,.05) 55%,transparent),var(--card2)!important;
+ color:var(--ink)!important;box-shadow:none!important;cursor:pointer;
+ -webkit-tap-highlight-color:transparent}
+#appIntroRow:active{transform:scale(.985)}
+#appIntroRow .aiIco{flex:none;width:46px;height:46px;border-radius:15px;
+ display:flex;align-items:center;justify-content:center;color:#fff;
+ background:linear-gradient(150deg,#123c2e,#1f6a4d 60%,#4c956c);
+ box-shadow:0 10px 20px -10px rgba(23,53,42,.65),inset 0 1px 0 rgba(255,255,255,.35)}
+#appIntroRow .aiIco svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:1.7;
+ stroke-linecap:round;stroke-linejoin:round}
+#appIntroRow .aiTxt{flex:1;min-width:0}
+#appIntroRow .aiTxt b{display:block;font-size:16px;font-weight:800;line-height:1.3}
+#appIntroRow .aiTxt span{display:block;margin-top:2px;font-size:12.5px;line-height:1.55;
+ color:var(--muted);font-weight:400}
+#appIntroRow .aiChev{flex:none;color:var(--muted);font-size:22px;font-weight:300;line-height:1}
+/* 介绍页: 遮罩去通用.sheet限宽限高(同赞赏弹窗根因), 整页贴合 */
+#appIntroModal,#appIntroModal.sheet,#appIntroModal.sheet.open{
+ position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ border-radius:0!important;overflow:hidden!important;box-sizing:border-box!important;
+ display:flex!important;align-items:stretch!important;justify-content:center!important;
+ background:rgba(10,16,13,.55)!important;z-index:10004!important}
+#appIntroModal .aiSheet{width:100%!important;max-width:640px!important;
+ height:100dvh!important;max-height:100dvh!important;margin:0!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;border-radius:0!important;
+ background:var(--bg,#f6f5f2)!important;color:var(--ink)!important}
+#appIntroModal .aiHead{position:relative;flex:none;overflow:hidden;color:#fff;
+ padding:calc(26px + env(safe-area-inset-top,0px)) 24px 30px!important;
+ background:linear-gradient(155deg,#0e2f24,#1f6a4d 58%,#57a773)!important}
+#appIntroModal .aiHead .aiSun{position:absolute;top:18px;right:30px;width:52px;height:52px;
+ border-radius:50%;background:radial-gradient(circle,#ffe9b8,#ffc46b 70%);
+ box-shadow:0 0 44px 14px rgba(255,196,107,.45);opacity:.95}
+#appIntroModal .aiHead .aiMtn{position:absolute;left:0;right:0;bottom:-2px;width:100%;
+ height:52px;display:block}
+#appIntroModal .aiHead .aiBadge{position:relative;display:inline-flex;align-items:center;
+ gap:6px;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:700;
+ letter-spacing:.06em;background:rgba(255,255,255,.18);
+ border:1px solid rgba(255,255,255,.35);color:#fff}
+#appIntroModal .aiHead h3{position:relative;margin:12px 0 5px!important;
+ font-size:27px!important;font-weight:800;letter-spacing:.02em}
+#appIntroModal .aiHead p{position:relative;margin:0!important;max-width:88%;
+ font-size:13.5px!important;line-height:1.65;opacity:.93}
+#appIntroModal .aiNav{flex:none;display:flex;gap:8px;overflow-x:auto;
+ padding:12px 18px 10px;scrollbar-width:none;
+ background:var(--bg,#f6f5f2);border-bottom:1px solid var(--line)}
+#appIntroModal .aiNav::-webkit-scrollbar{display:none}
+#appIntroModal .aiNav button{flex:none;min-height:34px;padding:0 15px!important;
+ border-radius:999px!important;border:1.5px solid var(--line2)!important;
+ background:var(--card,#fff)!important;color:var(--ink)!important;
+ font-size:13px!important;font-weight:700;box-shadow:none!important;cursor:pointer}
+#appIntroModal .aiNav button:active{transform:scale(.95)}
+#appIntroModal .aiBody{flex:1;overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+ min-height:0;padding:16px 18px 22px!important;font-size:14.5px;line-height:1.8;
+ color:var(--ink2);scroll-behavior:smooth}
+#appIntroModal .aiBody .aiQuote{display:none!important}
+#appIntroModal .aiBody h2{font-size:18.5px!important;color:var(--ink)!important;
+ margin:26px 0 12px!important;padding:0 0 9px!important;
+ border-bottom:2.5px solid #1f6a4d!important;scroll-margin-top:14px}
+#appIntroModal .aiBody h2:first-of-type{margin-top:4px!important}
+#appIntroModal .aiBody h3{font-size:15.5px!important;color:var(--ink)!important;
+ margin:18px 0 7px!important;padding:11px 14px 0;
+ background:var(--card,#fff);border:1.5px solid var(--line);
+ border-bottom:none;border-radius:16px 16px 0 0}
+#appIntroModal .aiBody h3+ul,#appIntroModal .aiBody h3+p{
+ background:var(--card,#fff);border:1.5px solid var(--line);border-top:none;
+ border-radius:0 0 16px 16px;margin:0!important;padding:2px 14px 12px 32px}
+#appIntroModal .aiBody h3+p{padding-left:14px}
+#appIntroModal .aiBody h4{font-size:14.5px!important;color:#1f6a4d!important;
+ margin:16px 0 4px!important}
+html[data-theme="dark"] #appIntroModal .aiBody h4{color:#8fd0ab!important}
+#appIntroModal .aiBody p{margin:7px 0!important}
+#appIntroModal .aiBody ul{margin:7px 0!important;padding-left:20px}
+#appIntroModal .aiBody li{margin:5px 0!important}
+#appIntroModal .aiBody li::marker{color:#1f6a4d}
+#appIntroModal .aiBody hr{border:none;border-top:1px solid var(--line);margin:24px 0!important}
+#appIntroModal .aiFoot{flex:none;padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px))!important;
+ border-top:1px solid var(--line);background:var(--bg,#f6f5f2)}
+#appIntroModal .aiOk{width:100%;min-height:52px;border-radius:16px!important;border:none!important;
+ background:linear-gradient(135deg,#17352a,#1f6a4d)!important;color:#fff!important;
+ font-size:15.5px!important;font-weight:800;box-shadow:0 10px 22px -12px rgba(23,53,42,.7)!important}
+</style>
+<script>
+/* v363introplace 入口挪设置顶部「关于」整行 + 介绍页头图/导航注入 */
+(function(){
+"use strict";
+var MTN='<svg class="aiMtn" viewBox="0 0 640 52" preserveAspectRatio="none" aria-hidden="true">'
+ +'<path d="M0 52 L90 18 L170 40 L260 8 L350 36 L440 14 L530 38 L640 16 L640 52 Z" fill="rgba(255,255,255,.16)"/>'
+ +'<path d="M0 52 L120 30 L230 46 L340 22 L470 44 L570 28 L640 40 L640 52 Z" fill="rgba(10,36,27,.35)"/></svg>';
+function decorate(){
+ var modal=document.getElementById("appIntroModal");
+ if(!modal||modal.__v363)return;
+ modal.__v363=1;
+ var head=modal.querySelector(".aiHead"),body=modal.querySelector(".aiBody");
+ if(head){
+  head.insertAdjacentHTML("afterbegin",
+   '<span class="aiSun" aria-hidden="true"></span>'+MTN+
+   '<span class="aiBadge">⛰ 远山青 · 软件介绍</span>');
+  var h3=head.querySelector("h3");if(h3)h3.textContent="关于远山青";
+ }
+ if(body&&head){
+  var nav=document.createElement("div");nav.className="aiNav";
+  var secs=[["一句话","一句话"],["优点","一、"],["每个功能","二、"],
+            ["后台用心","三、"],["怎么用","四、"],["说明","五、"]];
+  var h2s=body.querySelectorAll("h2");
+  secs.forEach(function(sec){
+   var target=null;
+   h2s.forEach(function(h){if(!target&&h.textContent.indexOf(sec[1])===0)target=h;});
+   if(!target)return;
+   var b=document.createElement("button");b.type="button";b.textContent=sec[0];
+   b.onclick=function(){target.scrollIntoView({behavior:"smooth",block:"start"});};
+   nav.appendChild(b);
+  });
+  if(nav.children.length)head.parentNode.insertBefore(nav,body);
+  body.scrollTop=0;
+ }
+}
+new MutationObserver(decorate).observe(document.body,{childList:true});
+function ensureRow(){
+ var card=document.getElementById("settingsCard");
+ if(!card)return false;
+ if(document.getElementById("appIntroRow"))return true;
+ var g=document.createElement("div");g.className="setGroup";g.id="setAbout";
+ g.innerHTML='<p class="setGroupTitle"><svg viewBox="0 0 24 24">'
+  +'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>关于</p>'
+  +'<button type="button" id="appIntroRow" aria-label="软件介绍">'
+  +'<span class="aiIco"><svg viewBox="0 0 24 24">'
+  +'<path d="M3 19 9 8l4 6 3-4 5 9Z"/><circle cx="17.5" cy="5.5" r="1.8"/></svg></span>'
+  +'<span class="aiTxt"><b>关于远山青 · 软件介绍</b>'
+  +'<span>优点、每个功能怎么用，还有后台那些看不见的用心</span></span>'
+  +'<span class="aiChev">›</span></button>';
+ var first=card.querySelector(".setGroup");
+ if(first)card.insertBefore(g,first);else card.appendChild(g);
+ g.querySelector("#appIntroRow").onclick=function(){
+  if(window.__appIntro&&window.__appIntro.open)window.__appIntro.open();
+ };
+ return true;
+}
+var tries=0;
+(function wait(){if(!ensureRow()&&++tries<100)setTimeout(wait,150);})();
+[500,1200,2400,4000].forEach(function(ms){setTimeout(ensureRow,ms);});
+var tab=document.querySelector('#tabBar .tabBtn[data-tab="mine"]');
+if(tab)tab.addEventListener("click",function(){setTimeout(ensureRow,120);});
+window.__v363introplace=1;
 })();
 </script>
 

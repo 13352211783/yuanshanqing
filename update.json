@@ -1,6 +1,6 @@
 {
-  "versionCode": 250,
-  "versionName": "20.1",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.1/yuanshanqing.apk",
-  "notes": "Tim提醒卡右上角只留置顶；和Tim聊聊打开自动带提醒汇总总结；Tim页事项提醒卡融入聊天。"
+  "versionCode": 251,
+  "versionName": "20.2",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.2/yuanshanqing.apk",
+  "notes": "代取快递数量加减按钮改真圆形。"
 }

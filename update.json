@@ -1,8 +1,8 @@
 {
-  "versionCode": 269,
-  "versionName": "21.10",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.10/yuanshanqing.apk",
-  "notes": "洗衣提醒卡更紧凑了，功能不减；停车清除记录改小字居中。",
-  "sha256": "2d29e8028b21c9571b8981d1f1202d86dd4599907103d3309d7fa2d36f9d8d7d",
+  "versionCode": 270,
+  "versionName": "21.11",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.11/yuanshanqing.apk",
+  "notes": "圆点微信码也能认了：多策略识别裁切。洗衣提醒卡更紧凑，停车清除记录改小字居中。",
+  "sha256": "2d85620f53f0ea2416900d6809e1fd713fc890842add32ff0343dc41d29a57c9",
   "size": 4212558
 }

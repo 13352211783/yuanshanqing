@@ -1,8 +1,8 @@
 {
-  "versionCode": 316,
-  "versionName": "21.57",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.57/yuanshanqing.apk",
-  "notes": "天气恢复条到底部了：首页天气卡隐藏后，恢复条固定在整个页面最下边。",
-  "sha256": "3ee68494d500b8f244e2499047419c6479d1e593a33fe64d57397ddba1cfe54b",
+  "versionCode": 317,
+  "versionName": "21.58",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.58/yuanshanqing.apk",
+  "notes": "机票识别卡片最下面的留白缩小了，按钮下面不再空一大截。",
+  "sha256": "9dcb3f66b644b4ead6addadeaac41f2b4ba3a2c1a5f9f44ebbd926d94cdccd1f",
   "size": 6099846
 }

@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.65";
+var WEB_VERSION="21.66";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25093,11 +25093,15 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.65"; /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.66"; /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.66",date:"2026-12-29",title:"赞赏按钮排整齐了",items:[
+  "「支持远山青」卡上的「赞赏」和「隐藏」两个按钮改成左右横排，和其他模块一样大，不再上下叠着。",
+  "点开赞赏的收款码页面布局也修好了，整页贴合屏幕，收款码和按钮都完整显示。",
+  "证件通里没有证件时，那块空图占位删掉了，「添加证件」按钮直接上移，卡片更紧凑。"]},
  {v:"21.65",date:"2026-12-29",title:"我的页多了赞赏",items:[
   "「我的」页面多了一张「支持远山青」卡。如果这个软件帮到了你，可以自愿赞赏支持一下，点开是微信收款码，还能保存到相册再用微信扫。",
   "完全自愿，不赞赏也一样用，全部功能照常免费。"]},
@@ -32278,6 +32282,80 @@ var tries=0;
 var tab=document.querySelector('#tabBar .tabBtn[data-tab="mine"]');
 if(tab)tab.addEventListener("click",function(){setTimeout(ensureCard,160);});
 window.__donate={open:openDonate};
+})();
+</script>
+
+
+<style id="v362donatefix">
+/* v362donatefix 赞赏卡: 赞赏钮与隐藏钮横排(同64x28, 赞赏right:88 隐藏right:16),
+   橙色不被通用button样式刷白; 收款码弹窗遮罩层去通用.sheet限宽限高 */
+#donateCard .dnTxt h2{padding-right:152px!important}
+#donateCard .dnBtn{position:absolute!important;top:16px!important;right:88px!important;
+ z-index:4;margin:0!important;width:64px!important;min-width:64px!important;max-width:64px!important;
+ height:28px!important;min-height:28px!important;max-height:28px!important;
+ padding:0!important;font-size:12px!important;line-height:28px!important;text-align:center;
+ border:none!important;border-radius:99px!important;
+ background:linear-gradient(135deg,#ff9a3d,#ff6b4a)!important;color:#fff!important;
+ font-weight:800!important;letter-spacing:.04em;cursor:pointer;overflow:visible!important;
+ display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;
+ -webkit-tap-highlight-color:transparent;
+ box-shadow:0 8px 18px -10px rgba(255,107,74,.85)!important}
+#donateCard .dnBtn::after{content:"";position:absolute;left:-4px;right:-4px;top:-8px;bottom:-8px}
+#donateCard .dnBtn:active{transform:scale(.94)}
+#donateModal{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ border-radius:0!important;overflow:hidden!important;box-sizing:border-box!important;
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;
+ background:rgba(10,16,13,.58)!important;z-index:10005!important}
+#donateModal .dnSheet{width:100%!important;max-width:560px!important;
+ max-height:94dvh!important;margin:0!important;box-sizing:border-box!important;
+ overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+ border-radius:28px 28px 0 0!important;
+ padding:10px 22px calc(18px + env(safe-area-inset-bottom,0px))!important;
+ background:var(--card,#fff)!important;color:var(--ink)!important;text-align:center}
+#donateModal .dnQr{max-width:min(300px,80vw)!important;margin:0 auto 12px!important;padding:12px!important}
+#donateModal .dnSub{margin:0 auto 12px!important}
+#donateModal .dnTip{margin:0 auto 12px!important}
+#donateModal .dnMsg{min-height:0!important;margin:0!important}
+#donateModal .dnMsg:not(:empty){min-height:20px!important;margin:0 0 10px!important}
+#donateModal .dnBtns{display:flex!important;gap:12px!important}
+#donateModal .dnSave{flex:1.4!important;min-height:50px!important;border:none!important;
+ border-radius:16px!important;background:linear-gradient(135deg,#12b76a,#07c160)!important;
+ color:#fff!important;font-size:15px!important;font-weight:800!important;box-shadow:none!important}
+#donateModal .dnOk{flex:1!important;min-height:50px!important;border-radius:16px!important;
+ border:1.5px solid var(--line2,#ccc)!important;background:transparent!important;
+ color:var(--ink)!important;font-size:15px!important;font-weight:700!important;box-shadow:none!important}
+</style>
+<script>window.__v362donatefix=1;</script>
+
+
+<style id="v362bcertempty">
+/* v362bcertempty 证件通空图占位删除, 添加按钮上移 */
+#certList .emptyState{display:none!important}
+#certList:empty{display:none!important}
+#certCard #certAddRow{margin-top:10px!important}
+.certItem .thumb img[src=""],.certItem .thumb img:not([src]){display:none!important}
+</style>
+<script>
+/* v362bcertempty 清掉空状态节点与空图项占位(不删证件数据) */
+(function(){
+"use strict";
+function clean(){
+ var box=document.getElementById("certList");if(!box)return;
+ box.querySelectorAll(".emptyState").forEach(function(e){e.remove();});
+ box.querySelectorAll(".certItem").forEach(function(it){
+  var imgs=it.querySelectorAll(".thumb img");
+  if(imgs.length&&Array.prototype.every.call(imgs,function(im){
+   var src=im.getAttribute("src")||"";
+   return !src||src==="data:,"||src==="about:blank";}))it.remove();
+ });
+}
+var tries=0;(function wait(){
+ var box=document.getElementById("certList");
+ if(box){clean();new MutationObserver(clean).observe(box,{childList:true,subtree:true});}
+ else if(++tries<80)setTimeout(wait,150);
+})();
+[600,1500,3000].forEach(function(ms){setTimeout(clean,ms);});
 })();
 </script>
 

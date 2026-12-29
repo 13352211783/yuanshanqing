@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.61";
+var WEB_VERSION="21.62";
 
 /* ---------- 基础工具 ---------- */
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -23611,6 +23611,13 @@ window.__homeTrain={refresh:refresh,place:place};
   c.hour=d.getHours();c.min=Math.round(d.getMinutes()/5)*5%60;c.empty=false;}};}
  function clockPreset(h,m,label,dayOff){return {t:label,apply:function(c){
   c.hour=h;c.min=m;if(dayOff!=null)c.dayOff=dayOff;c.empty=false;}};}
+ function cpRelPreset(mins,label){return {t:label,apply:function(c){ /* v358cptime */
+  var d=new Date(Date.now()+mins*60000);
+  c.dayOff=Math.max(0,offOf(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())));
+  c.hour=d.getHours();c.min=Math.ceil(d.getMinutes()/5)*5%60;c.empty=false;
+  var de=document.getElementById("cpDate");
+  if(de&&c.dayOff>0){de.value=dateStr(c.dayOff);
+   de.dispatchEvent(new Event("change",{bubbles:true}));}}};}
 
  var CONFIGS=[
   {id:"pkEta",kind:"time",title:"预计送达时间",optional:true,
@@ -23621,6 +23628,11 @@ window.__homeTrain={refresh:refresh,place:place};
    label:function(v){return v?"提醒："+v.slice(5).replace("T"," "):"点选提醒时间";},
    presets:[relPreset(30,"30分钟后"),relPreset(60,"1小时后"),relPreset(180,"3小时后"),
             clockPreset(20,0,"今晚8点",0),clockPreset(8,0,"明早8点",1)]},
+  {id:"cpTime",kind:"time",title:"出发时间",optional:false, /* v358cptime */
+   label:function(v){return v?"出发 "+v:"点选出发时间";},
+   presets:[cpRelPreset(30,"30分钟后"),cpRelPreset(60,"1小时后"),
+            cpRelPreset(120,"2小时后"),clockPreset(8,0,"早上8点"),
+            clockPreset(18,0,"晚上6点")]},
   {id:"courseTime",kind:"time",title:"上课时间",optional:false,
    label:function(v){return "上课 "+(v||"08:00");},
    presets:[clockPreset(8,0,"第1节 08:00"),clockPreset(10,0,"第2节 10:00"),
@@ -23684,13 +23696,15 @@ window.__homeTrain={refresh:refresh,place:place};
    if(el){cfg.follow=(cfg.id!=="courseTime");enhanceInput(el,cfg);}
   });
   document.querySelectorAll('input[type="date"]').forEach(function(el){
-   enhanceInput(el,{kind:"date",title:"事项日期",optional:true,follow:false,
-    label:function(v){return v?"日期 "+v.slice(5):"选日期（可选）";},presets:[
+   var isCp=el.id==="cpDate"; /* v358cptime */
+   enhanceInput(el,{kind:"date",title:isCp?"出发日期":"事项日期",
+    optional:!isCp,follow:false,
+    label:function(v){return v?"日期 "+v.slice(5):(isCp?"点选出发日期":"选日期（可选）");},presets:[
      {t:"今天",apply:function(c){c.dayOff=0;c.empty=false;}},
      {t:"明天",apply:function(c){c.dayOff=1;c.empty=false;}},
+     {t:"后天",apply:function(c){c.dayOff=2;c.empty=false;}},
      {t:"3天后",apply:function(c){c.dayOff=3;c.empty=false;}},
-     {t:"一周后",apply:function(c){c.dayOff=7;c.empty=false;}},
-     {t:"两周后",apply:function(c){c.dayOff=13;c.empty=false;}}]});
+     {t:"一周后",apply:function(c){c.dayOff=7;c.empty=false;}}]});
   });
   ["courseDay","overtimeSel"].forEach(function(id){
    var el=document.getElementById(id);if(el)enhanceSelect(el);
@@ -25070,11 +25084,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.61"; /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.62"; /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.62",date:"2026-12-29",title:"拼车选时间更简单了",items:[
+  "发布拼车选出发时间，不再弹手机系统那个滚轮了，改成软件自己的面板：点「30分钟后」「1小时后」这种快捷按钮一下就选好，也可以点小时和分钟慢慢调。",
+  "出发日期也一样，点「今天」「明天」「后天」就能选。苹果手机网页版也同步了这个改动。"]},
  {v:"21.61",date:"2026-12-29",title:"三个校门有自己的样子了",items:[
   "发布拼车选出发地时，南门、西南门、北门不再是三个一样的门图标了：南门是铜柱大门配银杏道，西南门是红墙校名石刻配圆球墩，北门是石梁拱门配北区高楼，都是照着沈航真实校门的样子画的，一眼就能分清。",
   "版本更新记录页右上角的叉删掉了，看完点下面的「知道了」或按返回键就能关。"]},

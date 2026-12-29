@@ -1,8 +1,8 @@
 {
-  "versionCode": 281,
-  "versionName": "21.22",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.22/yuanshanqing.apk",
-  "notes": "六个磁贴滚动时边框图标一起浮动跟随；App图标换B青山云海。",
-  "sha256": "8fc4b627a91b2453e80a2e84b466bf2470c3b48eb851676c3ace1a62c921e694",
+  "versionCode": 282,
+  "versionName": "21.23",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.23/yuanshanqing.apk",
+  "notes": "今日留意弹窗换浅彩虹配色，字看得清了；小条可以随便拖，松手吸到最近的边上藏好。",
+  "sha256": "e5b8af434c9b4b51e90dc238e502a6daf4f54bcb3c034096e056f7b14532d82e",
   "size": 4089678
 }

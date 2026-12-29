@@ -1,6 +1,6 @@
 {
-  "versionCode": 254,
-  "versionName": "20.5",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.5/yuanshanqing.apk",
-  "notes": "提醒同步说明改对了：洗衣提醒小字改为已同步手机闹钟和日程，全软件旧文案已查改。"
+  "versionCode": 255,
+  "versionName": "20.6",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v20.6/yuanshanqing.apk",
+  "notes": "安全修复：别的App不能再借远山青乱打开其他软件；网页权限收紧、只认官方更新地址；Tim链接更安全；洗衣提醒文案与同步实际一致；Tim接口钥匙分段混淆（App无法完全藏住，别随便发安装包）；证件通切后台立刻上锁、超时不能改密续命；存储满保存失败会报错，不再假装存好、不会偷删停车照片。"
 }

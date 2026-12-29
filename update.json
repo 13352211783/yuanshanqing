@@ -1,8 +1,8 @@
 {
-  "versionCode": 309,
-  "versionName": "21.50",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.50/yuanshanqing.apk",
-  "notes": "证件裁切显示完整了：白卡右下边缘弱时不再误把卡内照片文字边当卡边，整张卡完整显示；预览整张显示不裁边。",
-  "sha256": "925419507f4bd3253ed24bdcb30f8021d1e8ad15f02c328675af7f3fd48949fa",
-  "size": 6083462
+  "versionCode": 310,
+  "versionName": "21.51",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.51/yuanshanqing.apk",
+  "notes": "机票识别来了：快捷页火车票下面新增机票识别，选截图识别航班、机场航站楼、起降时间、座位和登机口，倒计时并可加起飞前3小时提醒；火车票隐藏按钮一直显示。",
+  "sha256": "e7b31bd74ad18259d26ce09e72afb7129d7ec4c72f8373583ac83cc0a9d9d4e2",
+  "size": 6087558
 }

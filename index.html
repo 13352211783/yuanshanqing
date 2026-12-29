@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.69";
+var WEB_VERSION="21.70";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25093,11 +25093,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.69"; /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.70"; /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.70",date:"2026-12-29",title:"介绍页头图整齐了",items:[
+  "软件介绍页最上面的头图收紧了留白，标题和说明不再和山峦图案串行重叠；下面的导航胶囊照常保留，点一下还是能跳到对应章节。"]},
  {v:"21.69",date:"2026-12-29",title:"收款码能保存了",items:[
   "修好了赞赏页点「保存收款码到相册」提示保存失败的问题：现在直接把收款码原图存进相册（Pictures/远山青），存好去微信扫一扫选它就行。"]},
  {v:"21.68",date:"2026-12-29",title:"能扫码分享远山青了",items:[
@@ -32729,6 +32731,20 @@ window.__shareApp={open:openShare};
 window.__v364shareapp=1;
 })();
 </script>
+
+
+<style id="v366introhead">
+/* v366introhead 介绍页头图: 收紧留白, 文字层级高于山峦不串行, 导航胶囊不动 */
+#appIntroModal .aiHead{padding:calc(16px + env(safe-area-inset-top,0px)) 22px 34px!important}
+#appIntroModal .aiHead .aiSun{top:14px!important;right:22px!important;
+ width:44px!important;height:44px!important;z-index:0}
+#appIntroModal .aiHead .aiMtn{height:34px!important;z-index:0;pointer-events:none}
+#appIntroModal .aiHead .aiBadge{position:relative;z-index:1}
+#appIntroModal .aiHead h3{position:relative;z-index:1;margin:10px 0 4px!important;
+ font-size:25px!important;line-height:1.25!important}
+#appIntroModal .aiHead p{position:relative;z-index:1;margin:0!important;
+ max-width:min(84%,340px)!important;font-size:13px!important;line-height:1.6!important}
+</style>
 
 </body>
 </html>

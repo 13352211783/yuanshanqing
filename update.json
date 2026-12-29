@@ -1,8 +1,8 @@
 {
-  "versionCode": 311,
-  "versionName": "21.52",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.52/yuanshanqing.apk",
-  "notes": "拼车互助联网了：快捷页新增联网拼车广场，可发布车找人/人找车、搜地点、复制联系方式；火车票机票提醒按钮点了有明确反馈。",
-  "sha256": "7e268c6777e4809d46d54684c9c76003c3ef93c0195182c033d306b9046b7593",
-  "size": 6091654
+  "versionCode": 312,
+  "versionName": "21.53",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.53/yuanshanqing.apk",
+  "notes": "拼车广场到右上角了：快捷页右上角只留拼车广场，点开是单独一页；快捷和提醒模块长按拖动可以互换位置，顺序会记住。",
+  "sha256": "db1ac59719c206c45559c3ce94fccf4220357993ee320944c561c748e26bda66",
+  "size": 6099846
 }

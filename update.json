@@ -1,8 +1,8 @@
 {
-  "versionCode": 329,
-  "versionName": "21.70",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.70/yuanshanqing.apk",
-  "notes": "收款码能保存了，介绍页头图整齐了。",
-  "sha256": "74ad6194ed56c6b24f9fa4343768111de0c68d2812bf5d358f0a19bb525a423e",
+  "versionCode": 330,
+  "versionName": "21.71",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.71/yuanshanqing.apk",
+  "notes": "介绍页头图排对了",
+  "sha256": "e9336d367b1a3773e9a9ea6f3ae116f4e6bd0e9d0d8fab7937c0aca7a5d7f982",
   "size": 6190032
 }

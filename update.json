@@ -1,8 +1,8 @@
 {
-  "versionCode": 327,
-  "versionName": "21.68",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.68/yuanshanqing.apk",
-  "notes": "能扫码分享远山青了：设置「关于」里生成下载二维码海报，同学扫码下载。",
-  "sha256": "350a1641434e1077e802cdf141dfab49d7d9dd26fb7e0a9ff88ec703f1225768",
+  "versionCode": 328,
+  "versionName": "21.69",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.69/yuanshanqing.apk",
+  "notes": "收款码能保存了：修好了赞赏页保存收款码到相册失败的问题。",
+  "sha256": "0d92fff366fff29af3956295cac23d87c0919edece8d5c1235f54ed4c6e2525a",
   "size": 6190032
 }

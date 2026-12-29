@@ -1,8 +1,8 @@
 {
-  "versionCode": 267,
-  "versionName": "21.8",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.8/yuanshanqing.apk",
-  "notes": "课表识别真的快了：关掉深度思考直接读，几秒出结果",
-  "sha256": "08b5330f571d03511e7ee122852e026e5143d74eb4cd67309736de6d216b3995",
+  "versionCode": 268,
+  "versionName": "21.9",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.9/yuanshanqing.apk",
+  "notes": "停车清除记录收小了：提醒页临时停车位置的清除记录改成小字，放在拍照/选图和保存位置两个按钮中间的下方。",
+  "sha256": "60aeb9a0c6d7696bddd711fd8d2b43c482f5881f46a6c63ca75641fefade6181",
   "size": 4212558
 }

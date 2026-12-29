@@ -1,8 +1,8 @@
 {
-  "versionCode": 322,
-  "versionName": "21.63",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.63/yuanshanqing.apk",
-  "notes": "苹果网页版底栏回来了：iOS网页版底栏菜单不再消失，五个菜单都能点；添加到主屏幕提示不再挡底栏。",
-  "sha256": "2f3bda27b6b5f2f240b5353115d7f50a3e596fe60a44a96dd4fea7674936901c",
-  "size": 6108038
+  "versionCode": 323,
+  "versionName": "21.64",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.64/yuanshanqing.apk",
+  "notes": "软件介绍进软件了：设置里多了软件介绍，优点、每个功能和后台用心一次看清；GitHub首页同步同一份介绍。",
+  "sha256": "8af78e4448ab36d5435b0e07a2f8fdde4860ab76d9b655d90f877e3c1fc9e550",
+  "size": 6116230
 }

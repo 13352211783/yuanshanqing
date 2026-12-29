@@ -1,8 +1,8 @@
 {
-  "versionCode": 262,
-  "versionName": "21.3",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.3/yuanshanqing.apk",
-  "notes": "精确提醒权限已开就不再显示按钮，从系统设置返回自动隐藏。含21.2：Tim发送按钮可发态、我的页设置最下证件通在设置上方。",
-  "sha256": "f2dedd6dbf625a4afdb3c09904cb65de647231e26a3d7f26fb7a9a2f7ac4e848",
-  "size": 4204366
+  "versionCode": 263,
+  "versionName": "21.4",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.4/yuanshanqing.apk",
+  "notes": "课表识别不容易超时了：图片先压小、等待放宽、没等到回复自动重试一次，识别时显示已等秒数，失败一键再试不用重新选图；双栏课表按星期读、晚自习算课、地点去周次、手写红字优先。",
+  "sha256": "eaf664816632ada0d9bbc4d257441d077c5760da07335cf50e6d5e999d21a159",
+  "size": 4208462
 }

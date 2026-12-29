@@ -1,8 +1,8 @@
 {
-  "versionCode": 307,
-  "versionName": "21.48",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.48/yuanshanqing.apk",
-  "notes": "证件通装上本地人脸模型了：添加证件时先在手机本地找出证件照片上的人脸，再按人脸在卡面上的固定位置把整张卡框出来裁好；人脸在左侧认成校园卡、在右侧认成身份证并自动上锁。二维码裁切没动。",
-  "sha256": "008d6275bd372617cb3cd5f5b3d5885bf5fd8c64b4d9e90f02771ccc76744338",
-  "size": 7252127
+  "versionCode": 308,
+  "versionName": "21.49",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.49/yuanshanqing.apk",
+  "notes": "一大批问题修好了：除隐私相关外，扫码、证件、提醒闹钟、课表、Tim、火车快递、搜索返回键和更新下载等问题集中修复。",
+  "sha256": "56860dedb2a42164e9ddea38e8a9ffe39176a8a32d5d668e0e72425abd3efc6b",
+  "size": 6083462
 }

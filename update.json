@@ -1,8 +1,8 @@
 {
-  "versionCode": 283,
-  "versionName": "21.24",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.24/yuanshanqing.apk",
-  "notes": "Tim 提醒卡变彩虹色了；今日留意小条拖到左边松手不再跑回右边。",
-  "sha256": "f8fae1746f360cc9a405767e1d71f261c19d09b7767a7d8c0bcba14674feae82",
-  "size": 4093774
+  "versionCode": 284,
+  "versionName": "21.25",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.25/yuanshanqing.apk",
+  "notes": "课表小组件变彩虹色了：桌面今日课表小组件换成浅彩虹底，下一节大卡鲜彩虹，条目白底，深字清晰。",
+  "sha256": "9678a6188c2a087b2fea3834ef185ec03eaddd658f8202e807b6605e21ae18b3",
+  "size": 4093853
 }

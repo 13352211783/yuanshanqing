@@ -1,8 +1,8 @@
 {
-  "versionCode": 264,
-  "versionName": "21.5",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.5/yuanshanqing.apk",
-  "notes": "桌面扫码进来顺了，也有震动了：启动画面分段过渡到扫码卡片，点小组件扫码恢复震动。",
-  "sha256": "579dbfa6c26a105820979713fa2277dbe15d20ccf1462bbd6eb735ed3eb7c196",
-  "size": 4208462
+  "versionCode": 266,
+  "versionName": "21.7",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.7/yuanshanqing.apk",
+  "notes": "沈北天气按沈航位置+中国气象局数据，与系统天气对上，标注来源时间；安装未知应用/桌面快捷方式权限直达系统二级页，首次权限引导可选不强制。",
+  "sha256": "4665566c8a2e4f0f7ee47f91cf75b0a45ddc349fe54a3a23a8a2e307fb1b24c6",
+  "size": 4212558
 }

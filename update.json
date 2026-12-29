@@ -1,8 +1,8 @@
 {
-  "versionCode": 303,
-  "versionName": "21.44",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.44/yuanshanqing.apk",
-  "notes": "证件通里「设置 / 修改证件密码」按钮不再带边框了，看着更干净。点它照样能设置或修改证件密码，功能不变。",
-  "sha256": "9889b65611c631a417303d71432537c2ecb7b1a5adc419bf96edc8c401c5964e",
+  "versionCode": 304,
+  "versionName": "21.45",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.45/yuanshanqing.apk",
+  "notes": "证件裁切不会裁掉下半截了：校园卡等证件先找卡片长边再按比例核对；有学号、学院字段直接认成校园卡并自动上锁。二维码裁切没动。",
+  "sha256": "8bc8181c693a40f5212a092b4dfbf3630a6381b2a8f6064f189f0bd67772bd50",
   "size": 4110237
 }

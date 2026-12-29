@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.73";
+var WEB_VERSION="21.74";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25093,11 +25093,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.73"; /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.74"; /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.74",date:"2026-12-29",title:"分享弹窗更简洁了",items:[
+  "分享远山青弹窗上面那句说明删短了，只留「把这张图发给同学，扫码就能下载」居中显示，不再啰嗦。"]},
  {v:"21.73",date:"2026-12-29",title:"关于两行更紧凑了",items:[
   "设置最上面「关于」里的软件介绍和分享远山青两行缩小了，图标和字都更紧凑，不占地方。"]},
  {v:"21.72",date:"2026-12-29",title:"分享图更干净了",items:[
@@ -32657,8 +32659,7 @@ function openShare(){
  var d=document.createElement("div");d.id="shareAppModal";d.className="sheet open";
  d.innerHTML='<div class="saSheet" role="dialog" aria-label="分享远山青">'
   +'<div class="saGrab"></div><h3>📤 分享远山青</h3>'
-  +'<p class="saSub">把这张图发给同学，扫码就能下载：安卓下最新版安装包，'
-  +'苹果打开网页版加到主屏幕。</p>'
+  +'<p class="saSub">把这张图发给同学，扫码就能下载</p>'
   +'<img class="saPoster" alt="远山青下载二维码" src="'+dataUrl+'">'
   +'<p class="saMsg" id="saMsg"></p>'
   +'<div class="saBtns"><button type="button" class="saShare">分享图片</button>'
@@ -32783,6 +32784,12 @@ window.__v364shareapp=1;
 #appIntroRow .aiTxt span,#shareAppRow .saTxt span{font-size:11.5px!important;
  line-height:1.4!important;margin-top:1px!important}
 #appIntroRow .aiChev,#shareAppRow .saChev{font-size:19px!important}
+</style>
+
+
+<style id="v370sharesub">
+/* v370sharesub 分享弹窗副标题居中 */
+#shareAppModal .saSub{text-align:center!important}
 </style>
 
 </body>

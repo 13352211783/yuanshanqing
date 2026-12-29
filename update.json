@@ -1,8 +1,8 @@
 {
-  "versionCode": 305,
-  "versionName": "21.46",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.46/yuanshanqing.apk",
-  "notes": "证件裁切和识别再根治：本地长边找卡不依赖Tim框，框格式全兼容，识别放大并自动复查。二维码裁切没动。",
-  "sha256": "99ca0778ae12ce4246b4cf492164534f770dd8e5c97495c4c6bec0e71b7eb4bc",
-  "size": 4114333
+  "versionCode": 306,
+  "versionName": "21.47",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.47/yuanshanqing.apk",
+  "notes": "Tim推荐问题个性化变化; 证件裁切识别再根治",
+  "sha256": "e473583cae27a503d175fdcb8daa3e8ab6bb0a0700796874b6e83d5441689228",
+  "size": 4118429
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 294,
-  "versionName": "21.35",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.35/yuanshanqing.apk",
-  "notes": "桌面快捷方式权限能认出来了：在系统里打开后，权限引导里会显示已开启。",
-  "sha256": "60f1e61306be8596c607a223c6809f3e9bf7dcd4743d83b820b27b5b3beab14b",
+  "versionCode": 295,
+  "versionName": "21.36",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.36/yuanshanqing.apk",
+  "notes": "一键恢复显示按钮改小了：设置里「一键取消所有隐藏 · 恢复全部显示」改成无边框蓝色小字，靠右放，不容易误触。功能不变。",
+  "sha256": "725b2bdaec8a5ac7800d90c7c963fbb025032a298ce90a82789f326ace764c72",
   "size": 4097949
 }

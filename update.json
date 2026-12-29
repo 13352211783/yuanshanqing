@@ -1,8 +1,8 @@
 {
-  "versionCode": 308,
-  "versionName": "21.49",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.49/yuanshanqing.apk",
-  "notes": "一大批问题修好了：除隐私相关外，扫码、证件、提醒闹钟、课表、Tim、火车快递、搜索返回键和更新下载等问题集中修复。",
-  "sha256": "56860dedb2a42164e9ddea38e8a9ffe39176a8a32d5d668e0e72425abd3efc6b",
+  "versionCode": 309,
+  "versionName": "21.50",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.50/yuanshanqing.apk",
+  "notes": "证件裁切显示完整了：白卡右下边缘弱时不再误把卡内照片文字边当卡边，整张卡完整显示；预览整张显示不裁边。",
+  "sha256": "925419507f4bd3253ed24bdcb30f8021d1e8ad15f02c328675af7f3fd48949fa",
   "size": 6083462
 }

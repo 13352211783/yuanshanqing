@@ -1,8 +1,8 @@
 {
-  "versionCode": 268,
-  "versionName": "21.9",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.9/yuanshanqing.apk",
-  "notes": "停车清除记录收小了：提醒页临时停车位置的清除记录改成小字，放在拍照/选图和保存位置两个按钮中间的下方。",
-  "sha256": "60aeb9a0c6d7696bddd711fd8d2b43c482f5881f46a6c63ca75641fefade6181",
+  "versionCode": 269,
+  "versionName": "21.10",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.10/yuanshanqing.apk",
+  "notes": "洗衣提醒卡更紧凑了，功能不减；停车清除记录改小字居中。",
+  "sha256": "2d29e8028b21c9571b8981d1f1202d86dd4599907103d3309d7fa2d36f9d8d7d",
   "size": 4212558
 }

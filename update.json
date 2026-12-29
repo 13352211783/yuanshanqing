@@ -1,8 +1,8 @@
 {
-  "versionCode": 289,
-  "versionName": "21.30",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.30/yuanshanqing.apk",
-  "notes": "今日留意小条只吸左右两边了：拖到屏幕中间松手原地悬浮，只有拖到很贴近左边或右边松手才吸边藏成细长条，上下不再吸附。",
-  "sha256": "5f8cb5fa002b9c04cfe1abe0a42f85edc5e5952c9ce8b7e1b290d0255bebb80e",
+  "versionCode": 290,
+  "versionName": "21.31",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.31/yuanshanqing.apk",
+  "notes": "删掉手机闹钟，这次真的跟着取消了：去掉两分钟等待门槛，后台删闹钟系统广播唤醒判定，同分钟重设先确认闹钟还在。",
+  "sha256": "13a129cbec0c472d352dd85cd19754cb323fc771d85a8968a4831d1cae6398cc",
   "size": 4106141
 }

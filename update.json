@@ -1,6 +1,6 @@
 {
-  "versionCode": 236,
-  "versionName": "19.87",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.87/yuanshanqing.apk",
-  "notes": "顶栏和状态栏一整片了，浅绿色带去掉。"
+  "versionCode": 237,
+  "versionName": "19.88",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v19.88/yuanshanqing.apk",
+  "notes": "哈啰骑行默认每15分钟提醒一次，价格默认1.8元/20分钟，预计费用同步；提醒同步手机闹钟和日程。"
 }

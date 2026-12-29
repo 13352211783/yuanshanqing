@@ -1,8 +1,8 @@
 {
-  "versionCode": 301,
-  "versionName": "21.42",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.42/yuanshanqing.apk",
-  "notes": "证件裁切让 Tim 先定位了：Tim 认名字的同时框出证件或二维码位置，再按框精裁贴紧边缘；校园卡只留卡本身，微信码只留二维码。",
-  "sha256": "01c2f0a3e93aea4dd9a99434c55ead8daea66b0e0964871655dda675c8709845",
+  "versionCode": 302,
+  "versionName": "21.43",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.43/yuanshanqing.apk",
+  "notes": "支付宝收款码不会认成付款码了：证件通添加蓝底支付宝收款码，名字自动填支付宝收款码；微信收款码和好友码也能分开认，收款码只裁纯二维码、不用上锁。",
+  "sha256": "2fd4f6818feb380c608f81eceb4e6cad93bf6b6ea4693ce791f3ecd17a4166b3",
   "size": 4110237
 }

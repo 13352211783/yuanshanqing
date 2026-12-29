@@ -1,8 +1,8 @@
 {
-  "versionCode": 328,
-  "versionName": "21.69",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.69/yuanshanqing.apk",
-  "notes": "收款码能保存了：修好了赞赏页保存收款码到相册失败的问题。",
-  "sha256": "0d92fff366fff29af3956295cac23d87c0919edece8d5c1235f54ed4c6e2525a",
+  "versionCode": 329,
+  "versionName": "21.70",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.70/yuanshanqing.apk",
+  "notes": "收款码能保存了，介绍页头图整齐了。",
+  "sha256": "74ad6194ed56c6b24f9fa4343768111de0c68d2812bf5d358f0a19bb525a423e",
   "size": 6190032
 }

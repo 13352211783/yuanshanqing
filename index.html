@@ -22,7 +22,7 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.68";
+var WEB_VERSION="21.69";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25093,11 +25093,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.68"; /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.69"; /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.69",date:"2026-12-29",title:"收款码能保存了",items:[
+  "修好了赞赏页点「保存收款码到相册」提示保存失败的问题：现在直接把收款码原图存进相册（Pictures/远山青），存好去微信扫一扫选它就行。"]},
  {v:"21.68",date:"2026-12-29",title:"能扫码分享远山青了",items:[
   "「我的 → 设置」最上面的「关于」里多了「分享远山青」：点开是一张带二维码的分享图，同学扫码就能下载。安卓扫码下最新版安装包，苹果扫码打开网页版。",
   "分享图可以直接发给同学、保存到相册，也可以复制下载链接发文字。"]},
@@ -32240,7 +32242,16 @@ function openDonate(){
  d.querySelector(".dnOk").onclick=close;
  d.querySelector(".dnSave").onclick=function(){
   var msg=d.querySelector("#dnMsg");msg.textContent="正在保存…";
-  fetch(QR).then(function(r){return r.blob();}).then(function(blob){
+  /* v365donatesave 安卓: 原生直接读 assets 原图存相册(file:// fetch 本地文件会被拦) */
+  try{
+   if(window.AndroidBridge&&AndroidBridge.saveAssetImage){
+    var okA=AndroidBridge.saveAssetImage(QR,"远山青-微信收款码.jpg");
+    msg.textContent=okA?"已保存到相册（Pictures/远山青），去微信扫一扫选它就行，谢谢你的心意 🧡"
+                       :"保存失败，检查相册权限后重试。";
+    return;
+   }
+  }catch(e){}
+  fetch(QR).then(function(r){if(!r.ok)throw new Error("http");return r.blob();}).then(function(blob){
    var rd=new FileReader();
    rd.onload=function(){
     var b64=String(rd.result).split(",")[1]||"";

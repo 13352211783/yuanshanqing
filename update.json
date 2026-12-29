@@ -1,8 +1,8 @@
 {
-  "versionCode": 288,
-  "versionName": "21.29",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.29/yuanshanqing.apk",
-  "notes": "删掉手机闹钟，提醒会跟着取消了：修好在手机时钟里删掉同步闹钟后，远山青里的洗衣倒计时、骑行、速记提醒没有自动取消的问题。",
-  "sha256": "22a8ac5b303262db49796e2d73826675e5c1e0567e3d4b1cfee1cdbbbc7e8d75",
+  "versionCode": 289,
+  "versionName": "21.30",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.30/yuanshanqing.apk",
+  "notes": "今日留意小条只吸左右两边了：拖到屏幕中间松手原地悬浮，只有拖到很贴近左边或右边松手才吸边藏成细长条，上下不再吸附。",
+  "sha256": "5f8cb5fa002b9c04cfe1abe0a42f85edc5e5952c9ce8b7e1b290d0255bebb80e",
   "size": 4106141
 }

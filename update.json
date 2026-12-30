@@ -1,8 +1,8 @@
 {
-  "versionCode": 352,
-  "versionName": "21.93",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.93/yuanshanqing.apk",
-  "notes": "搜索顶栏不顶状态栏了：全局搜索取消和搜索框让开状态栏；今日留意收起来后点那行字就能展开恢复。",
-  "sha256": "4fbaad01fbcb94f8fb33520b56fafa1e089e7a888f3fd91e6c85027a343ac572",
-  "size": 6231161
+  "versionCode": 353,
+  "versionName": "21.94",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.94/yuanshanqing.apk",
+  "notes": "天气卡下面那行穿衣的话删掉了，改成显示明日的温度，并写明比今天高几度还是低几度。",
+  "sha256": "94a6e305aa075cd244b72e7443c4d5ab26d1bf2aae7394c8067df20eb18944c3",
+  "size": 6227065
 }

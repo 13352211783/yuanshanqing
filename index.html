@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.80";
+var WEB_VERSION="21.81";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -14895,7 +14895,7 @@ html[data-theme="dark"] #certPrivacyModal .cpDot{color:#3ec79b;background:rgba(6
 var KEY="certWalletV1";
 var editId=null, formKind=null, formPresetName="", pendingImg=null, pendingImg2=null, delBack=false;
 var pickGen={front:0,back:0}; /* v345c 6 选图代次:旧图晚到/取消后回调不串图 */
-function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(a))a=[];return Array.isArray(a)?a:[];}catch(e){return[];}}
+function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(a))a=[];/* v377speedwx 清理破图条目: img非字符串(旧版误存canvas)已无法恢复, 移除后可重新添加 */var ok=a.filter(function(x){return x&&typeof x.img==="string"&&x.img;});if(ok.length!==a.length){try{localStorage.setItem(KEY,JSON.stringify(ok));}catch(e){}}return ok;}catch(e){return[];}}
 function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));
  /* v170pkqrnoswap 证件通改/删后通知代取页同步微信码, 不留旧图 */
  try{if(window.__pkQrSync)window.__pkQrSync();}catch(e2){}
@@ -19239,7 +19239,7 @@ card.innerHTML=
 function $(id){return card.querySelector("#"+id);}
 function msg(t){$("pkMsg").textContent=t||"";}
 function certs(){try{var a=JSON.parse(localStorage.getItem("certWalletV1")||"[]");
- return Array.isArray(a)?a.filter(function(x){return x&&x.img;}):[];}catch(e){return[];}}
+ return Array.isArray(a)?a.filter(function(x){return x&&typeof x.img==="string"&&x.img;}):[];}catch(e){return[];}} /* v377speedwx */
 /* v184certkind 微信码按内部kind找, 改个性名后代取仍同步 */
 function isWx(x){return !!x&&(x.kind==="wechat"||(!x.kind&&/微信/.test(x.name||"")&&!/收款|付款/.test(x.name||"")));} /* v338alipayreceive */
 function refreshQr(){
@@ -19264,7 +19264,8 @@ function refreshQr(){
     if(cr){
      var a2=[];try{a2=JSON.parse(localStorage.getItem("certWalletV1")||"[]");}catch(e){}
      var hit=false;
-     a2.forEach(function(x){if(x&&x.id===cur.id&&!x.lock){x.img=cr;x.qrCropped=1;hit=true;}});
+     var crUrl=cr.toDataURL("image/png"); /* v377speedwx canvas转字符串再存, 防破图 */
+     a2.forEach(function(x){if(x&&x.id===cur.id&&!x.lock){x.img=crUrl;x.qrCropped=1;hit=true;}});
      if(hit){localStorage.setItem("certWalletV1",JSON.stringify(a2));
       if(window.__certRefresh)window.__certRefresh();
       window.__pkCropBusy=null;refreshQr();schedule();return;}
@@ -19339,7 +19340,7 @@ $("pkQrFile").addEventListener("change",function(e){
     return;
    }else{
     a.push({id:"c"+Date.now()+Math.floor(Math.random()*999),
-     name:"微信好友码",cat:"社交",kind:"wechat",img:(cropped||url),qrCropped:cropped?1:0,pin:0,lock:0,ts:Date.now()}); /* v375pkcrop 联动裁切 */
+     name:"微信好友码",cat:"社交",kind:"wechat",img:(cropped?cropped.toDataURL("image/png"):url),qrCropped:cropped?1:0,pin:0,lock:0,ts:Date.now()}); /* v377speedwx canvas转字符串 */
    }
    localStorage.setItem("certWalletV1",JSON.stringify(a));
    done();
@@ -25475,11 +25476,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.80"; /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.81"; /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.81",date:"2026-12-30",title:"下载更快，微信码破图修好了",items:[
+  "检查更新下载改成8线程分段并行，连接也更快，下载新版不用等那么久。",
+  "微信码自动裁切后变成破图的问题修好了，裁好的纯二维码能正常显示；之前已经变破图的那张会自动清掉，重新添加一次就行。"]},
  {v:"21.80",date:"2026-12-30",title:"不用再点确认了",items:[
   "所有确认弹窗都删掉了，默认同意直接执行：图片发给 Tim 识别、导入课表加日程、发布拼车、删除证件和科目、扫码打开链接，都不再弹出来问你。",
   "检查更新发现新版会直接开始下载；跟 Tim 说设提醒也直接设好，不用再回确认。删除类操作点了就直接删，点之前看清。"]},

@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.92";
+var WEB_VERSION="21.93";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25585,11 +25585,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.92"; /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.93"; /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.93",date:"2026-12-30",title:"搜索顶栏不顶状态栏了",items:[
+  "全局搜索最上面的取消和搜索框往下让开了状态栏，不再贴着时间电量那一行。",
+  "今日留意收起来以后，点「今日留意」那行字就能展开恢复，不用非点小箭头。"]},
  {v:"21.92",date:"2026-12-30",title:"更新下载页铺满全面屏",items:[
   "检查更新和下载新版本那一页现在整屏铺满，上下都贴到屏幕边，不再是底下半截的弹窗，底部也没有白边了。",
   "科目事项里考试、作业、要求、资料、其他五枚胶囊固定排成一行，不会再挤到第二行。"]},
@@ -34209,5 +34212,33 @@ body{padding-bottom:calc(112px + var(--ysq-safe-bottom))!important}
 .v6box{padding-bottom:calc(22px + var(--ysq-safe-bottom))!important}
 #v169card{padding-bottom:calc(16px + var(--ysq-safe-bottom))!important}
 </style>
+<style id="v389searchsafe-css">
+/* v389searchsafe 搜索顶栏安全区: 容器不重复留白, 顶栏自己避开状态栏 */
+#globalSearch{padding-top:0!important}
+#globalSearch .gsHead{padding-top:calc(14px + var(--ysq-safe-top))!important}
+/* 今日留意文案可点: 整行按钮可点, 文字不挡点击 */
+html body #timRemindCard button.trHeadBtn{cursor:pointer!important;pointer-events:auto!important}
+html body #timRemindCard button.trHeadBtn *{pointer-events:none!important}
+</style>
+<script>
+/* v389searchsafe 今日留意收起后点文案恢复展开(兜底委托, 防拖拽层吞点击) */
+(function(){
+ document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("#timRemindCard .trHeadBtn"):null;
+  if(!b)return;
+  var card=document.getElementById("timRemindCard");
+  if(card&&card.classList.contains("collapsed")){
+   try{localStorage.setItem("timRemindCollapsed","0");}catch(err){}
+   /* 原按钮的 onclick 会按收起状态切回展开并重渲染; 若被吞, 这里补一次 */
+   setTimeout(function(){
+    var c=document.getElementById("timRemindCard");
+    if(c&&c.classList.contains("collapsed")){
+     var hb=c.querySelector(".trHeadBtn"); if(hb)hb.click();
+    }
+   },80);
+  }
+ },true);
+})();
+</script>
 </body>
 </html>

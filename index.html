@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.76";
+var WEB_VERSION="21.77";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -16323,7 +16323,7 @@ document.getElementById("courseParse").onclick=function(){
 (function(){
 var card=document.createElement("section");card.className="card";card.id="weatherCard";
 card.innerHTML='<h2><span class="hIcon">🌤️</span>沈北天气</h2>'+ /* v291weather */
- '<button class="wRefresh" id="wRefresh">刷新</button>'+
+
  '<div class="wMain"><div class="wIcon" id="wIcon">🌡️</div><div><div class="wTemp" id="wTemp">--°</div>'+
  '<div class="wDesc" id="wDesc">正在获取天气…</div></div></div>'+
  '<div class="wAdvice" id="wAdvice"></div><div class="wMeta" id="wMeta"></div>';
@@ -25345,31 +25345,15 @@ function isModule(el){
   return el&&el.classList&&(el.classList.contains("card")||
     el.classList.contains("pageBanner"));
 }
-function anchor(){
-  var panel=document.getElementById("panel-scan");
+function anchor(){ /* v373batch 小组件卡移课程表下方 */
   var card=document.getElementById("widgetCard");
-  if(!panel||!card)return false;
-  /* 删置顶钮, 只留隐藏钮 */
+  var course=document.getElementById("courseCard");
+  if(!card||!course||!course.parentNode)return false;
   card.querySelectorAll(".homePinBtn").forEach(function(b){b.remove();});
   cleanOrder();
-  if(card.parentNode!==panel)panel.appendChild(card);
-  /* 默认位置: 所有其他首页模块之后 */
-  var needMove=false,seen=false;
-  for(var i=0;i<panel.children.length;i++){
-    var el=panel.children[i];
-    if(el===card)seen=true;
-    else if(seen&&isModule(el)){needMove=true;break;}
-  }
-  if(needMove){
-    panel.appendChild(card);
-    /* 恢复条/签名保持在卡片之后 */
-    ["bannerRestore","widgetRestore"].forEach(function(id){
-      var r=document.getElementById(id);
-      if(r&&r.parentNode===panel)panel.appendChild(r);
-    });
-    var sig=panel.querySelector(":scope > .signature");
-    if(sig)panel.appendChild(sig);
-  }
+  if(course.nextSibling!==card)course.parentNode.insertBefore(card,course.nextSibling);
+  var r=document.getElementById("widgetRestore");
+  if(r&&card.nextSibling!==r)card.parentNode.insertBefore(r,card.nextSibling);
   return true;
 }
 anchor();
@@ -25464,11 +25448,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.76"; /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.77"; /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.77",date:"2026-12-30",title:"几处小调整",items:[
+  "桌面小组件卡从首页挪到课程表下面了；Tim 的快速/深度按钮排成一行更好看；天气卡的刷新按钮删掉了，天气会自动更新。",
+  "首页 Tim 提醒没事时自动隐藏，有事一定会显示，不用手动藏。"]},
  {v:"21.76",date:"2026-12-30",title:"隐私与数据只留 Tim 密钥了",items:[
   "设置里那一整块「隐私与数据」删掉了，只留 Tim 密钥输入。剪贴板自动识别、Tim自动汇总、证件指纹解密恢复成默认开，不用再去设置里勾。"]},
  {v:"21.75",date:"2026-12-30",title:"165个问题大修复",items:[
@@ -33778,5 +33765,51 @@ try{new MutationObserver(function(){
 })();
 </script>
 
+
+<style id="v373batch-css">
+/* v373batch 深度/快速按钮一行美化 */
+.aiHead{flex-wrap:nowrap!important}
+#aiFast{white-space:nowrap!important;flex:0 0 auto!important;min-height:32px!important;
+ padding:5px 14px!important;border-radius:999px!important;font-size:12.5px!important;
+ font-weight:800!important;letter-spacing:.5px;color:#fff!important;border:none!important;
+ background:linear-gradient(120deg,#0a7a5c,#14b8a6)!important;
+ box-shadow:0 3px 10px rgba(10,122,92,.35)}
+#aiFast:active{transform:scale(.95)}
+#weatherCard .wRefresh{display:none!important}
+</style>
+<script>/* v373batch */
+(function(){
+ function tick(){
+  /* 小组件卡课程表下方兜底(课程表被移页后跟随) */
+  try{var card=document.getElementById("widgetCard"),course=document.getElementById("courseCard");
+   if(card&&course&&course.parentNode&&course.nextSibling!==card)
+    course.parentNode.insertBefore(card,course.nextSibling);}catch(e){}
+  /* 天气刷新钮残留删除 */
+  try{var wr=document.getElementById("wRefresh");if(wr)wr.remove();}catch(e){}
+  /* Tim提醒: 无事自动隐藏, 有事必显, 无手动隐藏 */
+  try{var sm=document.getElementById("smartCardV265");
+   if(sm){
+    sm.querySelectorAll(".homeHideBtn,.hideBtn,[data-hide]").forEach(function(b){b.remove();});
+    var items=0;
+    try{items=(window.__smartItemsV273?window.__smartItemsV273():[]).length;}catch(e){}
+    if(!items)items=sm.querySelectorAll(".smItem").length;
+    sm.style.display=items?"":"none";
+   }}catch(e){}
+ }
+ tick();setInterval(tick,1000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)tick();});
+})();
+</script>
+
+<style id="v373gscancel">
+#globalSearch .gsCancel{white-space:nowrap!important;min-height:40px!important;
+ padding:8px 16px!important;border-radius:999px!important;font-size:14px!important;
+ font-weight:800!important;color:#0a7a5c!important;
+ background:rgba(10,122,92,.1)!important;border:1px solid rgba(10,122,92,.35)!important;
+ box-shadow:0 2px 8px rgba(10,122,92,.15)}
+#globalSearch .gsCancel:active{transform:scale(.95);background:rgba(10,122,92,.2)!important}
+html[data-theme="dark"] #globalSearch .gsCancel{color:#5eead4!important;
+ background:rgba(20,184,166,.14)!important;border-color:rgba(20,184,166,.4)!important}
+</style>
 </body>
 </html>

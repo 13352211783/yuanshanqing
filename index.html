@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="22.00";
+var WEB_VERSION="22.01";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -23710,21 +23710,36 @@ function ensureSettings(){
  if(keep&&keep.parentNode===card)card.insertBefore(g,keep);
  else card.appendChild(g);
  var sw=document.getElementById("residentSwitch");
+ var askedPerm=false; /* v397residentperm */
+ function notifyOk(){
+  try{var b=bridge();
+   if(b&&b.residentStatus)return JSON.parse(b.residentStatus()).notify!==false;
+  }catch(e){}
+  return true;
+ }
  function paint(){
   var on=enabled();
   sw.classList.toggle("on",on);
   sw.setAttribute("aria-checked",on?"true":"false");
-  try{
-   var b=bridge(),hint=document.getElementById("residentHint");
-   if(on&&b&&b.residentStatus&&hint){
-    var st=JSON.parse(b.residentStatus());
-    if(st.notify===false)
-     hint.textContent="通知权限未开, 常驻通知暂时不显示。关掉再打开此开关可授权。";
-   }
-  }catch(e){}
+  var hint=document.getElementById("residentHint");
+  if(hint){
+   if(!on)hint.textContent="已关闭。打开后通知栏常驻一条无声通知, 带扫码、哈啰、支付宝快捷。";
+   else if(!notifyOk())hint.textContent="开关开着, 但通知权限未开, 常驻通知暂时不显示。点一下开关授权。";
+   else hint.textContent="通知栏常驻一条无声通知: 倒计时/待取快递/下一节课, 带扫码、哈啰、支付宝快捷, 后台同步识别。轻量不弹窗。";
+  }
  }
+ window.__residentPermChanged=function(){paint();if(enabled())push(true);};
+ document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)paint();});
  paint();
  sw.addEventListener("click",function(){
+  /* v397residentperm 开着但没权限: 点开关先授权, 不误关; 已请求过仍没权限去系统设置 */
+  if(enabled()&&!notifyOk()){
+   if(askedPerm){try{var b=bridge();
+     if(b&&b.openNotificationSettings)b.openNotificationSettings();}catch(e){}}
+   else{askedPerm=true;syncNative(true);}
+   paint();return;
+  }
   var on=!enabled();
   try{localStorage.setItem(KEY,on?"1":"0");}catch(e){}
   paint();syncNative(on);
@@ -25530,11 +25545,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="22.00"; /* v396timhideask */ /* v395dlmirror */ /* v394subjtag2row */ /* v393restorejump */ /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="22.01"; /* v397residentperm */ /* v396timhideask */ /* v395dlmirror */ /* v394subjtag2row */ /* v393restorejump */ /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"22.01",date:"2026-12-30",title:"常驻通知开关和权限对上了",items:[
+  "之前常驻通知开关开着、但手机通知权限没开时，通知栏其实没有常驻通知，还得把开关关掉再打开才能授权。现在开着但没权限时，点一下开关就直接弹授权；要是系统不再弹了，再点就去系统通知设置里开。授权成功常驻通知马上出现，下面的说明也会跟着真实状态变。"]},
  {v:"22.00",date:"2026-12-30",title:"Tim 自动总结不再显示提问",items:[
   "打开 Tim 时它自动总结接下来要留意的事，之前会先冒出一大段像是你问的话。现在那段提问不显示了，直接出 Tim 的总结，聊天记录里也不会留那段话。"]},
  {v:"21.99",date:"2026-12-30",title:"更新下载不开加速也能下",items:[

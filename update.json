@@ -1,8 +1,8 @@
 {
-  "versionCode": 354,
-  "versionName": "21.95",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.95/yuanshanqing.apk",
-  "notes": "小组件已在桌面就收起引导卡：修了小组件明明已经在桌面上、「桌面小组件」卡还一直显示的问题，检测到桌面已有小组件就自动收起、不再出现，课表小组件那一块也一样。",
-  "sha256": "827601bc84c51ea78acd1e03ab24db69636e05697a46a0d48a73474874525000",
+  "versionCode": 355,
+  "versionName": "21.96",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.96/yuanshanqing.apk",
+  "notes": "设置里「关于」下面两行变简洁了：「软件介绍」和「分享」，下面那行小字都删掉了。",
+  "sha256": "31505a167a6422211ef06c644f1e007faee3cc1d164fa3513ba17054a1ec56f3",
   "size": 6227065
 }

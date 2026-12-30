@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.86";
+var WEB_VERSION="21.87";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -1338,6 +1338,7 @@ img.heroImg,.hero img{transition:transform .8s cubic-bezier(.22,1,.36,1)}
 #weatherCard .wDesc{color:var(--muted);font-size:13.5px;margin-top:5px;line-height:1.55}
 #weatherCard .wAdvice{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.65}
 #weatherCard .wMeta{color:var(--muted);font-size:12px;margin-top:8px}
+#weatherCard .wMeta:empty{display:none} /* v383weatheradvice 来源行删, 仅旧缓存警告 */
 #weatherCard .wRefresh{position:absolute;top:16px;right:16px;border:1px solid var(--line);background:transparent;color:var(--muted);
  border-radius:99px;padding:5px 12px;font-size:12px;min-height:0}
 #weatherCard .wRefresh:active{transform:scale(.95)}
@@ -16338,21 +16339,70 @@ var CODES={0:["晴","☀️"],1:["多云","🌤️"],2:["多云","⛅"],3:["阴"
 71:["小雪","🌨️"],73:["中雪","❄️"],75:["大雪","❄️"],77:["雪粒","🌨️"],
 80:["阵雨","🌦️"],81:["阵雨","🌧️"],82:["暴雨","⛈️"],85:["阵雪","🌨️"],86:["阵雪","❄️"],
 95:["雷阵雨","⛈️"],96:["雷阵雨伴冰雹","⛈️"],99:["雷阵雨伴冰雹","⛈️"]};
-function advice(t,wind,code){
+function advice(c,daily){ /* v383weatheradvice 按实时天气生成, 不再只看气温粗分档 */
+ c=c||{};daily=daily||{};
+ var t=c.temperature_2m,feel=(c.apparent_temperature!=null?c.apparent_temperature:t);
+ var wind=c.wind_speed_10m||0,gust=c.wind_gusts_10m||0,code=c.weather_code;
+ var precip=c.precipitation||0,hum=c.relative_humidity_2m;
+ var hi=daily.temperature_2m_max?daily.temperature_2m_max[0]:null;
+ var lo=daily.temperature_2m_min?daily.temperature_2m_min[0]:null;
+ var dayPrecip=daily.precipitation_sum?daily.precipitation_sum[0]:null;
  var a=[];
- if(t<=-10)a.push("严寒，羽绒服+帽子手套全副武装");
- else if(t<=0)a.push("很冷，厚羽绒服，骑车戴手套护耳");
- else if(t<=8)a.push("偏冷，棉服或厚外套");
- else if(t<=15)a.push("微凉，外套+长裤");
- else if(t<=22)a.push("舒适，薄外套或长袖");
- else if(t<=28)a.push("温暖，短袖即可，注意防晒");
- else a.push("炎热，短袖+防晒，多喝水");
- if(wind>=40)a.push("风很大，骑车注意侧风，能不骑就不骑");
- else if(wind>=25)a.push("风较大，骑车费力，注意安全");
- if(code>=51&&code<=67||code>=80&&code<=82||code>=95)a.push("有雨，带伞，路面湿滑慢骑");
- if(code>=71&&code<=77||code>=85&&code<=86)a.push("有雪，路面结冰，骑车务必慢行");
+ /* 主建议按体感温度分档(体感已含风寒/闷热) */
+ if(feel<=-18)a.push("极寒，长款厚羽绒服+保暖裤，帽子围巾手套全戴，别让皮肤露在外面");
+ else if(feel<=-12)a.push("严寒，厚羽绒服+帽子围巾手套，裤子也穿厚点");
+ else if(feel<=-6)a.push("很冷，厚羽绒服+围巾，骑车手套护耳都戴上");
+ else if(feel<=-1)a.push("冷，羽绒服或厚棉服，骑车戴手套");
+ else if(feel<=4)a.push("偏冷，棉服或厚外套，里面加件毛衣");
+ else if(feel<=9)a.push("凉，厚外套或风衣+长裤");
+ else if(feel<=14)a.push("微凉，外套+长裤，早晚再加一件");
+ else if(feel<=18)a.push("舒适，长袖或薄外套");
+ else if(feel<=22)a.push("温和，长袖或T恤，带件薄外套备用");
+ else if(feel<=26)a.push("温暖，短袖即可，怕晒带件防晒衣");
+ else if(feel<=30)a.push("热，短袖+防晒，多喝水");
+ else if(feel<=34)a.push("很热，穿透气短袖，避开正午暴晒，多喝水");
+ else a.push("酷热，尽量少在户外久待，防晒补水，防中暑");
+ /* 天气现象/降水 */
+ var isRain=(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95||precip>0;
+ var isSnow=(code>=71&&code<=77)||code===85||code===86||(c.snowfall||0)>0;
+ if(code===56||code===57||code===66||code===67)
+  a.push("冻雨，路面容易结冰，能不骑车就不骑");
+ else if(code>=95)a.push("雷阵雨，别在树下和空旷处停留，骑车先找地方避一避");
+ else if(isSnow){
+  if(code===75||code===86||(c.snowfall||0)>=1)
+   a.push("雪不小，穿防滑保暖鞋，骑车务必慢行，谨防结冰");
+  else if(code===73)a.push("有雪，穿防滑鞋，路面滑，骑车慢行");
+  else a.push("小雪，路面微滑，骑车慢点，鞋穿防滑的");
+ }else if(isRain){
+  if(code===65||code===82||precip>=2.5)
+   a.push("雨大，带伞穿防滑鞋，骑车慢行、避开积水");
+  else if(code===63||code===81||precip>=0.5)
+   a.push("有雨，带伞，路面湿滑，骑车慢点");
+  else a.push("毛毛雨，带把伞，路面微湿");
+ }else if(dayPrecip!=null&&dayPrecip>=5)
+  a.push("今天雨雪量不小，出门带伞，鞋穿防水的");
+ else if(dayPrecip!=null&&dayPrecip>=1)
+  a.push("今天可能有雨雪，出门带把伞");
  if(code===45||code===48)a.push("有雾，能见度低，骑车开灯慢行");
- return a.join("；")+"。";
+ /* 风/阵风 */
+ if(gust>=60||wind>=50)a.push("阵风很强，骑车容易被吹偏，能不骑就不骑");
+ else if(gust>=45||wind>=35)a.push("风很大，骑车注意侧风，帽子戴牢");
+ else if(gust>=35||wind>=25)a.push("风较大，骑车费力，注意安全");
+ else if(wind>=18&&feel<=5)a.push("风吹着更冷，衣服选防风的");
+ /* 昼夜温差 */
+ if(hi!=null&&lo!=null&&hi-lo>=12&&lo<=20)
+  a.push("昼夜温差大（"+Math.round(lo)+"°~"+Math.round(hi)+"°），外层穿方便脱的");
+ else if(hi!=null&&lo!=null&&hi-lo>=9&&feel>4&&lo<=18)
+  a.push("早晚凉、中午暖，外套方便穿脱");
+ /* 湿度 */
+ if(hum!=null&&hum>=85&&feel<=5)a.push("空气潮冷，保暖更要防风");
+ else if(hum!=null&&hum>=85&&t>=27)a.push("闷热出汗多，穿透气速干的");
+ else if(hum!=null&&hum<=25&&feel<=5)a.push("空气干冷，手容易干裂，戴手套、勤涂护手霜");
+ else if(hum!=null&&hum<=25&&t>=24)a.push("空气干燥，多喝水");
+ /* 晴天紫外线(暖和档已提防晒的不重复) */
+ if((code===0||code===1)&&t>=20&&t<27&&c.is_day!==0)
+  a.push("天晴紫外线不弱，防晒别落下");
+ return a.slice(0,4).join("；")+"。";
 }
 function render(d,cached){
  var c=d.current||{},daily=d.daily||{};
@@ -16365,21 +16415,19 @@ function render(d,cached){
   (hi!==null&&lo!==null?" · 今日 "+lo+"° ~ "+hi+"°":"")+
   (c.apparent_temperature!=null?" · 体感 "+Math.round(c.apparent_temperature)+"°":"")+
   (c.wind_speed_10m!=null?" · 风速 "+Math.round(c.wind_speed_10m)+" km/h":"");
- document.getElementById("wAdvice").textContent="👕 "+advice(c.temperature_2m,c.wind_speed_10m||0,c.weather_code);
- var wm=document.getElementById("wMeta"); /* v345b 51: 旧缓存标日期+过期状态 */
+ document.getElementById("wAdvice").textContent="👕 "+advice(c,daily); /* v383weatheradvice */
+ var wm=document.getElementById("wMeta"); /* v383weatheradvice 来源行删; 仅旧缓存时提醒, 不冒充实时 */
  if(wm){var wt=d._ts?new Date(d._ts):null,_now=new Date();
   var _sameDay=wt&&wt.toDateString()===_now.toDateString();
   var _ageMin=wt?Math.round((Date.now()-d._ts)/60000):0;
-  wm.textContent="沈航位置 · "+(d._src||"Open-Meteo")+
-   (wt?" · "+(_sameDay?"":""+(wt.getMonth()+1)+"月"+wt.getDate()+"日 ")+
-     ("0"+wt.getHours()).slice(-2)+":"+("0"+wt.getMinutes()).slice(-2)+" 更新":"")+
-   (cached?(_ageMin>30||!_sameDay?"（旧缓存，正在刷新，刷新失败请检查网络）":"（缓存，正在刷新）"):"");}
+  wm.textContent=cached?(_ageMin>30||!_sameDay?
+   "以上是上次的天气，正在刷新，刷新失败请检查网络":"正在刷新天气…"):"";}
 }
 function fail(){ /* v345b 51: 刷新失败明说, 不冒充最新 */
  var raw=null;try{raw=localStorage.getItem("shanqingWeatherV2");}catch(e){}
  if(raw){try{var _d=JSON.parse(raw);render(_d,true);
    var _wm=document.getElementById("wMeta");
-   if(_wm)_wm.textContent+=" · 刷新失败，以上是上次的天气";
+   if(_wm)_wm.textContent="刷新失败，以上是上次的天气，检查网络后重开App重试"; /* v383weatheradvice */
    return;}catch(e){}}
  document.getElementById("wDesc").textContent="天气获取失败，检查网络后重开App重试";
  document.getElementById("wAdvice").textContent="";
@@ -16394,8 +16442,8 @@ function load(force){
  busy=true;
  /* v291weather 沈航坐标41.9269,123.3995; 中国气象局GRAPES与系统天气同口径优先 */
  var base="https://api.open-meteo.com/v1/forecast?latitude=41.9269&longitude=123.3995"+
-  "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m"+
-  "&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FShanghai&forecast_days=1";
+  "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m"+ /* v383weatheradvice */
+  "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Asia%2FShanghai&forecast_days=1";
  function grab(url,src){
   var ctl=("AbortController" in window)?new AbortController():null;
   var timer=ctl?setTimeout(function(){ctl.abort();},8000):null;
@@ -25476,11 +25524,15 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.86"; /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.87"; /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.87",date:"2026-12-30",title:"天气卡更清爽，穿衣建议会变了",items:[
+  "天气卡下面那行数据来源和更新时间删掉了，卡片更短。拿不到新天气时还是会提醒你这是上次的天气，不会冒充实时的。",
+  "穿衣建议不再是固定一句话：会按体感温度、风和阵风、雨雪雾雷、降水、湿度和昼夜温差实时生成，天冷天热、下雨下雪、大风天说的都不一样。",
+  "搜索页换了配色：浅青绿渐变底、白卡片绿边，取消按钮做成了浅绿胶囊按钮，位置还在左边。"]},
  {v:"21.86",date:"2026-12-30",title:"用水码输入能返回上一步了",items:[
   "输入用水码时按返回键，会先退回用水码显示，不会直接退出软件；输入框下面的取消按钮也改成了「返回上一步」。没保存的输入不会存上。"]},
  {v:"21.85",date:"2026-12-30",title:"点击震动修好了",items:[
@@ -32697,7 +32749,7 @@ body:has(#appIntroModal) #tabBar{display:none!important;visibility:hidden!import
 /* v360appintro 软件介绍页: 内容与 GitHub README 同一份文稿 */
 (function(){
 "use strict";
-var INTRO_HTML="<p class=\"aiQuote\">为沈航学生做的校园助手</p>\n<p class=\"aiQuote\">Designed by Binhao Liu</p>\n<h2>一句话介绍</h2>\n<p>远山青把沈航学生每天都要用的扫码、课表、快递、用水、洗衣、骑行、证件、火车票、机票、拼车和提醒，收进一个打开就能用的软件里。能直达的直接打开，不能直达的就扫原码、开原链接，不绕弯子，也不糊弄。</p>\n<p>它不是把一堆功能堆在一起，而是按沈航学生的真实一天来排：早上看课表和天气，出门扫哈啰，上课打开学习通、雨课堂，洗澡用用水码，取快递看单号，洗衣服开 U 净，回家看火车票、机票，拼车去车站和机场。每个功能都尽量少点一步、少记一件事。</p>\n<hr>\n<h2>一、远山青的优点</h2>\n<h3>1. 专为沈航学生做，不是通用模板</h3>\n<ul>\n<li>天气定位到沈北、沈航附近，不是随便一个城市天气。</li>\n<li>拼车出发地就是沈航南门、西南门、北门，三个校门还照着真实校门的样子画了插画，一眼能分清。</li>\n<li>拼车目的地围绕沈阳北站、沈阳站、桃仙机场，也能自己填其他地点。</li>\n<li>课表、用水码、U 净洗衣、哈啰骑行、学习通、雨课堂，都是沈航学生每天真会碰到的事。</li>\n</ul>\n<h3>2. 打开快，常用的都在手边</h3>\n<ul>\n<li>首页六个官方图标磁贴：哈啰、学习通、雨课堂、U 净、微信、支付宝。</li>\n<li>哈啰、支付宝能直达扫码；微信打开首页；学习通、雨课堂、U 净没有公开直达办法时，就老老实实打开首页，或者扫原码后打开原链接。</li>\n<li>底部中间是扫码按钮，任何页面都能一键扫。</li>\n<li>桌面小组件能把扫码和下一节课放到手机桌面，不用先进软件。</li>\n</ul>\n<h3>3. 每个模块都能按自己的习惯排</h3>\n<ul>\n<li>模块可以置顶、隐藏，长按拖动还能和另一个模块互换位置，顺序会记住。</li>\n<li>不常用的藏起来，常用的放前面；藏错了能在底部恢复条或设置里一键恢复全部显示。</li>\n<li>全局搜索能搜功能，也能搜自己的课表、证件名、快递、科目、速记和车票，支持别名和拼音。</li>\n<li>外观有白天、夜间、跟随系统和按时间自动切换；点击声音和震动可以分别开关。</li>\n</ul>\n<h3>4. 提醒不是只在软件里响</h3>\n<ul>\n<li>速记、洗衣、骑行等提醒会同步到手机闹钟和日程，软件关了也能收到。</li>\n<li>完成或删除提醒时，同步的闹钟和日程也会一起清掉。</li>\n<li>在手机时钟里删掉同步闹钟，软件会尽量识别并自动取消对应提醒。</li>\n<li>Tim 还能听懂“明天下午两点半提醒我去北区”这种话，直接帮你建提醒。</li>\n</ul>\n<h3>5. 截图不用自己抄，Tim 帮你认</h3>\n<ul>\n<li>课表可以拍照、选相册、选 PDF、打字导入，Tim 自动整理成课程。</li>\n<li>火车票、机票选一张截图，Tim 自动提取车次、航班、站点、机场、时间、座位等信息，并倒计时。</li>\n<li>快递单号可以从通知、剪贴板、截图或手动输入进来。</li>\n<li>证件选图后 Tim 自动分类、起名字，敏感证件自动上锁。</li>\n<li>翻译支持中文、英文、日文互译，也能识图翻译。</li>\n</ul>\n<h3>6. 证件放在手机里，尽量安全</h3>\n<ul>\n<li>身份证、校园卡、银行卡等敏感证件自动上锁，图片加密保存，查看要指纹或密码。</li>\n<li>微信好友码、收款码这类常用码不用锁，打开就能出示，还会自动裁成纯二维码。</li>\n<li>证件图会自动裁掉桌面和截图边框，尽量只留整张卡或纯二维码。</li>\n<li>切到后台会重新上锁，锁屏通知不露敏感内容。</li>\n</ul>\n<h3>7. 安卓和苹果都能用</h3>\n<ul>\n<li>安卓版是完整版，提醒、闹钟、日程、小组件、通知识别都齐。</li>\n<li>苹果手机用网页版，Safari 打开后添加到主屏幕，像 App 一样点开用。</li>\n<li>拼车广场安卓和网页版是同一个联网广场，两边发的拼车互相能看到。</li>\n<li>安卓版在软件里就能检查更新，覆盖安装，数据保留。</li>\n</ul>\n<h3>8. 一直在按真实反馈改</h3>\n<ul>\n<li>从最初只有几个扫码入口，到现在一百多个版本记录，每一版改了什么都用直白的话写在软件里。</li>\n<li>很多细节都是真机用出来的：按钮点没反应要有文字反馈，选中状态要一眼看清，隐藏恢复条要放页面最下边，时间选择要简单，校门要画得像真校门。</li>\n<li>发现 bug 会集中审计、逐项修，不只修表面。</li>\n</ul>\n<hr>\n<h2>二、每个功能介绍</h2>\n<h3>首页</h3>\n<h4>Tim 提醒卡</h4>\n<p>打开首页先看今天最要紧的事：下一节课、科目截止、火车票、机票、快递、速记、洗衣和骑行状态，Tim 会汇总成一张提醒卡。紧急事项会用更醒目的颜色标出来，不用自己逐个模块翻。</p>\n<h4>一键打开 App</h4>\n<p>六个官方图标磁贴整齐排好，点一下打开对应软件。哈啰、支付宝直达扫码，省去先开软件再找扫码按钮。每个磁贴都能单独置顶，常用的放最前面。</p>\n<h4>中间扫码</h4>\n<p>底部中间绿色扫码按钮随时打开相机。扫到已知平台的码会打开原链接，扫到链接会直接打开原链接，不再弹防骗确认，自己注意别在陌生页面填账号密码。剪贴板里有链接时也会提示打开。</p>\n<h4>快递查询</h4>\n<p>快递单号可以自动从通知识别，也可以粘贴、截图识别或手动添加。能看状态和取件信息，查物流时复制单号并打开菜鸟，方便粘贴查询。预计送达按真实日期算，不会每天自己往后顺延。</p>\n<h4>我的用水码</h4>\n<p>洗澡用的 8 位用水码存在首页，点开就能看、能改，长按复制。没填时不预置别人的码，清空保存就真的清空。</p>\n<h4>沈阳天气</h4>\n<p>显示沈北、沈航附近的温度、天气、风力和穿衣参考，数据带来源和更新时间。旧缓存会明确标成旧数据，不会冒充今天的天气。天气卡隐藏后，恢复条固定在页面最下边，不占上面位置。</p>\n<h4>桌面小组件引导</h4>\n<p>首页有小组件引导，教你把扫码和课表放到桌面。已经添加成功后引导会自动隐藏，不一直占地方。</p>\n<h4>火车票小卡和停车卡</h4>\n<p>有未出发的火车票时，首页会出现小卡提醒行程；记了临时停车位置时，也会在首页显示，方便找车。没有这些事时不出现，不占地方。</p>\n<h3>快捷页</h3>\n<h4>发布拼车 / 拼车广场</h4>\n<p>快捷页右上角是「发布拼车」。可以发布车找人、人找车：出发地选沈航南门、西南门、北门，目的地选沈阳北站、沈阳站、桃仙机场或其他地点，再选日期、时间、空座或人数、价格、联系方式和备注。</p>\n<p>点「去广场看看」能看大家发布的拼车，可以按车找人、人找车筛选，也可以搜地点，复制联系方式联系对方。自己的发布可以删除，过期的自动不显示。广场是联网的，安卓和苹果网页版都能看到同一批拼车，不用登录。</p>\n<p>出发前请自行核对对方身份，不要提前转账。联系方式会公开给打开广场的同学，只填愿意公开的微信号或手机号。</p>\n<h4>代取互助</h4>\n<p>找人代取快递或外卖时，不用手打一大段话。选好取件地点、柜号、送到哪里、报酬和预计送达，软件实时生成分享图，微信好友码会自动裁成纯二维码放进去。可以一键分享、保存到相册或复制文字版。最多支持多个单号一起发。</p>\n<h4>科目事项</h4>\n<p>每门课的考试、作业、老师要求和截止时间分开记。快到期会在 Tim 提醒和推荐问题里出现。输入没保存时页面刷新也不会把你打的字弄丢。</p>\n<h4>火车票识别</h4>\n<p>选一张 12306 截图，Tim 自动识别车次、出发站、到达站、时间、座位和检票口，存下来倒计时。改签后重新识别，只保留新票。可以一键加出发前提醒到日程，也能直接打开 12306。火车票模块可以隐藏，首页小卡和 Tim 提醒还会独立提醒行程，不怕忘。</p>\n<h4>机票识别</h4>\n<p>和火车票一样的用法：选航司或订票软件截图，Tim 识别航班号、航司、机场、航站楼、起降时间、座位、舱位、登机口和值机柜台，跨天到达会单独标日期。联程多段可以一起存，改签只留新票。可以加起飞前提醒，也能隐藏模块。</p>\n<h4>翻译</h4>\n<p>中文、英文、日文互译，可以打字，也可以识图。适合看英文通知、课件和日常句子，不用再切到别的翻译软件。</p>\n<h3>提醒页</h3>\n<h4>速记提醒</h4>\n<p>随手记一件事，选好时间，到点提醒。速记会同步手机闹钟和日程，软件关了也能响。也可以直接在 Tim 里说“明天早上八点提醒我带身份证”，Tim 帮你建好。</p>\n<h4>下一节课</h4>\n<p>上课前 30 分钟内会出现下一节课卡片，告诉你课程、时间和地点。太早不出现，不占地方；不想看可以关掉这次提醒。</p>\n<h4>U 净洗衣倒计时</h4>\n<p>开始洗衣服后计时，告诉你还剩多久、什么时候取。计时中重新点开始会直接重新计时。洗完会有提示。</p>\n<h4>哈啰骑行计时</h4>\n<p>骑哈啰时计时，提醒你骑了多久、费用怎么算：前 20 分钟 1.8 元，之后每 30 分钟 1.5 元。每 15 分钟提醒一次，避免忘了还车。开通知自动识别后，开锁和还车能自动开始、停止计时。</p>\n<h4>洗衣记录</h4>\n<p>记录每次打开 U 净的时间，能看上次洗衣、最近记录和常用时段。可以设置隔几天提醒洗衣服，太久没洗会提醒“该洗衣服啦”。默认隐藏，需要时再打开。</p>\n<h4>临时停车位置</h4>\n<p>把车停在哪拍张照、写句备注记下来，回来找车时打开就能看。点清除记录会直接清掉。</p>\n<h3>我的页</h3>\n<h4>课程表</h4>\n<p>课表可以拍照、选相册、选 PDF、打字或用分享码导入，Tim 自动整理。按周查看，拖动周次滑杆看第几周的课，设为当前周后每周一自动往后走。单双周、指定周次的课都能正确显示，下一节课和桌面小组件也按周算。</p>\n<p>导入后自动生成每周重复的日程，带地点和课前提醒。课表还能生成分享码发给同学，同学扫码或粘贴就能导入。</p>\n<h4>本周校园报告</h4>\n<p>周日第一次打开会提醒看本周报告，汇总这一周的课、提醒、洗衣、骑行等情况。周一自动隐藏，平时不占地方。</p>\n<h4>证件通</h4>\n<p>证件和二维码都放在这里：身份证、校园卡、学生证、银行卡、微信好友码、支付宝收款码等。选图后 Tim 自动分类、起名字，敏感证件自动上锁，常用码不用锁。</p>\n<p>图片会自动裁切：二维码只留纯二维码，证件尽量只留整张卡，裁掉桌面和截图边框。添加时能预览裁好的样子，点保存就存好。正反面都能存，点开全屏看，二维码会自动调亮方便扫，敏感证件不会调亮。长按删除，名字可以改，身份证名字不乱改。</p>\n<h4>设置</h4>\n<p>设置在我的页最下面：外观、点击声音、震动、常驻通知、后台保活、权限引导、一键恢复全部显示、检查更新、版本更新记录和软件介绍都在这里。</p>\n<p>检查更新会告诉你新版本多大，下载有进度，可以取消，下载完直接安装。版本更新记录用直白的话写每一版改了什么。软件介绍就是这一页，把每个功能和背后的用心一次说清。</p>\n<h3>Tim 智能助手</h3>\n<p>顶栏点「和 Tim 聊聊」打开 Tim。Tim 能聊天、识图、解题、翻译、整理课表、识别车票机票、给证件分类，也能帮你设提醒。</p>\n<p>打开 Tim 时，它会先把重要提醒汇总好，不用你再问一遍。推荐问题会根据你的下一节课、科目截止、车票、快递、速记、天气和时间变化，不是一直固定那几句；不喜欢可以点「换一换」。</p>\n<p>今日留意悬浮球可以拖到左右两侧变成细条，也可以悬浮在中间，点开看今天要留意的事，不挡正常聊天。</p>\n<h3>全局搜索</h3>\n<p>顶栏放大镜打开全局搜索，取消按钮在左边，方便左手。能搜功能、设置，也能搜自己的课程、证件名、快递、科目、速记和车票。只有一个准确结果时直接跳过去并高亮，多个结果就列出来让你选。隐藏的模块搜到后会自动恢复显示。</p>\n<h3>桌面小组件</h3>\n<p>扫码小组件和课表小组件可以放到手机桌面。扫码小组件点一下直接打开扫码，课表小组件看下一节课。样式和软件图标统一，彩虹点缀，桌面上一眼能找到。</p>\n<hr>\n<h2>三、后台有意义的修改和技术亮点</h2>\n<p>这一部分是用户平时看不见、但决定软件好不好用、稳不稳的地方。</p>\n<h3>1. 能直达才直达，不逆向、不冒充登录</h3>\n<p>远山青只用公开的打开方式：哈啰、支付宝用公开扫码入口，微信打开首页，学习通、雨课堂、U 净没有公开直达办法时就打开首页或扫原码开原链接。软件不逆向别的软件、不套用别人的登录状态、不模拟登录教务或购物账号。边界说清，不拿“好像能用”糊弄人。</p>\n<h3>2. 首页磁贴是原生层，不是网页图片糊弄</h3>\n<p>首页六个磁贴做成了原生层叠在页面上，滚动时和页面同帧移动，不错位、不变白、不闪。底栏和扫码按钮有防误触保护，弹窗打开时磁贴不会浮到上面抢点击。软件还请求 120Hz 显示，滑动更顺，但不牺牲画质。</p>\n<h3>3. 证件裁切植入了本地人脸模型</h3>\n<p>证件自动裁切不是只靠猜边框。软件里植入了本地人脸检测模型（BlazeFace + TensorFlow Lite），在手机本地运行，不联网、不保存人脸模板。模型先找到照片里的人脸位置，再结合卡片边缘推算整张卡的位置，校园卡、身份证这类带照片的证件能裁得更完整。</p>\n<p>同时还有多套本地找卡方法互相校验：边缘覆盖、长宽比、留边、并集取整。原则是宁可多留一点背景，也不切掉卡面。二维码则单独定位，只裁纯二维码。</p>\n<h3>4. 敏感证件真加密，不是简单藏起来</h3>\n<p>敏感证件图片用 AES-256-GCM 加密保存，密钥再用密码和指纹分别保护。查看要解锁，切后台自动重新上锁，解密失败不会静默删图，密码保存失败会明确报错并回滚。网页版没有指纹时，密码加密仍然是真加密，格式和安卓版一致。</p>\n<h3>5. 提醒三重保险，删闹钟也能同步</h3>\n<p>提醒同时建软件内提醒、手机闹钟和日程，关软件、锁屏也能收到。完成或删除时三处一起清。</p>\n<p>更难的是反过来：在手机时钟里删掉同步闹钟，软件要知道。安卓只公开“下一个闹钟”，软件用多信号判断：时钟应用的闹钟记录、系统下一个闹钟变化、提醒是否消失，多次确认后才取消，避免误删。设定后有保护期，确认有延迟，都是为了不误取消。</p>\n<h3>6. 拼车广场无账号联网</h3>\n<p>拼车广场基于公共 MQTT 服务器，不用注册、不用登录、不用自建服务器。打开软件就订阅广场，别人发布实时出现；每条拼车是一条保留消息，关掉再打开也能拿到全部。安卓和苹果网页版共用同一个广场。发布有条数和频率限制，过期自动不显示，自己的发布可以删除。</p>\n<p>代价也说清：公共通道没有实名审核，联系方式公开，所以界面里明确提醒核对身份、不要提前转账，作者对后果不负责。</p>\n<h3>7. 天气用沈航坐标和气象模型</h3>\n<p>天气不是随便查一个城市，而是用沈航附近坐标和中国气象局 GRAPES 模型数据，带来源和更新时间，十分钟缓存。拿不到新数据时明确标旧缓存，不冒充实时。</p>\n<h3>8. Tim 短任务关掉深度思考，快很多</h3>\n<p>课表、证件、快递、车票、翻译这类“看图抄信息”的任务，不需要长篇思考。软件对这些短任务关掉深度思考并限制输出长度，课表识别从几分钟降到几秒；正常聊天保留思考，回答质量不降。识别有进度、已等秒数和重试，不让用户干等。</p>\n<h3>9. 更新包四重校验</h3>\n<p>软件内检查更新不是下个包就装。下载前校验来源和大小，下载后校验文件指纹、包名、版本号和签名，防止下错包、装旧包或被替换。更新清单带真实大小，下载进度显示真实兆数。GitHub 上只保留最新版本，历史版本清理，版本更新历史单独成文档。</p>\n<h3>10. 做过整轮 bug 审计</h3>\n<p>软件做过一百多项的静态审计，修了扫码注入、链接防骗、分享码上限、保存失败假成功、改签换错票、旧票变明年、快递日期顺延、返回键关弹窗、渲染崩溃白屏、磁贴误触、悬浮球出界、更新超时等一整批问题。原则是：保存失败就如实说失败，不显示假成功；保存失败会如实提示。</p>\n<h3>11. 网页版是离线可用的 PWA</h3>\n<p>苹果网页版不是一张宣传页，而是把同一套界面适配到 Safari：添加到主屏幕后像 App 一样打开，打开过一次后没网也能进界面。扫码在网页内解码，证件密码加密照常，加日程生成日历文件，拼车和安卓同广场。限制也写清：网页版提醒只在打开时响，没有小组件、通知识别和指纹，重要行程建议加日程。</p>\n<h3>12. 每个细节都按真机反馈磨</h3>\n<ul>\n<li>选中胶囊改成深绿高亮，一眼看清选没选。</li>\n<li>按钮点了没反应不行，必须有文字反馈，比如提醒按钮会变「已加出发提醒」。</li>\n<li>搜索取消放左边，Tim 清空退出放左边，照顾左手习惯。</li>\n<li>空状态不占地方，卡片留白收紧，隐藏恢复条放最下边。</li>\n<li>下拉选择不用系统菜单，改成软件自己的底部面板，校门、车站、机场都有图标和说明。</li>\n<li>时间选择不用复杂滚轮，点「30 分钟后」「明天」一下选好。</li>\n<li>版本记录只用直白的话，不用术语糊弄用户。</li>\n</ul>\n<hr>\n<h2>四、怎么用、怎么更新</h2>\n<ul>\n<li><strong>安卓</strong>：安装远山青后，在「我的 → 设置 → 检查更新」就能更新，覆盖安装，数据保留。</li>\n<li><strong>苹果</strong>：用 Safari 打开网页版，点「分享 → 添加到主屏幕」，以后从桌面图标打开。</li>\n<li><strong>第一次用</strong>：按权限引导开需要的权限就行，不想开的可以跳过；小组件、通知识别、后台保活都是可选的，开了更方便，不开也能用主要功能。</li>\n<li><strong>数据</strong>：课表、证件、速记等主要存在自己手机里。换手机或卸载前请注意，本地数据不会自动跟过去；重要行程建议同步到日程。</li>\n</ul>\n<h2>五、边界和说明</h2>\n<ul>\n<li>远山青是为沈航学生做的校园助手，不是学校官方软件，也不冒充任何平台。</li>\n<li>学习通、雨课堂、U 净等没有公开直达入口的功能，只能打开首页或扫原码开原链接，这是平台限制，不会用逆向或冒充登录去绕。</li>\n<li>拼车广场基于公共 MQTT 服务器，出发前请自行核对对方身份，本作者对产生的一切后果概不负责。不要提前转账，不要填身份证号、学号等敏感信息。</li>\n<li>Tim 识别结果请自己核对一遍，尤其是课表教室、车票时间、证件名字，识别错了可以手动改。</li>\n<li>软件介绍、版本更新记录和更新入口都在「我的 → 设置」里，随时能看。</li>\n</ul>\n<hr>\n<p>*远山青 · 为沈航学生做的校园助手**Designed by Binhao Liu*</p>";
+var INTRO_HTML="<p class=\"aiQuote\">为沈航学生做的校园助手</p>\n<p class=\"aiQuote\">Designed by Binhao Liu</p>\n<h2>一句话介绍</h2>\n<p>远山青把沈航学生每天都要用的扫码、课表、快递、用水、洗衣、骑行、证件、火车票、机票、拼车和提醒，收进一个打开就能用的软件里。能直达的直接打开，不能直达的就扫原码、开原链接，不绕弯子，也不糊弄。</p>\n<p>它不是把一堆功能堆在一起，而是按沈航学生的真实一天来排：早上看课表和天气，出门扫哈啰，上课打开学习通、雨课堂，洗澡用用水码，取快递看单号，洗衣服开 U 净，回家看火车票、机票，拼车去车站和机场。每个功能都尽量少点一步、少记一件事。</p>\n<hr>\n<h2>一、远山青的优点</h2>\n<h3>1. 专为沈航学生做，不是通用模板</h3>\n<ul>\n<li>天气定位到沈北、沈航附近，不是随便一个城市天气。</li>\n<li>拼车出发地就是沈航南门、西南门、北门，三个校门还照着真实校门的样子画了插画，一眼能分清。</li>\n<li>拼车目的地围绕沈阳北站、沈阳站、桃仙机场，也能自己填其他地点。</li>\n<li>课表、用水码、U 净洗衣、哈啰骑行、学习通、雨课堂，都是沈航学生每天真会碰到的事。</li>\n</ul>\n<h3>2. 打开快，常用的都在手边</h3>\n<ul>\n<li>首页六个官方图标磁贴：哈啰、学习通、雨课堂、U 净、微信、支付宝。</li>\n<li>哈啰、支付宝能直达扫码；微信打开首页；学习通、雨课堂、U 净没有公开直达办法时，就老老实实打开首页，或者扫原码后打开原链接。</li>\n<li>底部中间是扫码按钮，任何页面都能一键扫。</li>\n<li>桌面小组件能把扫码和下一节课放到手机桌面，不用先进软件。</li>\n</ul>\n<h3>3. 每个模块都能按自己的习惯排</h3>\n<ul>\n<li>模块可以置顶、隐藏，长按拖动还能和另一个模块互换位置，顺序会记住。</li>\n<li>不常用的藏起来，常用的放前面；藏错了能在底部恢复条或设置里一键恢复全部显示。</li>\n<li>全局搜索能搜功能，也能搜自己的课表、证件名、快递、科目、速记和车票，支持别名和拼音。</li>\n<li>外观有白天、夜间、跟随系统和按时间自动切换；点击声音和震动可以分别开关。</li>\n</ul>\n<h3>4. 提醒不是只在软件里响</h3>\n<ul>\n<li>速记、洗衣、骑行等提醒会同步到手机闹钟和日程，软件关了也能收到。</li>\n<li>完成或删除提醒时，同步的闹钟和日程也会一起清掉。</li>\n<li>在手机时钟里删掉同步闹钟，软件会尽量识别并自动取消对应提醒。</li>\n<li>Tim 还能听懂“明天下午两点半提醒我去北区”这种话，直接帮你建提醒。</li>\n</ul>\n<h3>5. 截图不用自己抄，Tim 帮你认</h3>\n<ul>\n<li>课表可以拍照、选相册、选 PDF、打字导入，Tim 自动整理成课程。</li>\n<li>火车票、机票选一张截图，Tim 自动提取车次、航班、站点、机场、时间、座位等信息，并倒计时。</li>\n<li>快递单号可以从通知、剪贴板、截图或手动输入进来。</li>\n<li>证件选图后 Tim 自动分类、起名字，敏感证件自动上锁。</li>\n<li>翻译支持中文、英文、日文互译，也能识图翻译。</li>\n</ul>\n<h3>6. 证件放在手机里，尽量安全</h3>\n<ul>\n<li>身份证、校园卡、银行卡等敏感证件自动上锁，图片加密保存，查看要指纹或密码。</li>\n<li>微信好友码、收款码这类常用码不用锁，打开就能出示，还会自动裁成纯二维码。</li>\n<li>证件图会自动裁掉桌面和截图边框，尽量只留整张卡或纯二维码。</li>\n<li>切到后台会重新上锁，锁屏通知不露敏感内容。</li>\n</ul>\n<h3>7. 安卓和苹果都能用</h3>\n<ul>\n<li>安卓版是完整版，提醒、闹钟、日程、小组件、通知识别都齐。</li>\n<li>苹果手机用网页版，Safari 打开后添加到主屏幕，像 App 一样点开用。</li>\n<li>拼车广场安卓和网页版是同一个联网广场，两边发的拼车互相能看到。</li>\n<li>安卓版在软件里就能检查更新，覆盖安装，数据保留。</li>\n</ul>\n<h3>8. 一直在按真实反馈改</h3>\n<ul>\n<li>从最初只有几个扫码入口，到现在一百多个版本记录，每一版改了什么都用直白的话写在软件里。</li>\n<li>很多细节都是真机用出来的：按钮点没反应要有文字反馈，选中状态要一眼看清，隐藏恢复条要放页面最下边，时间选择要简单，校门要画得像真校门。</li>\n<li>发现 bug 会集中审计、逐项修，不只修表面。</li>\n</ul>\n<hr>\n<h2>二、每个功能介绍</h2>\n<h3>首页</h3>\n<h4>Tim 提醒卡</h4>\n<p>打开首页先看今天最要紧的事：下一节课、科目截止、火车票、机票、快递、速记、洗衣和骑行状态，Tim 会汇总成一张提醒卡。紧急事项会用更醒目的颜色标出来，不用自己逐个模块翻。</p>\n<h4>一键打开 App</h4>\n<p>六个官方图标磁贴整齐排好，点一下打开对应软件。哈啰、支付宝直达扫码，省去先开软件再找扫码按钮。每个磁贴都能单独置顶，常用的放最前面。</p>\n<h4>中间扫码</h4>\n<p>底部中间绿色扫码按钮随时打开相机。扫到已知平台的码会打开原链接，扫到链接会直接打开原链接，不再弹防骗确认，自己注意别在陌生页面填账号密码。剪贴板里有链接时也会提示打开。</p>\n<h4>快递查询</h4>\n<p>快递单号可以自动从通知识别，也可以粘贴、截图识别或手动添加。能看状态和取件信息，查物流时复制单号并打开菜鸟，方便粘贴查询。预计送达按真实日期算，不会每天自己往后顺延。</p>\n<h4>我的用水码</h4>\n<p>洗澡用的 8 位用水码存在首页，点开就能看、能改，长按复制。没填时不预置别人的码，清空保存就真的清空。</p>\n<h4>沈阳天气</h4>\n<p>显示沈北、沈航附近的温度、天气、风力和穿衣建议，穿衣建议会按体感、风、雨雪等实时情况变化。旧缓存会明确标成上次的天气，不会冒充今天的天气。天气卡隐藏后，恢复条固定在页面最下边，不占上面位置。</p>\n<h4>桌面小组件引导</h4>\n<p>首页有小组件引导，教你把扫码和课表放到桌面。已经添加成功后引导会自动隐藏，不一直占地方。</p>\n<h4>火车票小卡和停车卡</h4>\n<p>有未出发的火车票时，首页会出现小卡提醒行程；记了临时停车位置时，也会在首页显示，方便找车。没有这些事时不出现，不占地方。</p>\n<h3>快捷页</h3>\n<h4>发布拼车 / 拼车广场</h4>\n<p>快捷页右上角是「发布拼车」。可以发布车找人、人找车：出发地选沈航南门、西南门、北门，目的地选沈阳北站、沈阳站、桃仙机场或其他地点，再选日期、时间、空座或人数、价格、联系方式和备注。</p>\n<p>点「去广场看看」能看大家发布的拼车，可以按车找人、人找车筛选，也可以搜地点，复制联系方式联系对方。自己的发布可以删除，过期的自动不显示。广场是联网的，安卓和苹果网页版都能看到同一批拼车，不用登录。</p>\n<p>出发前请自行核对对方身份，不要提前转账。联系方式会公开给打开广场的同学，只填愿意公开的微信号或手机号。</p>\n<h4>代取互助</h4>\n<p>找人代取快递或外卖时，不用手打一大段话。选好取件地点、柜号、送到哪里、报酬和预计送达，软件实时生成分享图，微信好友码会自动裁成纯二维码放进去。可以一键分享、保存到相册或复制文字版。最多支持多个单号一起发。</p>\n<h4>科目事项</h4>\n<p>每门课的考试、作业、老师要求和截止时间分开记。快到期会在 Tim 提醒和推荐问题里出现。输入没保存时页面刷新也不会把你打的字弄丢。</p>\n<h4>火车票识别</h4>\n<p>选一张 12306 截图，Tim 自动识别车次、出发站、到达站、时间、座位和检票口，存下来倒计时。改签后重新识别，只保留新票。可以一键加出发前提醒到日程，也能直接打开 12306。火车票模块可以隐藏，首页小卡和 Tim 提醒还会独立提醒行程，不怕忘。</p>\n<h4>机票识别</h4>\n<p>和火车票一样的用法：选航司或订票软件截图，Tim 识别航班号、航司、机场、航站楼、起降时间、座位、舱位、登机口和值机柜台，跨天到达会单独标日期。联程多段可以一起存，改签只留新票。可以加起飞前提醒，也能隐藏模块。</p>\n<h4>翻译</h4>\n<p>中文、英文、日文互译，可以打字，也可以识图。适合看英文通知、课件和日常句子，不用再切到别的翻译软件。</p>\n<h3>提醒页</h3>\n<h4>速记提醒</h4>\n<p>随手记一件事，选好时间，到点提醒。速记会同步手机闹钟和日程，软件关了也能响。也可以直接在 Tim 里说“明天早上八点提醒我带身份证”，Tim 帮你建好。</p>\n<h4>下一节课</h4>\n<p>上课前 30 分钟内会出现下一节课卡片，告诉你课程、时间和地点。太早不出现，不占地方；不想看可以关掉这次提醒。</p>\n<h4>U 净洗衣倒计时</h4>\n<p>开始洗衣服后计时，告诉你还剩多久、什么时候取。计时中重新点开始会直接重新计时。洗完会有提示。</p>\n<h4>哈啰骑行计时</h4>\n<p>骑哈啰时计时，提醒你骑了多久、费用怎么算：前 20 分钟 1.8 元，之后每 30 分钟 1.5 元。每 15 分钟提醒一次，避免忘了还车。开通知自动识别后，开锁和还车能自动开始、停止计时。</p>\n<h4>洗衣记录</h4>\n<p>记录每次打开 U 净的时间，能看上次洗衣、最近记录和常用时段。可以设置隔几天提醒洗衣服，太久没洗会提醒“该洗衣服啦”。默认隐藏，需要时再打开。</p>\n<h4>临时停车位置</h4>\n<p>把车停在哪拍张照、写句备注记下来，回来找车时打开就能看。点清除记录会直接清掉。</p>\n<h3>我的页</h3>\n<h4>课程表</h4>\n<p>课表可以拍照、选相册、选 PDF、打字或用分享码导入，Tim 自动整理。按周查看，拖动周次滑杆看第几周的课，设为当前周后每周一自动往后走。单双周、指定周次的课都能正确显示，下一节课和桌面小组件也按周算。</p>\n<p>导入后自动生成每周重复的日程，带地点和课前提醒。课表还能生成分享码发给同学，同学扫码或粘贴就能导入。</p>\n<h4>本周校园报告</h4>\n<p>周日第一次打开会提醒看本周报告，汇总这一周的课、提醒、洗衣、骑行等情况。周一自动隐藏，平时不占地方。</p>\n<h4>证件通</h4>\n<p>证件和二维码都放在这里：身份证、校园卡、学生证、银行卡、微信好友码、支付宝收款码等。选图后 Tim 自动分类、起名字，敏感证件自动上锁，常用码不用锁。</p>\n<p>图片会自动裁切：二维码只留纯二维码，证件尽量只留整张卡，裁掉桌面和截图边框。添加时能预览裁好的样子，点保存就存好。正反面都能存，点开全屏看，二维码会自动调亮方便扫，敏感证件不会调亮。长按删除，名字可以改，身份证名字不乱改。</p>\n<h4>设置</h4>\n<p>设置在我的页最下面：外观、点击声音、震动、常驻通知、后台保活、权限引导、一键恢复全部显示、检查更新、版本更新记录和软件介绍都在这里。</p>\n<p>检查更新会告诉你新版本多大，下载有进度，可以取消，下载完直接安装。版本更新记录用直白的话写每一版改了什么。软件介绍就是这一页，把每个功能和背后的用心一次说清。</p>\n<h3>Tim 智能助手</h3>\n<p>顶栏点「和 Tim 聊聊」打开 Tim。Tim 能聊天、识图、解题、翻译、整理课表、识别车票机票、给证件分类，也能帮你设提醒。</p>\n<p>打开 Tim 时，它会先把重要提醒汇总好，不用你再问一遍。推荐问题会根据你的下一节课、科目截止、车票、快递、速记、天气和时间变化，不是一直固定那几句；不喜欢可以点「换一换」。</p>\n<p>今日留意悬浮球可以拖到左右两侧变成细条，也可以悬浮在中间，点开看今天要留意的事，不挡正常聊天。</p>\n<h3>全局搜索</h3>\n<p>顶栏放大镜打开全局搜索，取消按钮在左边，方便左手。能搜功能、设置，也能搜自己的课程、证件名、快递、科目、速记和车票。只有一个准确结果时直接跳过去并高亮，多个结果就列出来让你选。隐藏的模块搜到后会自动恢复显示。</p>\n<h3>桌面小组件</h3>\n<p>扫码小组件和课表小组件可以放到手机桌面。扫码小组件点一下直接打开扫码，课表小组件看下一节课。样式和软件图标统一，彩虹点缀，桌面上一眼能找到。</p>\n<hr>\n<h2>三、后台有意义的修改和技术亮点</h2>\n<p>这一部分是用户平时看不见、但决定软件好不好用、稳不稳的地方。</p>\n<h3>1. 能直达才直达，不逆向、不冒充登录</h3>\n<p>远山青只用公开的打开方式：哈啰、支付宝用公开扫码入口，微信打开首页，学习通、雨课堂、U 净没有公开直达办法时就打开首页或扫原码开原链接。软件不逆向别的软件、不套用别人的登录状态、不模拟登录教务或购物账号。边界说清，不拿“好像能用”糊弄人。</p>\n<h3>2. 首页磁贴是原生层，不是网页图片糊弄</h3>\n<p>首页六个磁贴做成了原生层叠在页面上，滚动时和页面同帧移动，不错位、不变白、不闪。底栏和扫码按钮有防误触保护，弹窗打开时磁贴不会浮到上面抢点击。软件还请求 120Hz 显示，滑动更顺，但不牺牲画质。</p>\n<h3>3. 证件裁切植入了本地人脸模型</h3>\n<p>证件自动裁切不是只靠猜边框。软件里植入了本地人脸检测模型（BlazeFace + TensorFlow Lite），在手机本地运行，不联网、不保存人脸模板。模型先找到照片里的人脸位置，再结合卡片边缘推算整张卡的位置，校园卡、身份证这类带照片的证件能裁得更完整。</p>\n<p>同时还有多套本地找卡方法互相校验：边缘覆盖、长宽比、留边、并集取整。原则是宁可多留一点背景，也不切掉卡面。二维码则单独定位，只裁纯二维码。</p>\n<h3>4. 敏感证件真加密，不是简单藏起来</h3>\n<p>敏感证件图片用 AES-256-GCM 加密保存，密钥再用密码和指纹分别保护。查看要解锁，切后台自动重新上锁，解密失败不会静默删图，密码保存失败会明确报错并回滚。网页版没有指纹时，密码加密仍然是真加密，格式和安卓版一致。</p>\n<h3>5. 提醒三重保险，删闹钟也能同步</h3>\n<p>提醒同时建软件内提醒、手机闹钟和日程，关软件、锁屏也能收到。完成或删除时三处一起清。</p>\n<p>更难的是反过来：在手机时钟里删掉同步闹钟，软件要知道。安卓只公开“下一个闹钟”，软件用多信号判断：时钟应用的闹钟记录、系统下一个闹钟变化、提醒是否消失，多次确认后才取消，避免误删。设定后有保护期，确认有延迟，都是为了不误取消。</p>\n<h3>6. 拼车广场无账号联网</h3>\n<p>拼车广场基于公共 MQTT 服务器，不用注册、不用登录、不用自建服务器。打开软件就订阅广场，别人发布实时出现；每条拼车是一条保留消息，关掉再打开也能拿到全部。安卓和苹果网页版共用同一个广场。发布有条数和频率限制，过期自动不显示，自己的发布可以删除。</p>\n<p>代价也说清：公共通道没有实名审核，联系方式公开，所以界面里明确提醒核对身份、不要提前转账，作者对后果不负责。</p>\n<h3>7. 天气用沈航坐标和气象模型</h3>\n<p>天气不是随便查一个城市，而是用沈航附近坐标和中国气象局 GRAPES 模型数据，穿衣建议按体感温度、风速阵风、雨雪雾雷、降水和湿度实时生成。拿不到新数据时明确标成上次的天气，不冒充实时。</p>\n<h3>8. Tim 短任务关掉深度思考，快很多</h3>\n<p>课表、证件、快递、车票、翻译这类“看图抄信息”的任务，不需要长篇思考。软件对这些短任务关掉深度思考并限制输出长度，课表识别从几分钟降到几秒；正常聊天保留思考，回答质量不降。识别有进度、已等秒数和重试，不让用户干等。</p>\n<h3>9. 更新包四重校验</h3>\n<p>软件内检查更新不是下个包就装。下载前校验来源和大小，下载后校验文件指纹、包名、版本号和签名，防止下错包、装旧包或被替换。更新清单带真实大小，下载进度显示真实兆数。GitHub 上只保留最新版本，历史版本清理，版本更新历史单独成文档。</p>\n<h3>10. 做过整轮 bug 审计</h3>\n<p>软件做过一百多项的静态审计，修了扫码注入、链接防骗、分享码上限、保存失败假成功、改签换错票、旧票变明年、快递日期顺延、返回键关弹窗、渲染崩溃白屏、磁贴误触、悬浮球出界、更新超时等一整批问题。原则是：保存失败就如实说失败，不显示假成功；保存失败会如实提示。</p>\n<h3>11. 网页版是离线可用的 PWA</h3>\n<p>苹果网页版不是一张宣传页，而是把同一套界面适配到 Safari：添加到主屏幕后像 App 一样打开，打开过一次后没网也能进界面。扫码在网页内解码，证件密码加密照常，加日程生成日历文件，拼车和安卓同广场。限制也写清：网页版提醒只在打开时响，没有小组件、通知识别和指纹，重要行程建议加日程。</p>\n<h3>12. 每个细节都按真机反馈磨</h3>\n<ul>\n<li>选中胶囊改成深绿高亮，一眼看清选没选。</li>\n<li>按钮点了没反应不行，必须有文字反馈，比如提醒按钮会变「已加出发提醒」。</li>\n<li>搜索取消放左边，Tim 清空退出放左边，照顾左手习惯。</li>\n<li>空状态不占地方，卡片留白收紧，隐藏恢复条放最下边。</li>\n<li>下拉选择不用系统菜单，改成软件自己的底部面板，校门、车站、机场都有图标和说明。</li>\n<li>时间选择不用复杂滚轮，点「30 分钟后」「明天」一下选好。</li>\n<li>版本记录只用直白的话，不用术语糊弄用户。</li>\n</ul>\n<hr>\n<h2>四、怎么用、怎么更新</h2>\n<ul>\n<li><strong>安卓</strong>：安装远山青后，在「我的 → 设置 → 检查更新」就能更新，覆盖安装，数据保留。</li>\n<li><strong>苹果</strong>：用 Safari 打开网页版，点「分享 → 添加到主屏幕」，以后从桌面图标打开。</li>\n<li><strong>第一次用</strong>：按权限引导开需要的权限就行，不想开的可以跳过；小组件、通知识别、后台保活都是可选的，开了更方便，不开也能用主要功能。</li>\n<li><strong>数据</strong>：课表、证件、速记等主要存在自己手机里。换手机或卸载前请注意，本地数据不会自动跟过去；重要行程建议同步到日程。</li>\n</ul>\n<h2>五、边界和说明</h2>\n<ul>\n<li>远山青是为沈航学生做的校园助手，不是学校官方软件，也不冒充任何平台。</li>\n<li>学习通、雨课堂、U 净等没有公开直达入口的功能，只能打开首页或扫原码开原链接，这是平台限制，不会用逆向或冒充登录去绕。</li>\n<li>拼车广场基于公共 MQTT 服务器，出发前请自行核对对方身份，本作者对产生的一切后果概不负责。不要提前转账，不要填身份证号、学号等敏感信息。</li>\n<li>Tim 识别结果请自己核对一遍，尤其是课表教室、车票时间、证件名字，识别错了可以手动改。</li>\n<li>软件介绍、版本更新记录和更新入口都在「我的 → 设置」里，随时能看。</li>\n</ul>\n<hr>\n<p>*远山青 · 为沈航学生做的校园助手**Designed by Binhao Liu*</p>";
 function openIntro(){
  var old=document.getElementById("appIntroModal");if(old)old.remove();
  var d=document.createElement("div");d.id="appIntroModal";d.className="sheet open";
@@ -33934,5 +33986,95 @@ window.__handleBack=function(){
 };
 })();
 </script>
+
+<style id="v383searchcolor">
+/* v383searchcolor 搜索页配色: 米白底浅青绿渐变 + 白卡绿边, 与首页19.74基线同系;
+   取消按钮浅绿胶囊(仍在左侧, 左手习惯不变) */
+html body #globalSearch{
+ background:radial-gradient(120% 55% at 85% -5%,rgba(10,122,92,.13),transparent 55%),
+ radial-gradient(100% 45% at -10% 0%,rgba(20,184,166,.10),transparent 55%),
+ linear-gradient(180deg,#f8f7f2,#eef3ef)!important}
+html body #globalSearch .gsHead{gap:10px!important}
+html body #globalSearch .gsHead .gsBox{
+ border:1.5px solid rgba(10,122,92,.28)!important;border-radius:18px!important;
+ background:rgba(255,255,255,.92)!important;
+ box-shadow:0 4px 16px rgba(10,80,60,.08)!important}
+html body #globalSearch .gsHead .gsBox:focus-within{
+ border-color:#0a7a5c!important;
+ box-shadow:0 0 0 4px rgba(10,122,92,.16),0 4px 16px rgba(10,80,60,.10)!important}
+html body #globalSearch .gsBox svg{stroke:#0a7a5c!important}
+html body #globalSearchInput{color:var(--ink)!important}
+html body #globalSearchInput::placeholder{color:#9aa39c!important;opacity:1}
+html body #globalSearch .gsHead .gsCancel{
+ order:0!important;flex:0 0 auto!important;height:44px!important;min-height:44px!important;
+ padding:0 18px!important;border-radius:999px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ font-size:15px!important;font-weight:800!important;letter-spacing:.04em;
+ color:#0a7a5c!important;
+ background:linear-gradient(180deg,#ffffff,#e7f3ec)!important;
+ border:1.5px solid rgba(10,122,92,.45)!important;
+ box-shadow:0 3px 10px rgba(10,122,92,.16)!important;
+ transition:transform .12s ease,background .12s ease}
+html body #globalSearch .gsHead .gsCancel:active{
+ transform:scale(.94)!important;
+ background:linear-gradient(180deg,#dff0e6,#cfe8da)!important}
+html body #globalSearch .gsGroup{
+ color:#0a5c46!important;font-size:13px!important;font-weight:800!important;
+ letter-spacing:.08em!important;display:flex!important;align-items:center!important;gap:7px}
+html body #globalSearch .gsGroup::before{content:"";flex:0 0 auto;width:8px;height:8px;
+ border-radius:50%;
+ background:linear-gradient(120deg,#f59e0b,#ec4899 45%,#14b8a6)}
+html body #globalSearch .gsItem{
+ background:rgba(255,255,255,.94)!important;
+ border:1.5px solid rgba(26,26,24,.10)!important;border-radius:18px!important;
+ box-shadow:0 2px 10px rgba(20,50,40,.05)!important;color:var(--ink)!important}
+html body #globalSearch .gsItem:active{background:#eef6f1!important}
+html body #globalSearch .gsIco{
+ background:linear-gradient(140deg,#e2f2e9,#d3ece2)!important;
+ border:1px solid rgba(10,122,92,.18)!important;border-radius:13px!important}
+html body #globalSearch .gsTx span{color:#7d8a81!important}
+html body #globalSearch .gsGo{color:#0a7a5c!important;font-weight:800}
+html body #globalSearch .gsChip{
+ background:rgba(255,255,255,.92)!important;color:#0a5c46!important;
+ border:1.5px solid rgba(10,122,92,.30)!important;font-weight:700!important}
+html body #globalSearch .gsChip:active{background:#dff0e6!important}
+html body #globalSearch .gsClear{color:#0a7a5c!important;font-weight:700!important}
+html body #globalSearch .gsEmpty{color:#7d8a81!important}
+html body #globalSearch .gsHint{color:#8b968e!important}
+/* 深色模式 */
+html[data-theme="dark"] body #globalSearch{
+ background:radial-gradient(120% 55% at 85% -5%,rgba(20,184,166,.16),transparent 55%),
+ linear-gradient(180deg,#181a18,#121a16)!important}
+html[data-theme="dark"] body #globalSearch .gsHead .gsBox{
+ background:rgba(30,32,30,.94)!important;border-color:rgba(94,234,212,.30)!important;
+ box-shadow:0 4px 16px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] body #globalSearch .gsHead .gsBox:focus-within{
+ border-color:#2fbf8f!important;box-shadow:0 0 0 4px rgba(47,191,143,.20)!important}
+html[data-theme="dark"] body #globalSearch .gsBox svg{stroke:#5eead4!important}
+html[data-theme="dark"] body #globalSearchInput::placeholder{color:#7e8a82!important}
+html[data-theme="dark"] body #globalSearch .gsHead .gsCancel{
+ color:#5eead4!important;
+ background:linear-gradient(180deg,#22302a,#1b2822)!important;
+ border-color:rgba(94,234,212,.45)!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] body #globalSearch .gsHead .gsCancel:active{
+ background:linear-gradient(180deg,#2a3d34,#22332b)!important}
+html[data-theme="dark"] body #globalSearch .gsGroup{color:#5eead4!important}
+html[data-theme="dark"] body #globalSearch .gsItem{
+ background:rgba(30,32,30,.94)!important;
+ border-color:rgba(255,255,255,.12)!important;
+ box-shadow:0 2px 10px rgba(0,0,0,.30)!important}
+html[data-theme="dark"] body #globalSearch .gsItem:active{background:#22302a!important}
+html[data-theme="dark"] body #globalSearch .gsIco{
+ background:linear-gradient(140deg,#223a30,#1c2f28)!important;
+ border-color:rgba(94,234,212,.22)!important}
+html[data-theme="dark"] body #globalSearch .gsTx span{color:#93a198!important}
+html[data-theme="dark"] body #globalSearch .gsGo{color:#5eead4!important}
+html[data-theme="dark"] body #globalSearch .gsChip{
+ background:rgba(30,32,30,.92)!important;color:#5eead4!important;
+ border-color:rgba(94,234,212,.32)!important}
+html[data-theme="dark"] body #globalSearch .gsHint,
+html[data-theme="dark"] body #globalSearch .gsEmpty{color:#8b968e!important}
+</style>
 </body>
 </html>

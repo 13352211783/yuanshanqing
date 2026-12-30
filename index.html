@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.97";
+var WEB_VERSION="21.98";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -16423,7 +16423,7 @@ setInterval(function(){if(!document.hidden)load(false);},15*60*1000); /* v291wea
 /* subjectCardV23 科目重要事项 */
 (function(){
 var COLORS=["#0a7a5c","#2563eb","#c2410c","#7c3aed","#b45309","#0e7490","#be185d","#4d7c0f"];
-var TAGS={"考试":"#fde8e8|#b91c1c","作业":"#fef3c7|#92400e","要求":"#e0e7ff|#3730a3","资料":"#dcfce7|#166534","其他":"#e5e7eb|#4b5563"};
+var TAGS={"考试":"#f4e3df|#9c4a42","作业":"#f6ecd8|#8a6a2f","要求":"#e2e8f1|#4a5a7a","资料":"#dfeee4|#3f6b52","其他":"#e9e9e5|#5c6058"}; /* v394subjtag2row */
 var KEY="shanqingSubjects";
 function load(){ /* v371bugfixB 63 数据损坏容错: 规范化科目/事项 */
  try{
@@ -16473,7 +16473,7 @@ function render(){ /* v345b 50: 重渲染前快照未保存输入, 渲染后恢�
     '<div class="subjTxt"><span class="subjTag" style="background:'+tg[0]+';color:'+tg[1]+'">'+esc(it.tag)+'</span>'+linkify(it.text)+date+'</div>'+
     '<button class="subjDel" data-act="delItem" data-s="'+si+'" data-i="'+ii+'" type="button" aria-label="删除">×</button></div>';
   }).join(""):'<div class="subjEmpty">暂无事项，在下方添加。</div>';
-  var TAGUI={"考试":"#fde8e8|#b91c1c|#dc2626|#991b1b|rgba(220,38,38,.35)","作业":"#fef3c7|#92400e|#d97706|#92400e|rgba(217,119,6,.38)","要求":"#e0e7ff|#3730a3|#4f46e5|#312e81|rgba(79,70,229,.35)","资料":"#dcfce7|#166534|#16a34a|#14532d|rgba(22,163,74,.35)","其他":"#e5e7eb|#4b5563|#6b7280|#374151|rgba(107,114,128,.38)"}; /* v385subjtagui */
+  var TAGUI={"考试":"#f4e3df|#9c4a42|#b85c50|#96504a|rgba(184,92,80,.38)","作业":"#f6ecd8|#8a6a2f|#b08a3e|#93743a|rgba(176,138,62,.40)","要求":"#e2e8f1|#4a5a7a|#62779c|#506384|rgba(98,119,156,.38)","资料":"#dfeee4|#3f6b52|#5b8a6e|#4a7359|rgba(91,138,110,.38)","其他":"#e9e9e5|#5c6058|#7a7f74|#666b60|rgba(122,127,116,.40)"}; /* v394subjtag2row */
   var _selTag=(_keep[s.id]&&_keep[s.id].tag)||"考试";
   var opts='<div class="subjTagPick" role="radiogroup" aria-label="事项类型">'+Object.keys(TAGS).map(function(t){
    var c=TAGUI[t].split("|");
@@ -25530,11 +25530,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.97"; /* v393restorejump */ /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.98"; /* v394subjtag2row */ /* v393restorejump */ /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.98",date:"2026-12-30",title:"科目类型胶囊改成两排，配色更柔和",items:[
+  "科目事项里考试、作业、要求、资料、其他五枚胶囊之前竖着叠成一列，占了很大一块地方。现在改成两排：上面三枚、下面两枚，个头也小了一点，整个科目卡短了不少。",
+  "配色也换了：之前红橙靛绿凑在一起有点怪，现在换成柔和一点、互相搭调的颜色，点中哪枚还是亮起来，一眼能看清。"]},
  {v:"21.97",date:"2026-12-30",title:"快捷页下面那两条恢复条不跳了",items:[
   "快捷页底部「快捷页横幅已隐藏」和「翻译已隐藏」两条恢复条之前会上下互换位置、一直跳。原因是两个脚本每隔几秒都把自己的恢复条往最下面搬，轮流抢最后一个位置。现在恢复条已经在底部就不动了，顺序固定，不再跳。"]},
  {v:"21.96",date:"2026-12-30",title:"软件介绍那一行变简洁了",items:[
@@ -34232,5 +34235,30 @@ html body #timRemindCard button.trHeadBtn *{pointer-events:none!important}
  },true);
 })();
 </script>
+<style id="v394subjtag2row-css">
+/* v394subjtag2row 科目胶囊两排(上3下2)小一点;
+   关键覆盖: 旧 #subjectCard .subjForm button{grid-column:2} 把胶囊全钉第2列竖叠 */
+#subjectCard .subjTagPick{grid-column:1/-1!important;display:grid!important;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;
+ width:100%!important;box-sizing:border-box!important}
+#subjectCard .subjTagBtn{grid-column:span 2!important;width:100%!important;min-width:0!important;
+ min-height:34px!important;height:34px!important;padding:0 4px!important;margin:0!important;
+ font-size:13.5px!important;font-weight:650!important;letter-spacing:.04em!important;
+ border-width:1px!important;gap:5px!important;white-space:nowrap!important;
+ box-shadow:none!important}
+#subjectCard .subjTagBtn:nth-child(4),#subjectCard .subjTagBtn:nth-child(5){
+ grid-column:span 3!important}
+#subjectCard .subjTagBtn i{width:6px!important;height:6px!important}
+#subjectCard .subjTagBtn.sel{box-shadow:0 5px 12px -6px var(--tagsolid)!important}
+#subjectCard .subjTagBtn.sel i{box-shadow:0 0 0 2.5px rgba(255,255,255,.28)!important}
+html[data-theme="dark"] #subjectCard .subjTagBtn{
+ background:rgba(255,255,255,.06)!important;
+ background:color-mix(in srgb,var(--tagsolid) 20%,#20241f)!important;
+ color:color-mix(in srgb,var(--tagsolid) 45%,#ffffff)!important}
+html[data-theme="dark"] #subjectCard .subjTagBtn.sel{
+ background:linear-gradient(160deg,var(--tagsolid),var(--tagdeep))!important;color:#fff!important}
+@media(max-width:360px){#subjectCard .subjTagPick{gap:5px!important}
+ #subjectCard .subjTagBtn{font-size:13px!important;letter-spacing:0!important;gap:4px!important}}
+</style>
 </body>
 </html>

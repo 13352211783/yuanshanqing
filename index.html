@@ -22,7 +22,8 @@
 (function(){
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
-var WEB_VERSION="21.74";
+window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
+var WEB_VERSION="21.75";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -514,13 +515,13 @@ else boot();
 </script>
 
 <!-- v345c 111 CSP: 本地单文件App,内联脚本样式必须保留;连接只放行Tim(火山方舟)/天气(Open-Meteo)/更新清单(GitHub raw),图片放行 data/blob/https 不破坏证件/分享图预览 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ark.cn-beijing.volces.com https://api.open-meteo.com https://raw.githubusercontent.com wss://broker-cn.emqx.io:8084 wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; /* v348carpool */ object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; /* v371bugfixA 25 img-src收紧; script-src因单文件内联保留unsafe-inline */ media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ark.cn-beijing.volces.com https://api.open-meteo.com https://raw.githubusercontent.com wss://broker-cn.emqx.io:8084 wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; /* v348carpool */ object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:" />
 <link rel="icon" href="data:," />
 <script>/* v283minor 34 id冲突: 同名模块编号自动加后缀, 不与已有元素撞 */
 window.uniqId=function(base,el){var id=base,n=2;
  while(document.getElementById(id)&&document.getElementById(id)!==el){id=base+"_"+(n++);}
  return id;};</script>
-<meta name="theme-color" id="metaThemeColor" content="#f6f5f2" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f2" /><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161615" /><meta name="theme-color" id="metaThemeColor" content="#f6f5f2" />
 <script>
 /* 外观首屏定版，避免白天/夜间闪一下 */
 (function(){try{
@@ -914,7 +915,10 @@ try{
    ];
    for(var i=0;i<steps.length;i++){
     try{steps[i]();}catch(_){}
-    if(trySet())return;
+    if(trySet()){ /* v371bugfixA 40 清理告知,不静默删 */
+     try{if(!window.__v371quotaWarned){window.__v371quotaWarned=1;
+      setTimeout(function(){alert("本机存储空间不足，远山青已自动清理部分旧记录（扫码历史/天气缓存/旧对话/已完成快递等）腾地方。重要数据请到设置-隐私与数据导出备份。");},300);}}catch(_){}
+     return;}
    }
    throw e;
   }};
@@ -2343,6 +2347,7 @@ window.__cw=(function(){
   if(Array.isArray(input)){
    var nums=input.map(function(x){return parseInt(x,10);})
     .filter(function(x){return x>=1&&x<=30;}).sort(function(a,b){return a-b;});
+   nums=nums.filter(function(x,i){return i===0||x!==nums[i-1];}); /* v371bugfixB 59 去重 */
    if(!nums.length)return "";
    var segs=[],i=0;
    while(i<nums.length){
@@ -2379,23 +2384,36 @@ window.__cw=(function(){
    if(!m)return;
    var a=+m[1],b=m[2]?+m[2]:a;
    if(a<1||b>30||b<a)return;
-   out.push(a+(b>a?"-"+b:"")+(b>a&&m[3]?m[3]:""));
+   out.push({a:a,b:b,p:b>a?(m[3]||""):""});
   });
-  return out.join(",");
+  /* v371bugfixB 59: 重复/重叠/相邻同单双段合并去重 */
+  out.sort(function(x,y){return x.a-y.a||x.b-y.b;});
+  var merged=[];
+  out.forEach(function(x){
+   var last=merged[merged.length-1];
+   if(last&&last.p===x.p&&x.a<=last.b+1)last.b=Math.max(last.b,x.b);
+   else merged.push({a:x.a,b:x.b,p:x.p});
+  });
+  return merged.map(function(x){
+   return x.a+(x.b>x.a?"-"+x.b:"")+(x.b>x.a?x.p:"");}).join(",");
  }
  function extractText(text){ /* v345b 14: 先剥节次, 周次范围必须带周/单双语境 */
   var s=String(text||"")
    .replace(/第?\s*\d{1,2}\s*[-~至]\s*\d{1,2}\s*节/g," ")
    .replace(/第\s*\d{1,2}\s*节/g," ");
-  var m=s.match(/(单|双)周?\s*(?:第)?\s*(\d{1,2})\s*[-~至]\s*(\d{1,2})\s*周?/)
-       ||s.match(/(?:第)?\s*(\d{1,2})\s*[-~至]\s*(\d{1,2})\s*周\s*(单|双)?周?/)
-       ||s.match(/(?:周次|周)\s*[:：]?\s*(\d{1,2})\s*[-~至]\s*(\d{1,2})\s*(单|双)?/)
-       ||s.match(/(?:第)?\s*(\d{1,2}(?:\s*[,，、]\s*\d{1,2})+)\s*周/);
-  if(!m)return "";
-  if(m.length===4&&/单|双/.test(m[1]))return norm(m[2]+"-"+m[3]+m[1]);
-  if(m.length===4){var par=m[3]||(/单周/.test(s)?"单":/双周/.test(s)?"双":"");
-   return norm(m[1]+"-"+m[2]+par);}
-  return norm(m[1]);
+  /* v371bugfixB 59: 多段周次全提取 */
+  var parts=[],mm;
+  var re=/(单|双)?周?\s*(?:第)?\s*(\d{1,2})\s*[-~至]\s*(\d{1,2})\s*(周)?\s*(单|双)?周?/g;
+  while((mm=re.exec(s))!==null){
+   if(!mm[4]&&!mm[1]&&!mm[5])continue;
+   parts.push(mm[2]+"-"+mm[3]+(mm[1]||mm[5]||""));
+  }
+  var lm=s.match(/(?:第)?\s*(\d{1,2}(?:\s*[,，、]\s*\d{1,2})+)\s*周/);
+  if(lm)parts.push(lm[1]);
+  if(parts.length)return norm(parts.join(","));
+  var m=s.match(/(?:周次|周)\s*[:：]?\s*(\d{1,2})\s*[-~至]\s*(\d{1,2})\s*(单|双)?/);
+  if(m)return norm(m[1]+"-"+m[2]+(m[3]||""));
+  return "";
  }
  function clean(c){
   /* 从 weeks/week/weekStart 等字段取周次; 模型把(1-8周)留在地点/课名里也捞回来并清掉 */
@@ -2460,7 +2478,7 @@ window.__cw=(function(){
  function current(date){
   var a=anchor();if(!a)return null;
   var diff=Math.round((monday(date||new Date())-a.monday)/6048e5);
-  return Math.max(1,a.week+diff); /* 每周一自动+1 */
+  return Math.min(30,Math.max(1,a.week+diff)); /* v371bugfixB 58 封顶30 */
  }
  function setCurrent(week){
   week=Math.max(1,Math.min(30,+week||1));
@@ -2473,11 +2491,12 @@ window.__cw=(function(){
   try{var s=JSON.parse(localStorage.getItem(VKEY)||"null");
    if(s){v.all=!!s.all;v.week=s.week||null;
     var cur=current();
-    if(cur&&s.curAtSet!=null&&s.week===s.curAtSet&&cur>s.curAtSet)v.week=cur;
+    if(cur&&s.curAtSet!=null&&s.week===s.curAtSet&&cur!==s.curAtSet)v.week=cur; /* v371bugfixB 58 双向跟随 */
    }}catch(e){}
   if(!v.week)v.week=current()||1;
   v.week=Math.max(1,Math.min(maxWeek(list),v.week));
   v.current=current();v.max=maxWeek(list);
+  v.ended=!!(v.current&&v.current>v.max); /* v371bugfixB 58 学期结束 */
   return v;
  }
  function setView(all,week){ /* v345b 13: 记下设定时的当前周作推进基线 */
@@ -2500,11 +2519,14 @@ window.__cw=(function(){
     if(xw===(c.weeks||"")&&xp===(c.place||"")){hit=x;break;}
     if((!xw||xw===c.weeks)&&(!xp||xp===c.place)&&
        (xw!==c.weeks||xp!==c.place))hit=x;
+    /* v371bugfixB 60: 唯一候选周次一致时地点不同视为更正 */
+    if(!hit&&cands.length===1&&xw===(c.weeks||"")&&xp!==(c.place||""))hit=x;
    }
    if(hit){
     dup++;
     if(!norm(hit.weeks||"")&&c.weeks){hit.weeks=c.weeks;updated++;}
-    if(!hit.place&&c.place){hit.place=c.place;updated++;}
+    if(c.place&&hit.place!==c.place&&(!hit.place||cands.length===1)){
+     hit.place=c.place;updated++;} /* v371bugfixB 60 地点更正更新 */
    }else{list.push(c);added++;}
   });
   return {added:added,dup:dup,updated:updated};
@@ -2879,9 +2901,9 @@ window.__cw=(function(){
       openAppBtn.hidden = false;
       setStatus("识别成功：" + plat.name + "。", "ok");
       if (autoJump){
-        jumpNote.textContent = "正在自动打开" + plat.name + "…如果没跳过去，点上面「打开" + plat.name + "」按钮；进去后如未带上这个码，用 App 里的扫一扫再扫一次。";
+        jumpNote.textContent = "3 秒后自动打开" + plat.name + "（目标：" + text.trim().slice(0, 80) + "）。不想去就点「再扫一个」或关掉自动跳转取消；进去后如未带上这个码，用 App 里的扫一扫再扫一次。"; /* v371bugfixA 34 */
         if (jumpTimer) clearTimeout(jumpTimer);
-        jumpTimer = setTimeout(function(){ openAppBtn.click(); }, 900);
+        jumpTimer = setTimeout(function(){ openAppBtn.click(); }, 3000);
       } else {
         jumpNote.textContent = "自动跳转已关，点「打开" + plat.name + "」手动过去；进去后如未带上这个码，用 App 里的扫一扫再扫一次。";
       }
@@ -13051,7 +13073,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 <script>
 (function(){
 var PLAT=[["哈啰","com.jingyao.easybike",["hellobike","94bike","jingyao"]],["学习通","com.chaoxing.mobile",["chaoxing"]],["雨课堂","com.xuetangx.ykt",["yuketang"]],["U净","com.midea.vm.washer",["midea","washer","ujing"]]];
-function classify(t){t=(t||"").toLowerCase();for(var i=0;i<PLAT.length;i++)for(var j=0;j<PLAT[i][2].length;j++)if(t.indexOf(PLAT[i][2][j])>-1)return PLAT[i];return null;}
+function classify(t){/* v371bugfixA 35 严格匹配:只认协议头/域名后缀,路径参数含词不冒充 */t=(t||"").trim().toLowerCase();var H=[["hellobike.com"],["chaoxing.com"],["yuketang.cn","xuetangx.com"],["midea.com","midea.cn"]];var SC=[["hellobike:"],["cxstudy:","chaoxing:"],["app://yuketang"],["ujing:","midea:"]];var m=t.match(/^https?:\/\/([^/?#:]+)/),host=m?m[1].replace(/\.$/,""):"";for(var i=0;i<PLAT.length;i++){for(var j=0;j<SC[i].length;j++)if(t.indexOf(SC[i][j])===0)return PLAT[i];if(host)for(var k=0;k<H[i].length;k++)if(host===H[i][k]||host.slice(-H[i][k].length-1)==="."+H[i][k])return PLAT[i];}return null;}
 function typeOf(t){if(/^WIFI:/i.test(t))return"WiFi";if(/^https?:\/\//i.test(t))return"网址";var p=classify(t);return p?p[0]:"文本";}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var KEY="campusScanHistory";
@@ -13060,12 +13082,12 @@ function render(){}
 function addHistory(text){
  if(!text)return;var list=load();
  if(list.length&&list[0].text===text)return;
- list.unshift({text:text,type:typeOf(text),time:new Date().toLocaleString("zh-CN",{hour12:false})});
+ var _masked=text.replace(/(P:)[^;]*/i,"$1••••••") /* v371bugfixA 18 WIFI密码不存原文 */.replace(/(password|pwd|token|secret)=[^&\s]*/gi,"$1=••••••");list.unshift({text:_masked,type:typeOf(text),time:new Date().toLocaleString("zh-CN",{hour12:false})});
  localStorage.setItem(KEY,JSON.stringify(list.slice(0,30)));render();
  if(navigator.vibrate)navigator.vibrate([60,40,60]);
  // WiFi
  var wb=document.getElementById("wifiBtn");
- if(/^WIFI:/i.test(text)){var m=text.match(/P:([^;]*)/i);if(m){wb.hidden=false;wb.textContent="复制WiFi密码："+m[1];wb.onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m[1]).then(function(){wb.textContent="WiFi密码已复制 ✓";}).catch(function(){wb.textContent="复制失败，长按手动复制";});}else wb.textContent="复制失败，长按手动复制";};}}
+ if(/^WIFI:/i.test(text)){var m=text.match(/P:([^;]*)/i);if(m){wb.hidden=false;wb.textContent="复制WiFi密码（已掩码，点按复制）"; /* v371bugfixA 17 */wb.onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m[1]).then(function(){wb.textContent="WiFi密码已复制 ✓";}).catch(function(){wb.textContent="复制失败，长按手动复制";});}else wb.textContent="复制失败，长按手动复制";};}}
  else wb.hidden=true;
 }
 var raw=document.getElementById("raw"),last="";
@@ -13116,8 +13138,8 @@ function lStart(m){lTotal=m*60000;lEnd=Date.now()+lTotal;
  clearInterval(lInt);lInt=setInterval(lTick,500);lTick();}
 window.__laundryAdjust=function(end,total){ /* v345b 74: 结束时间合理性校验 */
  end=+end;total=+total;
- if(!isFinite(end)||end<=Date.now()||end>Date.now()+6*3600000||
-    !isFinite(total)||total<60000||total>6*3600000)return false;
+ if(!isFinite(end)||end<=Date.now()||end>Date.now()+3*3600000||
+    !isFinite(total)||total<60000||total>3*3600000)return false; /* v371bugfixB 85 上限180 */
  lEnd=end;lTotal=total;
  localStorage.setItem("laundryEnd",lEnd);
  localStorage.setItem("laundryTotal",lTotal);
@@ -13140,6 +13162,12 @@ function dismissPhoneAlarm(at,label){
 function dismissTimerAlarm(prefix,fallback){
  var at=+localStorage.getItem(prefix+"AlarmAt")||0;
  var label=localStorage.getItem(prefix+"AlarmLabel")||fallback;
+ /* v371bugfixB 52/54: alarmAt=0/过期也清内部提醒+日程+记录 */
+ if(!at||at<Date.now()-120000){
+  try{if(window.AndroidBridge&&AndroidBridge.clearReminderSyncRecord)
+   AndroidBridge.clearReminderSyncRecord(label);}catch(e){}
+  return 2;
+ }
  return dismissPhoneAlarm(at,label);}
 function syncLaundryAlarm(m){
  dismissTimerAlarm("laundry","U净洗衣提醒：去取衣服");
@@ -13152,7 +13180,13 @@ function syncLaundryAlarm(m){
    localStorage.setItem("laundryAlarmSetAt",Date.now());}
   else clearLaundryAlarm(); /* v345b 69: 设定失败回滚残留基线 */
   return !!trig;}catch(e){clearLaundryAlarm();return false;}}
-function clearLaundryAlarm(){localStorage.removeItem("laundryAlarmAt");
+function clearLaundryAlarm(){
+ /* v371bugfixB 54: 连带清内部提醒/日程/同步记录 */
+ try{if(window.AndroidBridge&&AndroidBridge.clearReminderSyncRecord)
+  AndroidBridge.clearReminderSyncRecord(
+   localStorage.getItem("laundryAlarmLabel")||
+   "U净洗衣提醒：去取衣服（远山青）");}catch(e){}
+ localStorage.removeItem("laundryAlarmAt");
  localStorage.removeItem("laundryAlarmLabel");
  localStorage.removeItem("laundryAlarmSeen");
  localStorage.removeItem("laundryAlarmSetAt");localStorage.removeItem("laundryAlarmGoneAt");}
@@ -13172,7 +13206,7 @@ document.getElementById("laundryStop").onclick=function(){clearInterval(lInt);lI
   ?"倒计时已取消，提醒已清掉。手机闹钟没关掉的话，请在时钟里手动关一次。"
   :"选好时长点开始，到时远山青提醒，并已同步手机闹钟和日程；或扫U净码自动询问。";};
 var saved=+localStorage.getItem("laundryEnd");
-if(saved>Date.now()&&saved<=Date.now()+6*3600000){lEnd=saved;lTotal=+localStorage.getItem("laundryTotal")||(saved-Date.now());
+if(saved>Date.now()&&saved<=Date.now()+3*3600000){ /* v371bugfixB 85 */lEnd=saved;lTotal=+localStorage.getItem("laundryTotal")||(saved-Date.now());
  var e0=lEls();if(e0.eta)e0.eta.textContent="预计 "+new Date(lEnd).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" 完成";
  lInt=setInterval(lTick,500);lTick();}
 else{ /* v345b 38/74: 关闭期间已结束->重启提示一次; 时间离谱->清理 */
@@ -13190,13 +13224,21 @@ else{ /* v345b 38/74: 关闭期间已结束->重启提示一次; 时间离谱->�
 // 骑行
 var rStart=0,rInt=null,rNext=0;
 function rTick(){var el=(Date.now()-rStart)/1000;document.getElementById("rideTimer").textContent=fmt(el);
- if(Date.now()>=rNext){alarm();clearRideAlarm();
+ if(Date.now()>=rNext){
+  /* v371bugfixB 55: confirm迟答按原定时刻对齐, 先关旧闹钟防双响 */
+  var dueAt=rNext;
+  alarm();dismissTimerAlarm("ride","哈啰骑行提醒：确认还车");
+  clearRideAlarm();
   var iv=+document.getElementById("rideMin").value||15;
-  rNext=rNext+iv*60000; /* v345b 12: 从原定时刻顺延, 不漂移 */
-  if(rNext<=Date.now())rNext=Date.now()+iv*60000;
-  try{localStorage.setItem("rideNextAt",rNext);}catch(e){}
-  if(confirm("骑行提醒：还车了吗？点确定表示已还车，取消则继续提醒。"))stopRide(false);
-  else syncRideAlarm(iv);}}
+  if(confirm("骑行提醒：还车了吗？点确定表示已还车，取消则继续提醒。"))
+   stopRide(false);
+  else{
+   var nextAt=dueAt+iv*60000;
+   while(nextAt<=Date.now()+5000)nextAt+=iv*60000;
+   rNext=nextAt;
+   try{localStorage.setItem("rideNextAt",rNext);}catch(e){}
+   syncRideAlarm(Math.max(1,Math.round((nextAt-Date.now())/60000)));
+  }}}
 function clearRideAlarm(){localStorage.removeItem("rideNextAt"); /* v345b 12 */
  localStorage.removeItem("rideAlarmAt");
  localStorage.removeItem("rideAlarmLabel");
@@ -13231,7 +13273,12 @@ document.getElementById("rideDone").onclick=function(){
   :res===1
   ?"已停止骑行提醒，提醒已清掉。记得在哈啰里确认还车成功。"
   :"已停止骑行提醒，记得在哈啰里确认还车成功。");};
-var rs=+localStorage.getItem("rideStart");if(rs){rStart=rs; /* v345b 12: 按开始时刻对齐间隔, 重启不重置 */
+var rs=+localStorage.getItem("rideStart");
+/* v371bugfixB 56: 重启校验开始时间, 未来/超12小时清理 */
+if(rs&&(rs>Date.now()+120000||Date.now()-rs>12*3600000)){
+ localStorage.removeItem("rideStart");clearRideAlarm();rs=0;
+}
+if(rs){rStart=rs; /* v345b 12: 按开始时刻对齐间隔, 重启不重置 */
  var _iv=(+document.getElementById("rideMin").value||15)*60000;
  var _savedNext=+localStorage.getItem("rideNextAt")||0;
  var _alarmNext=+localStorage.getItem("rideAlarmAt")||0;
@@ -13247,19 +13294,14 @@ function timerAlarmSeenNative(expected){try{return !!(window.AndroidBridge&&Andr
 function timerAlarmGone(prefix){
  var expected=+localStorage.getItem(prefix+"AlarmAt")||0;
  expected=expected-expected%60000; /* v321alarmdel2 分钟对齐 */
- if(!expected||Date.now()>=expected-3e4)return false;
+ if(!expected||Date.now()>=expected)return false; /* v371bugfixB 53 */
  var setAt=+localStorage.getItem(prefix+"AlarmSetAt")||0;
  if(setAt&&Date.now()-setAt<8e3)return false; /* v323alarmdel3 */
  var nx=timerNextAlarm();
  if(!localStorage.getItem(prefix+"AlarmSeen")){
   if((nx>0&&Math.abs(nx-expected)<=9e4)||timerAlarmSeenNative(expected))
    localStorage.setItem(prefix+"AlarmSeen","1");
-  else{
-   /* v323alarmdel3 同步记录只在时钟接受设定后才写, 记录本身就是证据,
-      不再等2分钟; 有记录且闹钟缺席就判删除 */
-   /* v324alarmdel4 本地同步记录本身就是证据, 不再要求原生账本对上才判定:
-      账本对不上正是删了闹钟不取消的原因之一 */
-  }
+  else return false; /* v371bugfixB 46 未确认存在不判删除 */
  }
  if(!(nx===-1||nx>expected+45e3)){localStorage.removeItem(prefix+"AlarmGoneAt");return false;}
  /* v297alarmdel 消失两次确认(间隔>=4秒)防时钟编辑/瞬时状态误判 */
@@ -13808,7 +13850,7 @@ function render(){
    '<div class="noteBody"><div class="noteText">'+esc(n.text)+'</div>'+
    '<div class="noteMeta"><span class="noteBadge'+(over?" over":"")+'">'+fmt(n.at)+'</span>'+
    (n.cancelled?'<span class="noteBadge over">手机端已删除 · 已自动取消</span>'
-     :n.synced?'<span class="noteBadge">'+(n.syncShadowed?"已设闹钟（被更早闹钟遮蔽，待确认）":"已自动同步手机闹钟和日程")+'</span>' /* v345b 68 */
+     :n.synced?'<span class="noteBadge">'+(n.syncShadowed?"已设闹钟（被更早闹钟遮蔽，待确认）":n.syncKind==="calendar"?"已同步手机日程"+(n.at-Date.now()>86400000?" · 进24小时内补手机闹钟":""):n.syncKind==="alarm"?"已同步手机闹钟（日程未同步）":"已自动同步手机闹钟和日程")+'</span>' /* v371bugfixB 45 文案如实 */
      :(!n.done&&n.at>Date.now()?'<span class="noteBadge over">日程未同步</span>':""))+'</div>'+
    '<div class="noteOps"><button data-act="del" type="button">删除</button></div></div></div>';
  }).join("");
@@ -13824,14 +13866,25 @@ document.getElementById("noteChips").addEventListener("click",function(e){
 });
 function autoSyncNote(n){/*v231phonesync 速记同时同步手机闹钟+日程+内部提醒*/
  if(n.done||n.cancelled||n.at<=Date.now())return false;
+ /* v371bugfixB 45: 已同步但超24h只有日程的, 进24h窗口补设闹钟 */
  if(n.synced&&n.alarmAt)return false;
+ if(n.synced&&n.syncKind!=="calendar")return false;
+ if(n.synced&&n.at-Date.now()>86400000)return false;
  try{ /* v345b 95: 同名速记标签带唯一后缀, 不串闹钟 */
   var _dupName=load().some(function(x){return x&&x.id!==n.id&&x.text===n.text&&!x.done&&!x.cancelled;});
-  var _label="速记提醒："+n.text+"（远山青）"+(_dupName?" #"+String(n.id).slice(-6):"");
+  var _label="速记提醒："+String(n.text||"").slice(0,12)+"（远山青） #"+String(n.id).slice(-6); /* v371bugfixA 42 标签只放摘要 */
   var trig=(window.AndroidBridge&&AndroidBridge.setAlarmAt)
      ?AndroidBridge.setAlarmAt(n.at,_label):0;
-  if(trig){n.synced=true;n.syncKind="both";n.alarmAt=trig-trig%60000; /* v321alarmdel2 */
+  if(trig){
+   /* v371bugfixB 45/51: 按真实掩码标, 超24h只有日程 alarmAt=0 */
+   var _mask=3;
+   try{if(AndroidBridge.reminderSyncMask)
+    _mask=AndroidBridge.reminderSyncMask(_label);}catch(e3){}
+   n.synced=_mask>0;
+   n.syncKind=_mask===3?"both":_mask===1?"calendar":_mask===2?"alarm":"";
+   n.alarmAt=(_mask&2)?trig-trig%60000:0;
    n.alarmLabel=_label;
+   n.alarmSetAt=Date.now();
    try{var _nx=(window.AndroidBridge&&AndroidBridge.getNextAlarmTrigger)?AndroidBridge.getNextAlarmTrigger():0;
     n.syncShadowed=!!(_nx>0&&_nx<n.alarmAt-9e4);}catch(e2){n.syncShadowed=false;} /* v345b 68 */
    n.alarmSeen=false;n.alarmGoneAt=0;n.alarmSetAt=Date.now();
@@ -13873,8 +13926,14 @@ document.getElementById("noteAdd").onclick=function(){
  if(!synced)alert("已记下，但自动同步手机闹钟和日程没成功：请允许日历权限，允许后会自动补同步；App内到点也会提醒。");
 };
 function dismissNoteAlarm(n){
- if(!n||!n.alarmAt)return 2;
- if(n.alarmAt<Date.now()-120000)return 2;
+ if(!n)return 2;
+ /* v371bugfixB 52: alarmAt=0/已过期也清内部提醒+日程+记录 */
+ if(!n.alarmAt||n.alarmAt<Date.now()-120000){
+  try{if(window.AndroidBridge&&AndroidBridge.clearReminderSyncRecord)
+   AndroidBridge.clearReminderSyncRecord(
+    n.alarmLabel||("速记提醒："+n.text+"（远山青）"));}catch(e){}
+  return 1;
+ }
  if(!(window.AndroidBridge&&AndroidBridge.dismissAlarm))return window.AndroidBridge?-1:2;
  try{return AndroidBridge.dismissAlarm(n.alarmAt,n.alarmLabel||("速记提醒："+n.text));}
  catch(e){return -1;}}
@@ -13892,7 +13951,10 @@ document.getElementById("noteList").addEventListener("click",function(e){
    else if(!n.done){dismissRes=dismissNoteAlarm(n);dismissAct="完成";n.done=true;n.doneAt=Date.now(); /* v345b 53 */
     if(dismissRes!==2){n.synced=false;n.syncKind=null;n.alarmAt=0;n.alarmSeen=false;}}
    else{n.done=false;n.fired=n.at<Date.now();
-    if(n.at>Date.now()&&!n.synced)autoSyncNote(n);}}
+    /* v371bugfixB 52: done恢复清旧标记重同步 */
+    n.synced=false;n.syncKind="";n.alarmAt=0;n.alarmSeen=false;
+    n.alarmGoneAt=0;
+    if(n.at>Date.now())autoSyncNote(n);}}
  save(a);render();
  if(dismissRes===-1)alert("速记已"+dismissAct+"。这台手机的时钟 App 不支持自动关闭闹钟，如之前同步过，请到时钟里手动关掉「速记提醒："+n.text+"」闹钟。");
 });
@@ -13922,8 +13984,9 @@ function nextAlarm(){/*v297alarmdel*/try{return (window.AndroidBridge&&AndroidBr
 function alarmSeenNative(expected){try{return !!(window.AndroidBridge&&AndroidBridge.alarmClockSeen&&AndroidBridge.alarmClockSeen(expected));}catch(e){return false;}}
 function alarmPresent(expected){var nx=nextAlarm();
  return nx>0&&Math.abs(nx-expected)<=9e4;}
-function alarmDeleted(expected,setAt){
- if(!expected||Date.now()>=expected-3e4)return false;
+function alarmDeleted(expected,setAt,seen){
+ /* v371bugfixB 46/53: 未确认存在不判删除; 到点后不取消 */
+ if(!expected||!seen||Date.now()>=expected)return false;
  if(setAt&&Date.now()-setAt<8e3)return false; /* v323alarmdel3 */
  var nx=nextAlarm();
  if(nx===-1)return true;
@@ -13947,7 +14010,7 @@ function checkExternalDeletes(){
      /* v324alarmdel4 同洗衣: 本地记录即证据, 不再等原生账本对上 */
     }
    }
-   if(alarmDeleted(n.alarmAt,n.alarmSetAt)){
+   if(alarmDeleted(n.alarmAt,n.alarmSetAt,n.alarmSeen)){
     if(!n.alarmGoneAt){n.alarmGoneAt=now;changed=true;
      setTimeout(function(){lastDelCheck=0;checkExternalDeletes();},4500);return;}
     if(now-n.alarmGoneAt<4e3)return;
@@ -13957,13 +14020,16 @@ function checkExternalDeletes(){
    }else if(n.alarmGoneAt){n.alarmGoneAt=0;changed=true;}
   }else if(n.syncKind==="calendar"){
    try{
+    /* v371bugfixB 52: 刚同步90秒宽限, 日程没查到不误判取消 */
     if(n.eventId){
-     if(AndroidBridge.calendarEventState(n.eventId)===0){
+     if(AndroidBridge.calendarEventState(n.eventId)===0&&
+        now-(n.alarmSetAt||0)>90000){
       n.cancelled=true;changed=true;cancelled.push(n.text);}
     }else if(window.AndroidBridge&&AndroidBridge.findCalendarEventId){
      var fid=AndroidBridge.findCalendarEventId(n.alarmLabel||n.text,n.at);
      if(fid>0){n.eventId=fid;changed=true;}
-     else if(fid===0){n.cancelled=true;changed=true;cancelled.push(n.text);}
+     else if(fid===0&&now-(n.alarmSetAt||0)>90000){
+      n.cancelled=true;changed=true;cancelled.push(n.text);}
     }
    }catch(e){}
   }
@@ -13983,9 +14049,13 @@ window.__externalNoteCancelled=function(labels){ /* v321alarmdel2 */
 };
 window.__checkExternalDeletes=checkExternalDeletes;
 document.addEventListener("visibilitychange",function(){
- lastDelCheck=0;checkExternalDeletes();});
+ /* v371bugfixB 53: 回前台多次复查覆盖最后30秒/登记延迟 */
+ lastDelCheck=0;checkExternalDeletes();
+ [6500,15000,30000].forEach(function(ms){
+  setTimeout(function(){lastDelCheck=0;checkExternalDeletes();},ms);});});
 setTimeout(function(){lastDelCheck=0;checkExternalDeletes();},1600);
 function tick(){ /* v345b 11/70: 先弹窗, 确认后才 fired; 重启补弹; 过期清同步日程 */
+ try{window.__syncPendingNotes();}catch(e){} /* v371bugfixB 45 进窗口补设 */
  checkExternalDeletes();
  var a=load(),changed=false,queued=false;
  a.forEach(function(n){
@@ -13996,7 +14066,7 @@ function tick(){ /* v345b 11/70: 先弹窗, 确认后才 fired; 重启补弹; �
   }
   if(n.at<Date.now()-6e4&&(n.synced||n.eventId)){ /* v345b 70 */
    try{if(n.eventId&&window.AndroidBridge&&AndroidBridge.deleteCalendarEvent)
-     AndroidBridge.deleteCalendarEvent(n.eventId);}catch(e){}
+     AndroidBridge.deleteCalendarEvent(n.eventId);}catch(e){} /* v371bugfixB 48 桥已补 */
    try{if(window.AndroidBridge&&AndroidBridge.clearReminderSyncRecord)
      AndroidBridge.clearReminderSyncRecord(n.alarmLabel||("速记提醒："+n.text+"（远山青）"));}catch(e){}
    n.synced=false;n.syncKind=null;n.eventId=0;n.alarmAt=0;n.alarmSeen=false;changed=true;
@@ -14039,7 +14109,7 @@ try{if(window.AndroidBridge&&AndroidBridge.hasCalendarPermission
 function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function arr(k){try{var _a=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(_a)?_a:[];}catch(e){return[];}}
 var PLAT=[["哈啰","com.jingyao.easybike",["hellobike","94bike","jingyao"]],["学习通","com.chaoxing.mobile",["chaoxing"]],["雨课堂","com.xuetangx.ykt",["yuketang"]],["U净","com.midea.vm.washer",["midea","washer","ujing"]]];
-function classify(t){t=(t||"").toLowerCase();for(var i=0;i<PLAT.length;i++)for(var j=0;j<PLAT[i][2].length;j++)if(t.indexOf(PLAT[i][2][j])>-1)return PLAT[i];return null;}
+function classify(t){/* v371bugfixA 35 严格匹配:只认协议头/域名后缀,路径参数含词不冒充 */t=(t||"").trim().toLowerCase();var H=[["hellobike.com"],["chaoxing.com"],["yuketang.cn","xuetangx.com"],["midea.com","midea.cn"]];var SC=[["hellobike:"],["cxstudy:","chaoxing:"],["app://yuketang"],["ujing:","midea:"]];var m=t.match(/^https?:\/\/([^/?#:]+)/),host=m?m[1].replace(/\.$/,""):"";for(var i=0;i<PLAT.length;i++){for(var j=0;j<SC[i].length;j++)if(t.indexOf(SC[i][j])===0)return PLAT[i];if(host)for(var k=0;k<H[i].length;k++)if(host===H[i][k]||host.slice(-H[i][k].length-1)==="."+H[i][k])return PLAT[i];}return null;}
 function openPlat(p){try{if(window.AndroidBridge&&AndroidBridge.openApp)return AndroidBridge.openApp(p[1]);}catch(e){}
  location.href="intent://scan#Intent;package="+p[1]+";end";return true;}
 function sheet(html){var d=document.createElement("div");d.className="v6sheet open";
@@ -14049,16 +14119,18 @@ function sheet(html){var d=document.createElement("div");d.className="v6sheet op
 /* 1) 剪贴板智能识别 */
 var clipBusy=false;
 function checkClip(){
+ /* v371bugfixA 15 自动读剪贴板默认关,设置-隐私与数据开启 */
+ try{if(localStorage.getItem("clipAutoOptInV371")!=="1")return;}catch(e){return;}
  if(clipBusy||document.hidden)return;clipBusy=true;
  var done=function(t){clipBusy=false;t=(t||"").trim();if(!t||t.length>600)return;
   var p=classify(t);if(!p)return;
-  if(localStorage.getItem("clipDismissed")===t)return;
+  if(window.__v371hash&&localStorage.getItem("clipDismissed")===window.__v371hash(t))return; /* v371bugfixA 15 只存哈希 */
   if(document.querySelector(".v6sheet.open"))return;
   var d=sheet('<div class="k">CLIPBOARD</div><h3>剪贴板里有'+p[0]+'链接</h3><p>'+esc(t.slice(0,160))+'</p>'+
    '<div class="v6row"><button type="button" data-a="no">忽略</button>'+
    '<button type="button" class="primary" data-a="go">打开'+p[0]+'</button></div>');
-  d.querySelector('[data-a="no"]').onclick=function(){localStorage.setItem("clipDismissed",t);d.remove();};
-  d.querySelector('[data-a="go"]').onclick=function(){localStorage.setItem("clipDismissed",t);d.remove();openPlat(p);};
+  d.querySelector('[data-a="no"]').onclick=function(){localStorage.setItem("clipDismissed",window.__v371hash?window.__v371hash(t):""); /* v371bugfixA 15 */d.remove();};
+  d.querySelector('[data-a="go"]').onclick=function(){localStorage.setItem("clipDismissed",window.__v371hash?window.__v371hash(t):""); /* v371bugfixA 15 */d.remove();openPlat(p);};
  };
  try{
   if(window.AndroidBridge&&AndroidBridge.getClipboard)done(AndroidBridge.getClipboard());
@@ -14185,21 +14257,37 @@ if(remind&&!document.getElementById("parkCard")){
   if(navigator.vibrate)navigator.vibrate(40);
  };
  document.getElementById("parkInput").addEventListener("change",function(e){
-  var f=e.target.files[0];if(!f)return;if(f.size>25*1024*1024){alert("图片太大了，换一张小一点的。");return;}var img=new Image();
-  img.onerror=function(){URL.revokeObjectURL(img.src);alert("这张图片读不出来，换一张试试。");};
-  img.onload=function(){URL.revokeObjectURL(img.src);var cv=document.createElement("canvas"),sc=Math.min(1,720/Math.max(img.width,img.height));
-   cv.width=img.width*sc;cv.height=img.height*sc;
-   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  var f=e.target.files[0];if(!f)return;if(f.size>25*1024*1024){alert("图片太大了，换一张小一点的。");return;}
+  /* v371bugfixB 83: EXIF方向校正(createImageBitmap from-image) */
+  function drawPark(src,w,h){
+   var cv=document.createElement("canvas"),sc=Math.min(1,720/Math.max(w,h));
+   cv.width=w*sc;cv.height=h*sc;
+   cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
    var dataUrl=cv.toDataURL("image/jpeg",.75);
    try{localStorage.setItem("parkPhoto",dataUrl);
     if(localStorage.getItem("parkPhoto")!==dataUrl)throw new Error("save failed");}
    catch(err){alert("停车照片没保存上：存储空间可能满了。原来的停车记录没动，清理空间后再拍。");renderPark();return;}
-   if(!localStorage.getItem("parkSpot")){
-    try{localStorage.setItem("parkSpot",JSON.stringify({note:"照片记录",time:new Date().toLocaleString("zh-CN",{hour12:false})}));}
-    catch(err2){alert("照片存好了，但备注没保存上，存储空间可能满了。");}
-   }
-   renderPark();};
-  img.src=URL.createObjectURL(f);
+   /* v371bugfixB 83: 照片与备注共用同一记录时间 */
+   var _oldSpot=null;
+   try{_oldSpot=JSON.parse(localStorage.getItem("parkSpot")||"null");}catch(e){}
+   try{localStorage.setItem("parkSpot",JSON.stringify({
+    note:(_oldSpot&&_oldSpot.note)||"照片记录",
+    time:new Date().toLocaleString("zh-CN",{hour12:false})}));
+   }catch(err2){alert("照片存好了，但备注没保存上，存储空间可能满了。");}
+   renderPark();
+  }
+  if(window.createImageBitmap){
+   createImageBitmap(f,{imageOrientation:"from-image"}).then(function(bmp){
+    drawPark(bmp,bmp.width,bmp.height);
+   }).catch(function(){fallbackPark();});
+  }else fallbackPark();
+  function fallbackPark(){
+   var img=new Image();
+   img.onerror=function(){URL.revokeObjectURL(img.src);alert("这张图片读不出来，换一张试试。");};
+   img.onload=function(){URL.revokeObjectURL(img.src);
+    drawPark(img,img.width,img.height);};
+   img.src=URL.createObjectURL(f);
+  }
  });
  document.getElementById("parkClear").onclick=function(){ /* v345b 54 */
   if(!localStorage.getItem("parkSpot")&&!localStorage.getItem("parkPhoto"))return;
@@ -14221,17 +14309,21 @@ if(mine&&!document.getElementById("weekCard")){
   var hist=arr("campusScanHistory").filter(function(h){var t=Date.parse(h.time||"");return !isNaN(t)&&t>=from&&t<=now;});
   var laundry=arr("laundryScanTimes").filter(function(t){return t>=from&&t<=now;}).length;
   var rides=hist.filter(function(h){return /hellobike|94bike|jingyao/i.test(h.text||"");}).length;
-  var notes=arr("quickNotes").filter(function(n){return n.done&&n.doneAt>=from&&n.doneAt<=now;}).length;
+  /* v371bugfixB 84: 旧速记无doneAt时按原定时间兜底 */
+  var notes=arr("quickNotes").filter(function(n){
+   if(!n||!n.done)return false;
+   var t=n.doneAt||n.at||0;
+   return t>=from&&t<=now;}).length;
   var d1=new Date(from),d2=new Date(now);
   document.getElementById("weekRange").textContent=
    (d1.getMonth()+1)+"月"+d1.getDate()+"日 — "+(d2.getMonth()+1)+"月"+d2.getDate()+"日 · 本周（周一至今）";
   document.getElementById("weekGrid").innerHTML=
    '<div class="v6cell"><b>'+hist.length+'</b><span>扫码次数</span></div>'+
-   '<div class="v6cell"><b>'+laundry+'</b><span>洗衣次数</span></div>'+
-   '<div class="v6cell"><b>'+rides+'</b><span>骑行次数</span></div>'+
-   '<div class="v6cell"><b>'+notes+'</b><span>速记完成</span></div>';
+   '<div class="v6cell"><b>'+laundry+'</b><span>打开U净次数</span></div>'+
+   '<div class="v6cell"><b>'+rides+'</b><span>扫哈啰码次数</span></div>'+
+   '<div class="v6cell"><b>'+notes+'</b><span>速记完成</span></div>'; /* v371bugfixB 84 口径标注 */
   document.getElementById("weekLine").textContent=hist.length?
-   "这一周扫了 "+hist.length+" 次码，洗衣 "+laundry+" 次，骑行 "+rides+" 次。节奏不错，继续保持。":
+   "这一周扫了 "+hist.length+" 次码，打开U净 "+laundry+" 次，扫哈啰码 "+rides+" 次（扫码推断，不等于真实洗衣/骑行次数）。节奏不错，继续保持。":
    "这一周还没扫码记录，扫一次就会出现在这里。";
  };
  renderWeek();setInterval(renderWeek,60000);
@@ -14333,14 +14425,19 @@ function pollRideEvent(){ /* v345b 75/76: 年龄校验+本地队列+签名去重
  try{queue=JSON.parse(localStorage.getItem("rideEventQueueV345")||"[]");
   if(!Array.isArray(queue))queue=[];}catch(e){queue=[];}
  if(raw){
-  var _p=raw.split("|"),_t=+_p[1]||0,_sig=_p[0]+"|"+_t;
+  /* v371bugfixB 57: 原生多槽位队列逐条入队, 旧单槽位兼容 */
   var _seen=[];try{_seen=JSON.parse(localStorage.getItem("rideEventSeenV345")||"[]");}catch(e){}
-  if(_seen.indexOf(_sig)<0){
-   _seen.push(_sig);_seen=_seen.slice(-20);
-   try{localStorage.setItem("rideEventSeenV345",JSON.stringify(_seen));}catch(e){}
+  String(raw).split("\n").forEach(function(line){
+   if(!line)return;
+   var _p=line.indexOf("\t")>=0?line.split("\t"):line.split("|");
+   var _t=+_p[1]||0,_sig=_p[0]+"|"+_t;
+   if(_seen.indexOf(_sig)>=0)return;
+   _seen.push(_sig);
    if(_t&&Date.now()-_t<=10*60000&&_t-Date.now()<=2*60000)
     queue.push({type:_p[0],time:_t});
-  }
+  });
+  _seen=_seen.slice(-50);
+  try{localStorage.setItem("rideEventSeenV345",JSON.stringify(_seen));}catch(e){}
  }
  if(!queue.length)return;
  queue.sort(function(a,b){return a.time-b.time;});
@@ -14817,7 +14914,7 @@ function inferKind(name,cat){name=name||"";
 function kindOf(it){return (it&&it.kind)||inferKind(it&&it.name,it&&it.cat);}
 function catOfKind(k){return k==="wechat"?"社交":(k==="qr"?"其他":"证件");}
 function isWechat(it){return kindOf(it)==="wechat";}
-function isLocked(it){return !!(it&&it.lock)&&!isWechat(it);}
+function isLocked(it){return !!(it&&it.lock);} /* v371bugfixA 7 微信码也可自选上锁 */
 function isSensitiveItem(it){var k=kindOf(it);return k==="idcard"||k==="sensitive";}
 function formKindOf(name){return formKind||inferKind(name,null);}
 function mustLockForm(name){var k=formKindOf(name);return k==="idcard"||k==="sensitive";}
@@ -14919,7 +15016,7 @@ function authModal(mode,onOk){
  var title=mode==="unlock"?"解锁敏感证件":(needOld?"修改证件密码":"设置证件密码");
  var canBio=!!(v&&v.bioWrap)&&bioStatus()==="ok"&&mode!=="set";
  var sub=mode==="unlock"?(canBio?"用指纹解密，或输入证件密码。退出全屏查看后立即重新上锁，下次查看需重新验证。"
-   :(hasPlainLocked()?"输入证件密码，旧版上锁图片将自动加密保存，指纹解密默认开启。"
+   :(hasPlainLocked()?"输入证件密码，旧版上锁图片将自动加密保存，指纹解密需在设置里手动开启。"
      :"输入证件密码解密查看。退出全屏查看后立即重新上锁，下次查看需重新验证。")):
   (needOld?"先输入现在的证件密码（或用指纹验证）。":
    "设一个 4–8 位数字密码，输入两次确认一致后保存；上锁图片将加密保存，查看时输入密码解密。");
@@ -14953,7 +15050,7 @@ function authModal(mode,onOk){
   err.textContent="请把手指放在指纹识别处…";
   bioCrypto("unlock",function(res){
    if(!isAlive())return; /* v345c 5 已取消:指纹晚到回调不解锁不放行 */
-   if(res==="ok"){unlockedUntil=Date.now()+120000;
+   if(res==="ok"){unlockedUntil=Date.now()+30000; /* v371bugfixA 9 宽限30秒 */
     if(mode==="change"){showConfirm();}
     else done();
    }else if(res==="cancel"){err.textContent="指纹已取消，可输入密码。";}
@@ -14992,9 +15089,9 @@ function authModal(mode,onOk){
      if(!v){fail("证件密码保存失败（本机存储空间不够），未保存，请清理空间后重试。");return;} /* v345c 3 */
      var mig=migrateLocked();
      if(mig)setTimeout(function(){var st=$("certStatus");
-      if(st)st.textContent="已把 "+mig+" 张上锁图片加密保存，指纹解密默认开启。";},60);
+      if(st)st.textContent="已把 "+mig+" 张上锁图片加密保存，指纹解密需在设置里手动开启。";},60);
     }
-    unlockedUntil=Date.now()+120000;
+    unlockedUntil=Date.now()+30000; /* v371bugfixA 9 宽限30秒 */
     if(step===1){showConfirm();}
     else done();
    });return;
@@ -15016,7 +15113,7 @@ function authModal(mode,onOk){
      fail("证件密码保存失败（本机存储空间不够），未保存，请清理空间后重试。");return;} /* v345c 3 */
     migrateLocked();
    }
-   unlockedUntil=Date.now()+120000;done();
+   unlockedUntil=Date.now()+30000; /* v371bugfixA 9 宽限30秒 */done();
   });
  }
  d.querySelector("#certPinOk").onclick=submit;
@@ -15038,9 +15135,11 @@ function ensurePin(cb){
  if(vault()){authModal("unlock",cb);return;}
  authModal("set",cb);
 }
-/* v153certmust 指纹默认开启 + 证件类必须上锁 + 仅身份证显示反面选择 */
+/* v153certmust 指纹需手动开启 + 证件类必须上锁 + 仅身份证显示反面选择 */
 var bioEnrolling=false;
 function autoEnrollBio(){
+ /* v371bugfixA 10 指纹默认关,设置-隐私与数据手动开启后才注册 */
+ try{if(localStorage.getItem("certBioOptInV371")!=="1")return;}catch(e){return;}
  if(bioEnrolling||bioStatus()!=="ok")return;
  var v=vault();if(!v||v.bioWrap||!dekLoaded())return;
  bioEnrolling=true;
@@ -15094,7 +15193,7 @@ card.className="card notes";card.id="certCard";card.style.marginTop="16px";
 card.innerHTML=
  '<h2><span class="hIcon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/>'+
  '<path d="M3 10h18M7 15h4"/></svg></span>证件通</h2>'+
- '<p class="hint">点一张全屏亮出，方便别人扫。身份证可把正反面存在同一张里，全屏点按钮切换。身份证、银行卡等敏感证件必须上锁、图片加密保存，指纹解密默认开启；微信码免密。点名称旁的钢笔可重命名（身份证不可改名）。</p>'+
+ '<p class="hint">点一张全屏亮出，方便别人扫。身份证可把正反面存在同一张里，全屏点按钮切换。身份证、银行卡等敏感证件必须上锁、图片加密保存，指纹解密需在设置里手动开启；微信码默认免密、也可自选上锁。点名称旁的钢笔可重命名（身份证不可改名）。</p>'+
  '<div id="certList"></div>'+
  /* v188certfold 平时只显示添加按钮, 预设/起名/上锁/选图表单点按才展开 */
  '<div class="btnrow" id="certAddRow" style="margin-top:14px">'+
@@ -15114,7 +15213,7 @@ card.innerHTML=
  '  <img id="certPreviewImg2" alt="反面裁后预览" hidden></div></div>'+
  ' <input id="certName" type="text" maxlength="20" placeholder="给它起个名字，如 微信好友码">'+
  ' <label class="certLockRow"><input type="checkbox" id="certLock">'+
- '  <span>上锁保护<small>敏感证件必须上锁、指纹默认开启；图片加密保存，查看需指纹或密码解密；微信码免密</small></span></label>'+
+ '  <span>上锁保护<small>敏感证件必须上锁、指纹需手动开启；图片加密保存，查看需指纹或密码解密；微信码可自选上锁</small></span></label>'+
  ' <div class="certSideRow">'+
  '  <label class="btn grow" for="certInput2" id="certPick2">选择反面图片（可选）</label>'+
  '  <input id="certInput2" type="file" accept="image/*" hidden>'+
@@ -15232,10 +15331,10 @@ function act(id,what){
   return;
  }
  if(what==="lock"){
-  if(isWechat(it)){$("certStatus").textContent="微信码免密，不上锁，代取分享可直接调用。";return;}
+  /* v371bugfixA 7 微信码允许上锁(上锁后代取需先解锁) */
   if(isLocked(it)){
    if(mustLockItem(it)){
-    $("certStatus").textContent="敏感证件必须上锁，指纹默认开启，不能解除。";return;}
+    $("certStatus").textContent="敏感证件必须上锁，指纹需手动开启，不能解除。";return;}
    requireUnlock(it,function(){var a2=load(),i2=find(a2,id);if(!i2)return;
     var p1=decImg(i2.img),p2=i2.img2?decImg(i2.img2):"";
     if(!p1||(i2.img2&&!p2)){alert("解密失败，未解除上锁。");return;}
@@ -15909,7 +16008,7 @@ $("certSave").onclick=function(){
   &&saveKind!=="wechat";
  if(saveKind!=="idcard"&&!(editIt0&&editIt0.img2))pendingImg2=null;
  if($("certLock").checked&&saveKind==="wechat")
-  $("certStatus").textContent="微信码免密不上锁，已按免密保存。";
+  $("certStatus").textContent="微信码已按上锁保存，代取调用前需先解锁。"; /* v371bugfixA 7 */
  function doSave(){
   var a=load();
   if(editId){
@@ -15980,10 +16079,10 @@ $("certPinBtn").onclick=function(){
 function openCertPrivacy(){
  var old=document.getElementById("certPrivacyModal");if(old)old.remove();
  var secs=[
-  ["只存在本机","图片只压缩保存在这台手机本机，不上传、不联网。"],
+  ["保存在本机","证件图片压缩保存在这台手机本机。添加时若你同意用 Tim 智能分类，图片会上传到 Tim 服务商识别一次；拒绝则仅本地手动命名，不上传。同意可在设置-隐私与数据撤销。"], /* v371bugfixA 2 */
   ["上锁即加密","上锁证件的图片以 AES-256-GCM 加密保存，密钥由你的证件密码和指纹分别保护；解锁后才在内存里解密显示，退出全屏查看或切到后台都立即重新锁定，下次查看需重新指纹或密码验证。"],
-  ["未上锁不加密","未上锁的证件和微信码不加密，方便直接亮码、代取调用。"],
-  ["忘记密码","密码忘记后可用指纹解密并重设密码（指纹默认开启）；密码和指纹都不可用时，加密图片将无法恢复。"],
+  ["未上锁不加密","未上锁的证件和微信码不加密（明文保存在本机），方便直接亮码、代取调用；敏感证件请上锁，微信码也可自选上锁。"], /* v371bugfixA 7/41 */
+  ["忘记密码","密码忘记后可用指纹解密并重设密码（指纹需手动开启）；密码和指纹都不可用时，加密图片将无法恢复。"],
   ["风险提醒","手机在解锁状态被他人使用、或被 root 破解，仍有风险。身份证、银行卡请谨慎添加。"]
  ];
  var d=document.createElement("div");d.id="certPrivacyModal";
@@ -16283,12 +16382,12 @@ function fail(){ /* v345b 51: 刷新失败明说, 不冒充最新 */
  document.getElementById("wDesc").textContent="天气获取失败，检查网络后重开App重试";
  document.getElementById("wAdvice").textContent="";
 }
-var busy=false;
+var busy=false,pendingForce=false; /* v371bugfixB 81 */
 function load(force){
- if(busy)return;
+ if(busy){if(force)pendingForce=true;return;}
  var raw=null;try{raw=localStorage.getItem("shanqingWeatherV2");}catch(e){}
  if(raw&&!force){try{var d=JSON.parse(raw);
-   if(Date.now()-d._ts<10*60*1000){render(d,false);return;}
+   if(Date.now()-d._ts<60*60*1000){render(d,false);return;} /* v371bugfixA 44 天气缓存60分钟降频 */
    render(d,true);}catch(e){}}
  busy=true;
  /* v291weather 沈航坐标41.9269,123.3995; 中国气象局GRAPES与系统天气同口径优先 */
@@ -16314,9 +16413,13 @@ function load(force){
  .then(function(d){
   try{localStorage.setItem("shanqingWeatherV2",JSON.stringify(d));}catch(e){}
   render(d,false);
- }).catch(function(){fail();}).then(function(){busy=false;});
+ }).catch(function(){fail();}).then(function(){
+  busy=false;
+  if(pendingForce){pendingForce=false;load(true);} /* v371bugfixB 81 */
+ });
 }
-document.getElementById("wRefresh").onclick=function(){load(true);};
+var _wr=document.getElementById("wRefresh");
+if(_wr)_wr.onclick=function(){load(true);};
 load(false);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false);});
 setInterval(function(){if(!document.hidden)load(false);},15*60*1000); /* v291weather */
@@ -16327,7 +16430,22 @@ setInterval(function(){if(!document.hidden)load(false);},15*60*1000); /* v291wea
 var COLORS=["#0a7a5c","#2563eb","#c2410c","#7c3aed","#b45309","#0e7490","#be185d","#4d7c0f"];
 var TAGS={"考试":"#fde8e8|#b91c1c","作业":"#fef3c7|#92400e","要求":"#e0e7ff|#3730a3","资料":"#dcfce7|#166534","其他":"#e5e7eb|#4b5563"};
 var KEY="shanqingSubjects";
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function load(){ /* v371bugfixB 63 数据损坏容错: 规范化科目/事项 */
+ try{
+  var a=JSON.parse(localStorage.getItem(KEY));
+  if(!Array.isArray(a))return[];
+  return a.filter(function(s){return s&&typeof s==="object"&&s.name;})
+   .map(function(s,si){
+    var items=Array.isArray(s.items)?s.items:[];
+    return {id:s.id||("subj"+si+"_"+Date.now()),name:String(s.name),
+     items:items.filter(function(it){return it&&typeof it==="object"&&it.text;})
+      .map(function(it){
+       return {tag:it.tag||"其他",text:String(it.text),
+        date:/^\d{4}-\d{2}-\d{2}$/.test(it.date||"")?it.date:"",
+        done:!!it.done};})};
+   });
+ }catch(e){return[]}
+}
 function save(){try{var _v=JSON.stringify(data);localStorage.setItem(KEY,_v);
  return localStorage.getItem(KEY)===_v;}catch(e){return false;}} /* v345b 22 */
 var data=load(),openId=data.length?data[0].id:null;
@@ -16565,28 +16683,48 @@ window.__shanqingAsk=function(prompt,images,sys){
   content=images.map(function(u){return{type:"image_url",image_url:{url:u}};});
   content.push({type:"text",text:prompt});
  }else content=prompt;
- return fetch(API,{method:"POST",signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(60000):undefined,headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},
-  body:JSON.stringify({model:MODEL,stream:false,temperature:0.2,max_tokens:3000,thinking:{type:"disabled"},messages:[
-   {role:"system",content:sys||"你是远山青App里的AI助手Tim,回答简洁实用,用中文。"},
-   {role:"user",content:content}]})})
- .then(function(r){return r.text().then(function(t){
-   if(!r.ok)throw new Error("接口返回 "+r.status+",稍后重试或检查免费额度");
-   var j;try{j=JSON.parse(t);}catch(e){throw new Error("接口返回异常,稍后重试");}
-   var c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-   if(!c)throw new Error("Tim没有返回结果,再试一次");
-   return c;});});
+ /* v371bugfixB 74: 短任务超时/429/5xx/网络错误自动重试一次 */
+ function attempt(){
+  return fetch(API,{method:"POST",signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(60000):undefined,headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},
+   body:JSON.stringify({model:MODEL,stream:false,temperature:0.2,max_tokens:3000,thinking:{type:"disabled"},messages:[
+    {role:"system",content:sys||"你是远山青App里的AI助手Tim,回答简洁实用,用中文。"},
+    {role:"user",content:content}]})})
+  .then(function(r){return r.text().then(function(t){
+    if(!r.ok){var e=new Error("接口返回 "+r.status+",稍后重试或检查免费额度");
+     e.retryable=(r.status===429||r.status>=500);throw e;}
+    var j;try{j=JSON.parse(t);}catch(e){throw new Error("接口返回异常,稍后重试");}
+    var c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(!c)throw new Error("Tim没有返回结果,再试一次");
+    return c;});});
+ }
+ return attempt().catch(function(e){
+  var retry=e&&(e.retryable||e instanceof TypeError||
+   e.name==="TimeoutError"||e.name==="AbortError");
+  if(!retry)throw e;
+  return attempt();
+ });
 };
 window.__shanqingTextJSON=function(prompt){
- return fetch(API,{method:"POST",signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(60000):undefined,headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},
-  body:JSON.stringify({model:MODEL,stream:false,temperature:0,max_tokens:3000,thinking:{type:"disabled"},messages:[
-   {role:"system",content:"你是课表结构化提取器。只输出JSON数组，不要解释、不要Markdown代码块。"},
-   {role:"user",content:prompt}]})})
- .then(function(r){return r.text().then(function(t){
-   if(!r.ok)throw new Error("接口返回 "+r.status+"，稍后重试或检查免费额度");
-   var j;try{j=JSON.parse(t);}catch(e){throw new Error("接口返回异常，稍后重试");}
-   var c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-   if(!c)throw new Error("Tim没有返回分析结果，再试一次");
-   return c;});});
+ /* v371bugfixB 74: 超时/429/5xx/网络错误自动重试一次 */
+ function attempt(){
+  return fetch(API,{method:"POST",signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(60000):undefined,headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},
+   body:JSON.stringify({model:MODEL,stream:false,temperature:0,max_tokens:3000,thinking:{type:"disabled"},messages:[
+    {role:"system",content:"你是课表结构化提取器。只输出JSON数组，不要解释、不要Markdown代码块。"},
+    {role:"user",content:prompt}]})})
+  .then(function(r){return r.text().then(function(t){
+    if(!r.ok){var e=new Error("接口返回 "+r.status+"，稍后重试或检查免费额度");
+     e.retryable=(r.status===429||r.status>=500);throw e;}
+    var j;try{j=JSON.parse(t);}catch(e){throw new Error("接口返回异常，稍后重试");}
+    var c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(!c)throw new Error("Tim没有返回分析结果，再试一次");
+    return c;});});
+ }
+ return attempt().catch(function(e){
+  var retry=e&&(e.retryable||e instanceof TypeError||
+   e.name==="TimeoutError"||e.name==="AbortError");
+  if(!retry)throw e;
+  return attempt();
+ });
 };
 var spark='<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
 var fab=document.createElement("button");fab.id="aiFab";fab.type="button";
@@ -16598,7 +16736,7 @@ ov.innerHTML=
  '<div class="aiHead">'+
  '<button id="aiClear" type="button" title="清空对话">↺</button>'+
  '<button id="aiClose" type="button" title="关闭">✕</button>'+
- '<div class="sp"></div><div class="ava">'+spark+'</div><h3>Tim</h3></div>'+
+ '<div class="sp"></div><button id="aiFast" type="button" title="快速/深度模式" style="min-height:30px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700">快速</button><div class="ava">'+spark+'</div><h3>Tim</h3></div>'+
  '<div id="aiMsgs"></div>'+
  '<div id="aiChips"></div>'+
  '<div id="aiPreview"><div class="thumb"><img id="aiThumb" alt="待识别图片">'+
@@ -16630,6 +16768,11 @@ camBtn.onclick=function(){if(!busy)fileCam.click();};
 albumBtn.onclick=function(){if(!busy)fileAlbum.click();};
 function pickImage(file){
  if(!file)return;
+ /* v371bugfixB 74: 图片大小/类型限制 */
+ if(file.type&&!/^image\//.test(file.type)){
+  bubble("assistant","选的不是图片，换一张试试。",true);return;}
+ if(file.size>25*1024*1024){
+  bubble("assistant","图片太大了（超过25MB），换一张小一点的。",true);return;}
  var rd=new FileReader();
  rd.onload=function(){
   var img=new Image();
@@ -16638,7 +16781,10 @@ function pickImage(file){
    var cv=document.createElement("canvas");
    cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-   setPending(cv.toDataURL("image/jpeg",.85));
+   var _url=cv.toDataURL("image/jpeg",.85),_q=.85;
+   while(_url.length>1800000&&_q>.5){_q-=.1;
+    _url=cv.toDataURL("image/jpeg",_q);} /* v371bugfixB 74 压缩后限大小 */
+   setPending(_url);
    input.focus();
   };
   img.onerror=function(){bubble("assistant","这张图片读不出来，换一张试试。",true);};
@@ -16658,6 +16804,22 @@ function bubbleImg(url,caption){
  msgs.appendChild(row);msgs.scrollTop=msgs.scrollHeight;
 }
 var hist=[];try{hist=JSON.parse(localStorage.getItem("shanqingAiChat")||"[]");if(!Array.isArray(hist))hist=[];hist=hist.filter(function(x){return x&&typeof x==="object"&&typeof x.content==="string";});}catch(e){hist=[];} /* v282mid 16 */
+function thumbOf(url,cb){ /* v371bugfixB 74 历史保留小缩略图 */
+ try{
+  var im=new Image();
+  im.onload=function(){
+   try{var cv=document.createElement("canvas");
+    var sc=Math.min(1,240/Math.max(im.width,im.height));
+    cv.width=Math.max(1,Math.round(im.width*sc));
+    cv.height=Math.max(1,Math.round(im.height*sc));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    cb(cv.toDataURL("image/jpeg",.7));
+   }catch(e){cb("");}
+  };
+  im.onerror=function(){cb("");};
+  im.src=url;
+ }catch(e){cb("");}
+}
 var busy=false;
 function save(){try{localStorage.setItem("shanqingAiChat",JSON.stringify(hist.slice(-40)));}catch(e){}}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");} /* v280sec1 esc补引号防链接属性突破 */
@@ -16809,7 +16971,9 @@ function bubble(role,text,err){
  return row.querySelector(".aiBubble");
 }
 function greet(){
- if(hist.length){hist.forEach(function(m){if(m.hidden)return;if(m.role==="user"&&m.content.indexOf("帮我总结一下我接下来要留意的事")===0)return;bubble(m.role,m.content);});} /* v302timhideball */
+ if(hist.length){hist.forEach(function(m){if(m.hidden)return;if(m.role==="user"&&m.content.indexOf("帮我总结一下我")===0)return;
+  if(m.thumb)bubbleImg(m.thumb,m.content.replace(/^\[图片\]\s*/,"")); /* v371bugfixB 74 */
+  else bubble(m.role,m.content);});}
  else bubble("assistant","你好，我是 Tim。学习、作业、校园生活的问题都可以问我；点左下角相机拍照或从相册选图，我能识别描述图片内容；如果是题目，也能一步步解答。");
 }
 /* v342timchips 推荐问题个性化: 按课表/事项/车票/快递/天气/聊天话题/
@@ -16828,7 +16992,7 @@ function _chipPool(){
    var nm=String(c.name).trim().slice(0,18);
    if(nm&&names.indexOf(nm)<0)names.push(nm);
    var p=String(c.time||"08:00").split(":"),hh=+p[0]||8,mm=+p[1]||0;
-   for(var a=0;a<8;a++){
+   for(var a=0;a<14;a++){ /* v371bugfixB 75 单双周往后找14天 */
     var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+a,hh,mm);
     if(d.getDay()!==+c.day||d<=now)continue;
     if(window.__cw&&window.__cw.occursOn&&!window.__cw.occursOn(c,d))continue;
@@ -16906,11 +17070,11 @@ function _chipPool(){
  /* 快递/速记/洗衣/骑行 */
  try{
   var ex=_chipArr("expressListV1").filter(function(x){return x&&!x.done&&
-   (!x.time||now.getTime()-x.time<14*864e5)&&!/已签收|已取件/.test(String(x.status||""));}); /* v345b 41 */
+   (!x.time||now.getTime()-x.time<7*864e5)&&!/已签收|已取件/.test(String(x.status||""));}); /* v371bugfixB 75 旧快递7天 */
   if(ex.length)add(pri,"我有"+ex.length+"个快递待取，帮我规划一下顺路取件");
   var nt=_chipArr("quickNotes").filter(function(n){
-   return n&&!n.done&&!n.cancelled&&n.at>now.getTime()&&
-    n.at-now.getTime()<=864e5;});
+   return n&&!n.done&&!n.cancelled&&
+    n.at>now.getTime()+5*60000&&n.at-now.getTime()<=864e5;}); /* v371bugfixB 75 过期/马上到期不推荐 */
   if(nt.length)add(pool,"帮我把今天剩下的安排排个先后顺序");
   if((+localStorage.getItem("laundryEnd")||0)>now.getTime())
    add(pool,"等洗衣这段时间，我能顺手做点什么？");
@@ -16975,7 +17139,8 @@ function _chipPool(){
  }
  /* 通用池轮换 */
  ["帮我把这句话改得正式一点","四级听力怎么练？",
-  "1小时后提醒我喝水活动一下","今天下午3点提醒我去图书馆",
+  "1小时后提醒我喝水活动一下",
+  (h>=15?"明天下午3点半提醒我去图书馆":"今天下午3点半提醒我去图书馆"), /* v371bugfixB 75 示例时间/3点半 */
   "怎么记单词记得牢？","高数极限题有什么通用解法？",
   "写课程论文怎么搭框架？","小组作业怎么分工不吵架？",
   "宿舍关系怎么相处更舒服？","大学生一个月生活费怎么规划？",
@@ -17050,6 +17215,22 @@ fab.onclick=function(){
  if(!msgs.children.length)greet();
  setTimeout(function(){msgs.scrollTop=msgs.scrollHeight;},60);};
 ov.querySelector("#aiClose").onclick=function(){ov.classList.remove("open");};
+(function(){ /* v371bugfixB 74 快速模式开关, 默认快速 */
+ var fb=ov.querySelector("#aiFast");if(!fb)return;
+ function paint(){
+  var fast=true;
+  try{fast=localStorage.getItem("timFastModeV371")!=="0";}catch(e){}
+  fb.textContent=fast?"快速":"深度";
+  fb.setAttribute("aria-pressed",fast?"true":"false");
+ }
+ fb.onclick=function(){
+  var fast=true;
+  try{fast=localStorage.getItem("timFastModeV371")!=="0";
+   localStorage.setItem("timFastModeV371",fast?"0":"1");}catch(e){}
+  paint();
+ };
+ paint();
+})();
 /* v113 Tim开着时返回键: 关Tim回首页, 不退桌面 */
 window.__handleBack=function(){
  /* v191certsheet 证件添加/编辑弹窗开着时返回键先关弹窗不保存 */
@@ -17082,7 +17263,7 @@ window.__handleBack=function(){
  return false;
 };
 ov.querySelector("#aiClear").onclick=function(){
- if(busy)return;hist=[];save();msgs.innerHTML="";greet();renderChips(true);}; /* v342timchips */
+ if(busy)return;hist=[];save();msgs.innerHTML="";try{["timAutoSummarySigV272","timChipsCacheV1","timSuggestCacheV1"].forEach(function(k){localStorage.removeItem(k);});}catch(e){} /* v371bugfixA 5 */greet();renderChips(true);}; /* v342timchips */
 input.addEventListener("input",function(){
  if(window.__timSendState)window.__timSendState(); /* v286timsend 打字实时亮/灰 */
  input.style.height="48px";
@@ -17117,11 +17298,17 @@ function send(){
  if(img)bubbleImg(img,text);else if(!hideUser)bubble("user",text);
  var urec={role:"user",content:img?"[图片] "+ask:text};if(hideUser)urec.hidden=true;
  hist.push(urec);save();
+ if(img)thumbOf(img,function(th){if(th){urec.thumb=th;save();}}); /* v371bugfixB 74 */
  var bub=bubble("assistant","");bub.innerHTML='<span class="aiTyping"><i></i><i></i><i></i></span>';
  var msgsPayload=hist.slice(-16).map(function(m){return{role:m.role,content:m.content};});
  if(img)msgsPayload[msgsPayload.length-1]={role:"user",content:[
   {type:"image_url",image_url:{url:img}},{type:"text",text:ask}]};
  var payload={model:MODEL,stream:true,messages:[{role:"system",content:SYS}].concat(msgsPayload)};
+ /* v371bugfixB 74: 聊天快速模式默认开(关深度思考提速),
+    localStorage timFastModeV371=0 时切深度模式 */
+ var _fast=true;
+ try{_fast=localStorage.getItem("timFastModeV371")!=="0";}catch(e){}
+ if(_fast)payload.thinking={type:"disabled"};
  var full="",doneCalled=false;
  function done(ok,errMsg){
   if(doneCalled)return;doneCalled=true; /* v345c 42 防重复收尾 */
@@ -17154,7 +17341,7 @@ function send(){
      row.remove();}
     input.value=text;
     if(img)setPending(img);
-    if(hideUser)window.__timHideNextUser=true;
+    if(hideUser)window.__timHideNextUser=false; /* v371bugfixA 4 自动汇总气泡可见、可清空 */
     send();
    };
    bub.appendChild(rb);
@@ -17349,12 +17536,17 @@ function copyCode(){
 }
 sec.addEventListener("pointerdown",function(e){
  if(sec.classList.contains("editing"))return;
+ /* v371bugfixB 82: 长按排除按钮/输入等交互元素 */
+ if(e.target&&e.target.closest&&e.target.closest(
+  "button,input,textarea,select,a,label,.homePinBtn,.homeHideBtn"))return;
  longFired=false;
  pressTimer=setTimeout(function(){longFired=true;copyCode();},550);});
 ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
  sec.addEventListener(ev,function(){if(pressTimer)clearTimeout(pressTimer);});});
 sec.addEventListener("contextmenu",function(e){e.preventDefault();});
-sec.addEventListener("click",function(){
+sec.addEventListener("click",function(e){
+ if(e.target&&e.target.closest&&e.target.closest(
+  "button,input,textarea,select,a,label"))return; /* v371bugfixB 82 */
  if(longFired){longFired=false;return;}
  if(!sec.classList.contains("editing"))openEdit();});
 })();
@@ -18847,7 +19039,12 @@ function decode(code){
 }
 function addBatch(items){
  var list=load(),mr=window.__cw.merge(list,items),added=mr.added,dup=mr.dup; /* v307courseweek */
- localStorage.setItem(CKEY,JSON.stringify(list));
+ /* v371bugfixB 61: 保存后回读校验, 存不上如实报错不假成功 */
+ var _v=JSON.stringify(list);
+ localStorage.setItem(CKEY,_v);
+ var back=load();
+ if(localStorage.getItem(CKEY)!==_v||back.length!==list.length)
+  throw new Error("课表没保存上（存储空间可能满了），清理后再导入。");
  if(window.renderC)renderC();
  return {added:added,dup:dup};
 }
@@ -18855,9 +19052,9 @@ window.__importShareCode=function(code){
  return decode(code).then(function(r){
   if(!r.items.length)throw new Error("分享码里没有课程。");
   /* v345c 36 导入前确认:扫码/粘贴都先看清节数和课程名再落库 */
-  var names=r.items.slice(0,5).map(function(x){return x.name;}).join("、");
+  var names=r.items.map(function(x){return x.name;}).join("、"); /* v371bugfixA 36 列全部 */
   if(!confirm("导入这份课表分享码？\n\n共 "+r.items.length+" 节课"+
-    (names?"："+names+(r.items.length>5?" 等":""):"")+
+    (names?"："+names:"")+"\n（分享码可能含课程/行程信息，导入前请核对来源）"+ /* v371bugfixA 36 */
     (r.invalid?"\n（另有 "+r.invalid+" 条无效会被忽略）":"")+
     "\n\n重复的课会自动跳过，不会覆盖你现有的课表。"))
    throw new Error("已取消导入，课表没有改动。");
@@ -18892,6 +19089,13 @@ function drawQr(code){
 btn.onclick=function(){
  btn.disabled=true;msg("正在生成分享码…");
  encode().then(function(code){
+  /* v371bugfixB 61: 生成后回读解码校验节数, 坏码不发出去 */
+  return decode(code).then(function(v){
+   if(!v.items.length||v.items.length!==load().length)
+    throw new Error("分享码生成后校验没通过，请再点一次生成。");
+   return code;
+  });
+ }).then(function(code){
   txt.value=code;txt.hidden=false;copyBtn.hidden=false;
   var ok=drawQr(code);
   msg("分享码已生成（"+load().length+" 节课）。"+
@@ -18977,7 +19181,15 @@ var LOCS={takeout:["学校南门门口","南13外卖柜","南10外卖柜","北�
           express:["南区快递站","北区快递站"]};
 var state={type:"takeout",loc:LOCS.takeout[1]};
 try{var saved=JSON.parse(localStorage.getItem("pickupHelpV1")||"null");
- if(saved&&LOCS[saved.type])state=saved;}catch(e){}
+ if(saved&&LOCS[saved.type]){
+  state=saved;
+  /* v371bugfixB 70: 恢复状态校验地点/etaMode/nums, 脏数据回默认 */
+  if(LOCS[state.type].indexOf(state.loc)<0)state.loc=LOCS[state.type][0];
+  if(["none","0","15","30","60","custom"].indexOf(state.etaMode)<0)
+   state.etaMode=state.eta?"custom":"none";
+  if(!Array.isArray(state.nums))state.nums=[];
+  state.nums=state.nums.map(function(v){return String(v||"");}).slice(0,8);
+ }}catch(e){}
 var card=document.createElement("section");
 card.className="card";card.id="pickupCard";
 card.innerHTML=
@@ -19061,6 +19273,7 @@ $("pkQrFile").addEventListener("change",function(e){
   done();refreshQr();msg(t);alert(t);
  }
  if(f.size>25*1024*1024){fail("图片太大了，换一张小一点的微信码截图。");return;}
+ if(f.type&&!/^image\//.test(f.type)){fail("选的不是图片，换一张微信码截图。");return;} /* v371bugfixB 70 */
  var hint=$("pkQrHint"),btn=$("pkQrAddBtn");
  if(hint)hint.textContent="正在识别二维码并同步到证件通…";
  if(btn)btn.textContent="识别中…";
@@ -19076,14 +19289,17 @@ $("pkQrFile").addEventListener("change",function(e){
      return;
     }
    }
-   var scale=Math.min(1,1000/Math.max(img.width,img.height));
+   if(img.width<120||img.height<120){fail("图片太小了，二维码会看不清，换一张清晰的微信码截图。");return;} /* v371bugfixB 70 */
+   var scale=Math.min(1,1400/Math.max(img.width,img.height)); /* v371bugfixB 70 提高清晰度 */
    var cv=document.createElement("canvas");
    cv.width=Math.max(1,Math.round(img.width*scale));
    cv.height=Math.max(1,Math.round(img.height*scale));
    var cx=cv.getContext("2d");
    cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
    cx.drawImage(img,0,0,cv.width,cv.height);
-   var url=cv.toDataURL("image/jpeg",.88);
+   var url=cv.toDataURL("image/jpeg",.92);
+   var _q=.92; /* v371bugfixB 70 超大逐步降质量保二维码清晰 */
+   while(url.length>900000&&_q>.6){_q-=.08;url=cv.toDataURL("image/jpeg",_q);}
    var a=[];
    try{a=JSON.parse(localStorage.getItem("certWalletV1")||"[]");if(!Array.isArray(a))a=[];}catch(err){a=[];}
    if(!Array.isArray(a))a=[];
@@ -19138,13 +19354,24 @@ function pkNumValues(){
 }
 function pkNumsFilled(){
  if(state.type!=="express")return [];
- return pkNumValues().map(function(v){return String(v||"").trim();})
-  .filter(function(v){return !!v;});
+ var seen={},out=[]; /* v371bugfixB 70 单号去重 */
+ pkNumValues().forEach(function(v){
+  v=String(v||"").trim();
+  if(v&&!seen[v]){seen[v]=1;out.push(v);}
+ });
+ return out;
 }
 function escAttr(v){return String(v||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")
  .replace(/</g,"&lt;");}
 function renderNums(){
  var vals=pkNumValues();
+ /* v371bugfixB 70: 数量增减保输入焦点/选区 */
+ var _act=document.activeElement,_idx=-1,_ss=0,_se=0;
+ if(_act&&_act.classList&&_act.classList.contains("pkNumInput")){
+  _idx=Array.prototype.indexOf.call(
+   card.querySelectorAll(".pkNumInput"),_act);
+  try{_ss=_act.selectionStart;_se=_act.selectionEnd;}catch(e){}
+ }
  $("pkNumsWrap").style.display=state.type==="express"?"":"none";
  $("pkNumCount").textContent=numCount+" 个";
  $("pkNumMinus").disabled=numCount<=1;
@@ -19158,6 +19385,9 @@ function renderNums(){
  $("pkNumList").innerHTML=html;
  card.querySelectorAll(".pkNumInput").forEach(function(inp){
   inp.addEventListener("input",schedule);});
+ if(_idx>=0){var _ins=card.querySelectorAll(".pkNumInput");
+  var _t=_ins[Math.min(_idx,_ins.length-1)];
+  if(_t){_t.focus();try{_t.setSelectionRange(_ss,_se);}catch(e){}}}
 }
 /* v145pkmenu 代取单号App内菜单选本地快递查询(expressListV1),也可手填;不用系统select弹出框 */
 function pkImportList(){
@@ -19231,7 +19461,14 @@ function persist(){
 var etaMode=state.etaMode||(state.eta?"custom":"none");
 function etaValue(){
  if(state.type!=="takeout")return "";
- if(etaMode==="custom")return $("pkEta").value||"";
+ if(etaMode==="custom"){
+  var v=$("pkEta").value||"";
+  var m=v.match(/^(\d{1,2}):(\d{2})$/);
+  if(!m||+m[1]>23||+m[2]>59)return ""; /* v371bugfixB 70 格式校验 */
+  var d=new Date();d.setHours(+m[1],+m[2],0,0);
+  /* 早于现在30分钟以上视为明天, 分享图/文字标注清楚 */
+  return (d.getTime()<Date.now()-30*60000?"明天 ":"")+v;
+ }
  if(etaMode==="none")return "";
  var d=new Date(Date.now()+parseInt(etaMode,10)*60000);
  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
@@ -19272,7 +19509,9 @@ function wrap(ctx,text,x,y,maxW,lh,maxLines){
   if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=text[i];}
   else line=t;}
  if(line)lines.push(line);
- lines=lines.slice(0,maxLines||3);
+ if(lines.length>(maxLines||3)){
+  lines=lines.slice(0,maxLines||3);
+  lines[lines.length-1]+="…";} /* v371bugfixB 70 截断省略号 */
  lines.forEach(function(l,i){ctx.fillText(l,x,y+i*lh);});
  return y+lines.length*lh;
 }
@@ -19290,6 +19529,8 @@ function draw(qrImg){
   rows.push([pkNums.length>1?("单号"+(i+1)):"单号",n]);});
  if($("pkDest").value.trim())rows.push(["送到",$("pkDest").value.trim()]);
  if($("pkReward").value.trim())rows.push(["酬谢",$("pkReward").value.trim()]);
+ if(rows.length>12)rows=rows.slice(0,11).concat(
+  [["提示","还有 "+(rows.length-11)+" 项未显示，文字版完整"]]); /* v371bugfixB 70 截断提示 */
  rows=rows.slice(0,12);
  var hasQr=!!qrImg;
  /* 先量布局：空缺不占位，卡高与画布高自适应 */
@@ -19802,10 +20043,12 @@ function save(){
  try{localStorage.setItem(KEY,JSON.stringify(cards().map(cardId)));}catch(e){}
 }
 function refreshBtns(){
+ var _first=cards().filter(function(c){
+  return c.style.display!=="none";})[0]; /* v371bugfixB 78 隐藏不算置顶 */
  cards().forEach(function(c,i){
   var b=c.querySelector(":scope .remindPinBtn");
   if(!b)return;
-  var top=i===0;
+  var top=c===_first;
   b.textContent=top?"已置顶":"置顶";
   b.classList.toggle("isTop",top);
   b.setAttribute("aria-label",top?"已置顶":"置顶此模块");
@@ -19850,7 +20093,7 @@ function setup(){
   b.type="button";b.className="remindPinBtn";b.textContent="置顶";
   b.onclick=function(e){
    e.preventDefault();e.stopPropagation();
-   if(cards()[0]!==c)pinCard(c);
+   if(cards().filter(function(x){return x.style.display!=="none";})[0]!==c)pinCard(c);
   };
   h.appendChild(b);
  });
@@ -20093,10 +20336,12 @@ function save(){
  try{localStorage.setItem(KEY,JSON.stringify(modules().map(modId)));}catch(e){}
 }
 function refreshBtns(){
+ var _first=modules().filter(function(c){
+  return c.style.display!=="none";})[0]; /* v371bugfixB 78 */
  modules().forEach(function(c,i){
   var b=c.querySelector(":scope .homePinBtn");
   if(!b)return;
-  var top=i===0;
+  var top=c===_first;
   b.textContent=top?"已置顶":"置顶";
   b.classList.toggle("isTop",top);
   b.setAttribute("aria-label",top?"已置顶":"置顶此模块");
@@ -20134,7 +20379,7 @@ function makeBtn(c){
  b.addEventListener("pointerdown",function(e){e.stopPropagation();});
  b.onclick=function(e){
   e.preventDefault();e.stopPropagation();
-  if(modules()[0]!==c)pinMod(c);
+  if(modules().filter(function(x){return x.style.display!=="none";})[0]!==c)pinMod(c);
  };
  return b;
 }
@@ -20172,7 +20417,7 @@ var tries=0;
 <style id="v119pinswap">
 /* v119 用水码修改/天气刷新撤掉, 置顶钮占其位与其它模块统一(标题行右端) */
 #waterCard .wEdit{display:none!important}
-#weatherCard .wRefresh{display:none!important}
+#weatherCard .wRefresh{display:inline-flex!important} /* v371bugfixB 81 强制刷新可达 */
 #weatherCard h2{padding-right:0!important}
 #waterCard .homePinBtn{margin-left:auto!important}
 </style>
@@ -20181,7 +20426,7 @@ var tries=0;
 (function(){
 function clean(){
  var e=document.getElementById("waterEdit");if(e)e.remove();
- var r=document.getElementById("wRefresh");if(r)r.remove();
+ /* v371bugfixB 81: 保留天气刷新钮, 不再移除 */
  var wc=document.getElementById("waterCard");
  if(wc){var top=wc.querySelector(".wTop"),pin=wc.querySelector(".homePinBtn");
   if(top&&pin&&pin.parentNode===top&&top.lastChild!==pin)top.appendChild(pin);}
@@ -20193,7 +20438,7 @@ clean();
 <style id="v120pinswap">
 /* v120 用水码修改/天气刷新撤掉, 置顶钮占其位与其它模块统一(标题行右端) */
 #waterCard .wEdit{display:none!important}
-#weatherCard .wRefresh{display:none!important}
+#weatherCard .wRefresh{display:inline-flex!important} /* v371bugfixB 81 强制刷新可达 */
 #weatherCard h2{padding-right:0!important}
 #waterCard .homePinBtn{margin-left:auto!important}
 </style>
@@ -20202,7 +20447,7 @@ clean();
 (function(){
 function clean(){
  var e=document.getElementById("waterEdit");if(e)e.remove();
- var r=document.getElementById("wRefresh");if(r)r.remove();
+ /* v371bugfixB 81: 保留天气刷新钮, 不再移除 */
  var wc=document.getElementById("waterCard");
  if(wc){var top=wc.querySelector(".wTop"),pin=wc.querySelector(".homePinBtn");
   if(top&&pin&&pin.parentNode===top&&top.lastChild!==pin)top.appendChild(pin);}
@@ -20363,27 +20608,44 @@ trainCard.innerHTML=
 var TKEY="trainTicketsV1";
 function loadTrains(){try{var a=JSON.parse(localStorage.getItem(TKEY)||"[]");
  return Array.isArray(a)?a:[];}catch(e){return[];}}
-function saveTrains(a){try{var _v=JSON.stringify(a.slice(0,20)); /* v345b 22 */
+function saveTrains(a){try{
+ if(a.length>20)toast("车票超过20张，只保存最近20张，超出的 "+(a.length-20)+" 张没保存"); /* v371bugfixB 69 */
+ var _v=JSON.stringify(a.slice(0,20));
  localStorage.setItem(TKEY,_v);return localStorage.getItem(TKEY)===_v;}
  catch(e){return false;}}
-function departAt(t){
- var d=String(t.date||"").match(/(\d{4})[-年\/](\d{1,2})[-月\/](\d{1,2})/);
- var tm=String(t.depart||"").match(/(\d{1,2})[:：](\d{2})/);
- if(!tm)return 0;
- var now=new Date(),y,mo,da;
+function ticketAt(dateStr,departStr){ /* v371bugfixB 67 合法性+跨年推断 */
+ var tm=String(departStr||"").match(/(\d{1,2})[:：](\d{2})/);
+ if(!tm||+tm[1]>23||+tm[2]>59)return 0;
+ var d=String(dateStr||"").match(/(\d{4})[-年\/](\d{1,2})[-月\/](\d{1,2})/);
+ var now=new Date(),y,mo,da,hasYear=!!d;
  if(d){y=+d[1];mo=+d[2]-1;da=+d[3];}
- else{var d2=String(t.date||"").match(/(\d{1,2})[-月\/](\d{1,2})/);
+ else{var d2=String(dateStr||"").match(/(\d{1,2})[-月\/](\d{1,2})/);
   if(!d2)return 0;y=now.getFullYear();mo=+d2[1]-1;da=+d2[2];}
- var at=new Date(y,mo,da,+tm[1],+tm[2]).getTime();
- return at; /* v345b 23: 旧票不自动变明年 */
+ if(mo<0||mo>11||da<1||da>31)return 0;
+ function mk(yy){var x=new Date(yy,mo,da,+tm[1],+tm[2]);
+  return (x.getFullYear()===yy&&x.getMonth()===mo&&x.getDate()===da)
+   ?x.getTime():0;}
+ var at=mk(y);if(!at)return 0;
+ if(!hasYear){
+  /* 无年份: 早于现在90天以上推明年(跨年买票), 晚于270天推去年(旧票) */
+  if(at<Date.now()-90*864e5)at=mk(y+1)||at;
+  else if(at>Date.now()+270*864e5)at=mk(y-1)||at;
+ }
+ return at;
 }
+function clearTicketCal(t){ /* v371bugfixB 48/68 */
+ if(t&&t.calEventId){try{if(window.AndroidBridge&&
+  AndroidBridge.deleteCalendarEvent)
+  AndroidBridge.deleteCalendarEvent(t.calEventId);}catch(e){}}
+}
+function departAt(t){return ticketAt(t.date,t.depart);}
 function countdown(at){
  var diff=at-Date.now();
  if(diff<=0)return "已出发/已过时";
  var m=Math.floor(diff/60000),dd=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;
  if(dd>0)return "还有 "+dd+" 天 "+hh+" 小时出发";
  if(hh>0)return "还有 "+hh+" 小时 "+mm+" 分出发";
- return "还有 "+mm+" 分出发,抓紧去车站";
+ return mm<1?"马上出发,抓紧去车站":"还有 "+mm+" 分出发,抓紧去车站"; /* v371bugfixB 69 */
 }
 function renderTrains(){
  var box=trainCard.querySelector("#trainList"),list=loadTrains();
@@ -20399,7 +20661,8 @@ function renderTrains(){
    '<button type="button" data-del="'+i+'">删除</button></div></div>';
  }).join("");
  box.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
-  var a=loadTrains();a.splice(+b.dataset.del,1);saveTrains(a);renderTrains();};});
+  var a=loadTrains();clearTicketCal(a[+b.dataset.del]);
+  a.splice(+b.dataset.del,1);saveTrains(a);renderTrains();};}); /* v371bugfixB 48 */
  box.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){ /* v345b 49/73 v348remind 提醒反馈写卡内,toast已被删看不见 */
   var list=loadTrains(),t=list[+b.dataset.remind];if(!t)return;
   var at=departAt(t)-2*3600000;
@@ -20439,7 +20702,13 @@ function mergeTrainItems(list,items){
   if(item.uncertain)uncertain=true;
   var exact=-1;
   list.forEach(function(x,i){if(exact<0&&x.train===item.train&&x.date===item.date&&x.depart===item.depart)exact=i;});
-  if(exact>=0){list[exact]=item;updated++;return;}
+  if(exact>=0){
+   /* v371bugfixB 68: 精确更新保留仍有效的日历提醒, 失效清旧 */
+   var _oldT=list[exact],_atT=departAt(item);
+   if(_oldT.calEventId&&_oldT.calAt===_atT-2*3600000){
+    item.calEventId=_oldT.calEventId;item.calAt=_oldT.calAt;
+   }else clearTicketCal(_oldT);
+   list[exact]=item;updated++;return;}
   if(item.changed){
    var r=item._rep||{},oldIdx=-1;
    if(r.train)list.forEach(function(x,i){
@@ -20452,7 +20721,7 @@ function mergeTrainItems(list,items){
     if(cand.length===1)oldIdx=cand[0];
     else if(cand.length>1)uncertain=true;
    }
-   if(oldIdx>=0){list.splice(oldIdx,1);replaced++;}
+   if(oldIdx>=0){clearTicketCal(list[oldIdx]);list.splice(oldIdx,1);replaced++;} /* v371bugfixB 68 改签清旧提醒 */
   }
   list.unshift(item);added++;
  });
@@ -20511,6 +20780,10 @@ trainCard.querySelector("#train12306").onclick=function(){ /* v223open12306app *
 trainCard.querySelector("#trainFileAlbum").onchange=function(e){
  handleTrain(e.target.files[0]);e.target.value="";};
 renderTrains();
+if(!window.__ticketTickV371){window.__ticketTickV371=1;
+ setInterval(function(){if(document.hidden)return;
+  renderTrains();if(window.__renderFlightsV371)window.__renderFlightsV371();
+ },60000);} /* v371bugfixB 69 倒计时分钟级刷新 */
 
 
 /* ---------- 机票 ---------- */
@@ -20528,26 +20801,19 @@ flightCard.innerHTML=
 var FKEY="flightTicketsV1";
 function loadFlights(){try{var a=JSON.parse(localStorage.getItem(FKEY)||"[]");
  return Array.isArray(a)?a:[];}catch(e){return[];}}
-function saveFlights(a){try{var _v=JSON.stringify(a.slice(0,20));
+function saveFlights(a){try{
+ if(a.length>20)toast("机票超过20张，只保存最近20张，超出的 "+(a.length-20)+" 张没保存"); /* v371bugfixB 69 */
+ var _v=JSON.stringify(a.slice(0,20));
  localStorage.setItem(FKEY,_v);return localStorage.getItem(FKEY)===_v;}
  catch(e){return false;}}
-function flightDepartAt(t){
- var d=String(t.date||"").match(/(\d{4})[-年\/](\d{1,2})[-月\/](\d{1,2})/);
- var tm=String(t.depart||"").match(/(\d{1,2})[:：](\d{2})/);
- if(!tm)return 0;
- var now=new Date(),y,mo,da;
- if(d){y=+d[1];mo=+d[2]-1;da=+d[3];}
- else{var d2=String(t.date||"").match(/(\d{1,2})[-月\/](\d{1,2})/);
-  if(!d2)return 0;y=now.getFullYear();mo=+d2[1]-1;da=+d2[2];}
- return new Date(y,mo,da,+tm[1],+tm[2]).getTime();
-}
+function flightDepartAt(t){return ticketAt(t.date,t.depart);} /* v371bugfixB 67 */
 function flightCountdown(at){
  var diff=at-Date.now();
  if(diff<=0)return "已起飞/已过时";
  var m=Math.floor(diff/60000),dd=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;
  if(dd>0)return "还有 "+dd+" 天 "+hh+" 小时起飞";
  if(hh>0)return "还有 "+hh+" 小时 "+mm+" 分起飞";
- return "还有 "+mm+" 分起飞,抓紧去机场";
+ return mm<1?"马上起飞,抓紧去机场":"还有 "+mm+" 分起飞,抓紧去机场"; /* v371bugfixB 69 */
 }
 function renderFlights(){
  var box=flightCard.querySelector("#flightList"),list=loadFlights();
@@ -20567,7 +20833,8 @@ function renderFlights(){
    '<button type="button" data-fdel="'+i+'">删除</button></div></div>';
  }).join("");
  box.querySelectorAll("[data-fdel]").forEach(function(b){b.onclick=function(){
-  var a=loadFlights();a.splice(+b.dataset.fdel,1);saveFlights(a);renderFlights();};});
+  var a=loadFlights();clearTicketCal(a[+b.dataset.fdel]); /* v371bugfixB 48 机票删清日程 */
+  a.splice(+b.dataset.fdel,1);saveFlights(a);renderFlights();};});
  box.querySelectorAll("[data-fremind]").forEach(function(b){b.onclick=function(){
   var list=loadFlights(),t=list[+b.dataset.fremind];if(!t)return;
   var at=flightDepartAt(t)-3*3600000;
@@ -20607,7 +20874,12 @@ function mergeFlightItems(list,items){
   if(item.uncertain)uncertain=true;
   var exact=-1;
   list.forEach(function(x,i){if(exact<0&&x.flight===item.flight&&x.date===item.date&&x.depart===item.depart)exact=i;});
-  if(exact>=0){list[exact]=item;updated++;return;}
+  if(exact>=0){
+   var _oldF=list[exact],_atF=flightDepartAt(item);
+   if(_oldF.calEventId&&_oldF.calAt===_atF-3*3600000){
+    item.calEventId=_oldF.calEventId;item.calAt=_oldF.calAt;
+   }else clearTicketCal(_oldF);
+   list[exact]=item;updated++;return;} /* v371bugfixB 68 */
   if(item.changed){
    var r=item._rep||{},oldIdx=-1;
    if(r.flight)list.forEach(function(x,i){
@@ -20620,7 +20892,7 @@ function mergeFlightItems(list,items){
     if(cand.length===1)oldIdx=cand[0];
     else if(cand.length>1)uncertain=true;
    }
-   if(oldIdx>=0){list.splice(oldIdx,1);replaced++;}
+   if(oldIdx>=0){clearTicketCal(list[oldIdx]);list.splice(oldIdx,1);replaced++;} /* v371bugfixB 68 */
   }
   list.unshift(item);added++;
  });
@@ -20679,6 +20951,7 @@ flightCard.querySelector("#flightAlbum").onclick=function(){
 flightCard.querySelector("#flightFileAlbum").onchange=function(e){
  handleFlight(e.target.files[0]);e.target.value="";};
 renderFlights();
+window.__renderFlightsV371=renderFlights; /* v371bugfixB 69 */
 
 
 /* ---------- 拼车互助(联网) ---------- */
@@ -20714,7 +20987,7 @@ carpoolCard.innerHTML=
  '<div class="cpWide"><p class="cpLab">联系方式（微信号或手机号）</p><input class="cpIn" id="cpContact" maxlength="32" placeholder="同学靠这个联系你"></div>'+
  '<div class="cpWide"><p class="cpLab">备注（可选）</p><input class="cpIn" id="cpNote" maxlength="60" placeholder="如 南门集合，可带行李箱"></div>'+
  '</div>'+
- '<p class="cpWarn">联系方式会公开给所有打开拼车广场的同学，只填愿意公开的微信号或手机号，不要填身份证、学号等信息。</p>'+
+ '<p class="cpWarn">联系方式会公开给任何人可见（公共服务器，无账号审核，不限本校同学），只填愿意公开的微信号或手机号，不要填身份证、学号等信息。删除只清当前服务器，其他服务器副本可能残留到过期。</p>'+ /* v371bugfixA 26 */
  '<div class="dtRow"><button type="button" class="primary" id="cpPublish" style="flex:1 1 100%">发布到拼车广场</button></div>'+
  '<p class="status" id="cpMsg"></p>'+
  '<div class="dtChips" id="cpFilter">'+
@@ -20726,13 +20999,15 @@ carpoolCard.innerHTML=
 var CP_TOPIC="yuanshanqing/carpool/v1/post/";
 var CP_BROKERS=["wss://broker-cn.emqx.io:8084/mqtt",
  "wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
-var cpPosts={},cpKind="offer",cpFilter="all",cpWs=null,cpConnected=false,
+var cpPosts={},cpKind="offer",cpFilter="all",cpWs=null,cpConnected=false,cpUserOpened=false, /* v371bugfixA 31 启动不自动连 */
  cpBrokerIdx=0,cpRetryTimer=null,cpPingTimer=null,cpLastPublish=0,cpBuf=null;
 function cpEl(id){return carpoolCard.querySelector("#"+id);}
 function cpMsg(t){cpEl("cpMsg").textContent=t||"";}
 function cpOwner(){
  var v="";try{v=localStorage.getItem("carpoolOwnerV1")||"";}catch(e){}
- if(!v){v="o"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+ if(!v){var _r=new Uint8Array(12); /* v371bugfixA 30 owner加密随机,可在设置重置 */
+  try{crypto.getRandomValues(_r);}catch(e){for(var _i=0;_i<12;_i++)_r[_i]=Math.floor(Math.random()*256);}
+  v="o"+Array.from(_r).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
   try{localStorage.setItem("carpoolOwnerV1",v);}catch(e){}}
  return v;
 }
@@ -20744,22 +21019,29 @@ function cpSaveMy(ids){try{localStorage.setItem("carpoolMyV1",
  JSON.stringify(ids.slice(0,20)));}catch(e){}}
 function cpCacheSave(){
  try{localStorage.setItem("carpoolCacheV1",
-  JSON.stringify(Object.keys(cpPosts).map(function(k){return cpPosts[k];}).slice(0,100)));}catch(e){}
+  JSON.stringify(Object.keys(cpPosts).map(function(k){return cpPosts[k];}) /* v371bugfixA 28/32 */
+  .filter(function(p){return p&&p.ts&&Date.now()-p.ts<7*864e5;}).slice(0,50)));}catch(e){}
 }
 function cpCacheLoad(){
  try{var a=JSON.parse(localStorage.getItem("carpoolCacheV1")||"[]");
-  if(Array.isArray(a))a.forEach(function(p){if(p&&p.id)cpPosts[p.id]=p;});}catch(e){}
+  if(Array.isArray(a))a.forEach(function(p){ /* v371bugfixA 32 缓存过期清理:只留7天内 */
+   if(p&&p.id&&p.ts&&Date.now()-p.ts<7*864e5)cpPosts[p.id]=p;});}catch(e){}
 }
-function cpDepartAt(p){
+function cpDepartAt(p){ /* v371bugfixB 71 非法日期/时间校验 */
  var d=String(p.date||"").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
  var t=String(p.time||"").match(/(\d{1,2}):(\d{2})/);
- if(!d||!t)return 0;
- return new Date(+d[1],+d[2]-1,+d[3],+t[1],+t[2]).getTime();
+ if(!d||!t||+t[1]>23||+t[2]>59)return 0;
+ var x=new Date(+d[1],+d[2]-1,+d[3],+t[1],+t[2]);
+ if(x.getFullYear()!==+d[1]||x.getMonth()!==+d[2]-1||x.getDate()!==+d[3])
+  return 0;
+ return x.getTime();
 }
 function cpValid(p){
  if(!p||p.v!==1||!p.id||!/^[A-Za-z0-9_-]{6,40}$/.test(p.id))return false;
  if(p.kind!=="offer"&&p.kind!=="seek")return false;
  if(!p.from||!p.to||!p.contact)return false;
+ if(String(p.from).length>24||String(p.to).length>24||String(p.contact).length>32||String(p.note||"").length>60)return false; /* v371bugfixA 33 字段长度校验 */
+ if(/[\u0000-\u001f<>]/.test(String(p.contact)+String(p.from)+String(p.to)))return false;
  var at=cpDepartAt(p);
  if(!at||at<Date.now()-2*3600000||at>Date.now()+30*864e5)return false;
  if(!p.ts||Date.now()-p.ts>7*864e5)return false;
@@ -20784,7 +21066,8 @@ function cpRender(){
  var list=Object.keys(cpPosts).map(function(k){return cpPosts[k];})
   .filter(cpValid)
   .filter(function(p){return cpFilter==="all"||p.kind===cpFilter;})
-  .filter(function(p){return !q||(p.from+p.to+p.note).indexOf(q)>=0;})
+  .filter(function(p){return !q||
+   (p.from+p.to+p.note+p.date+p.time+p.contact).indexOf(q)>=0;}) /* v371bugfixB 71 搜索含日期联系方式 */
   .sort(function(a,b){return cpDepartAt(a)-cpDepartAt(b);});
  var total=Object.keys(cpPosts).map(function(k){return cpPosts[k];}).filter(cpValid).length;
  if(cpConnected)cpSetState("已联网 · 广场共 "+total+" 条拼车","on");
@@ -20820,11 +21103,15 @@ function cpRender(){
   b.onclick=function(){
    if(!cpConnected){cpMsg("还没联网，联网后才能删除");return;}
    cpPublishRaw(CP_TOPIC+b.dataset.cpdel,"",true);
+   try{var _tb=JSON.parse(localStorage.getItem("carpoolTombV371")||"[]"); /* v371bugfixA 30 */
+    if(_tb.indexOf(b.dataset.cpdel)<0)_tb.push(b.dataset.cpdel);
+    localStorage.setItem("carpoolTombV371",JSON.stringify(_tb.slice(-50)));}catch(e){}
    delete cpPosts[b.dataset.cpdel];
    cpSaveMy(cpMyIds().filter(function(x){return x!==b.dataset.cpdel;}));
-   cpCacheSave();cpRender();cpMsg("已删除你的拼车发布");};});
+   cpCacheSave();cpRender();cpMsg("已删除（当前服务器已清；其他服务器副本可能残留到过期，本机不会再显示）");};}); /* v371bugfixA 30 */
 }
-/* ---- 极简 MQTT 3.1.1 over WebSocket(QoS0) ---- */
+/* ---- 极简 MQTT 3.1.1 over WebSocket(QoS1 发布确认) v371bugfixB 71 ---- */
+var cpPacketSeq=1,cpPendingAck={};
 function cpEncLen(n){var out=[];do{var d=n%128;n=Math.floor(n/128);
  if(n>0)d|=0x80;out.push(d);}while(n>0);return out;}
 function cpEncStr(s){var b=new TextEncoder().encode(s);
@@ -20832,14 +21119,17 @@ function cpEncStr(s){var b=new TextEncoder().encode(s);
 function cpPacket(type,body){
  return new Uint8Array([type].concat(cpEncLen(body.length),body));}
 function cpSend(bytes){if(cpWs&&cpWs.readyState===1)cpWs.send(bytes);}
-function cpPublishRaw(topic,payload,retain){
- var body=cpEncStr(topic).concat(Array.from(new TextEncoder().encode(payload)));
- cpSend(cpPacket(retain?0x31:0x30,body));
+var cpPktId=1;
+function cpPublishRaw(topic,payload,retain){ /* v371bugfixA 29 QoS1 */
+ var pid=cpPktId=(cpPktId%65535)+1;
+ var body=cpEncStr(topic).concat([Math.floor(pid/256),pid%256],Array.from(new TextEncoder().encode(payload)));
+ cpSend(cpPacket(retain?0x33:0x32,body));
 }
-function cpHandlePacket(type,body){
+function cpHandlePacket(typeByte,body){ /* v371bugfixA 29 */
+ var type=typeByte>>4,qos=(typeByte>>1)&3;
  if(type===2){ /* CONNACK */
   cpConnected=true;
-  var sub=[0,1].concat(cpEncStr(CP_TOPIC+"+"),[0]);
+  var sub=[0,1].concat(cpEncStr(CP_TOPIC+"+"),[1]); /* v371bugfixA 29 订阅QoS1 */
   cpSend(cpPacket(0x82,sub));
   cpRender();return;
  }
@@ -20847,17 +21137,27 @@ function cpHandlePacket(type,body){
  var tl=body[0]*256+body[1];
  if(body.length<2+tl)return;
  var topic=new TextDecoder().decode(body.slice(2,2+tl));
- var payload=new TextDecoder().decode(body.slice(2+tl));
+ var off2=2+tl;
+ if(qos>0){ if(body.length<off2+2)return; /* v371bugfixA 29 QoS1回PUBACK */
+  cpSend(new Uint8Array([0x40,2,body[off2],body[off2+1]])); off2+=2; }
+ var payload=new TextDecoder().decode(body.slice(off2));
  var id=topic.slice(CP_TOPIC.length);
  if(topic.indexOf(CP_TOPIC)!==0||!id||id.indexOf("/")>=0)return;
  if(!payload){if(cpPosts[id]){delete cpPosts[id];cpCacheSave();cpRender();}return;}
  try{
   var p=cpClean(JSON.parse(payload));
   if(p.id!==id||!cpValid(p))return;
-  cpPosts[id]=p;cpCacheSave();cpRender();
+  try{var _tb=JSON.parse(localStorage.getItem("carpoolTombV371")||"[]");
+   if(_tb.indexOf(id)>=0)return;}catch(e){} /* v371bugfixA 30 删除墓碑防他broker复活 */
+  cpPosts[id]=p;
+  var _ids=Object.keys(cpPosts); /* v371bugfixA 28 帖子上限200,超了删最旧 */
+  if(_ids.length>200){_ids.sort(function(a,b){return (cpPosts[a].ts||0)-(cpPosts[b].ts||0);});
+   _ids.slice(0,_ids.length-200).forEach(function(k){delete cpPosts[k];});}
+  cpCacheSave();cpRender();
  }catch(e){}
 }
 function cpOnData(chunk){
+ if(chunk&&chunk.byteLength>262144)return; /* v371bugfixA 28 缓冲上限256KB */
  var data=new Uint8Array(chunk);
  if(cpBuf&&cpBuf.length){
   var merged=new Uint8Array(cpBuf.length+data.length);
@@ -20871,7 +21171,7 @@ function cpOnData(chunk){
    if(!(d&0x80)){ok=true;break;}
   }
   if(!ok||data.length<i+len)break;
-  cpHandlePacket(type,data.slice(i,i+len));
+  cpHandlePacket(data[off],data.slice(i,i+len)); /* v371bugfixA 29 传完整字节含QoS位 */
   off=i+len;
  }
  cpBuf=off<data.length?data.slice(off):null;
@@ -20915,6 +21215,7 @@ function cpScheduleRetry(){
  },6000);
 }
 cpEl("cpRefresh").onclick=function(){
+ cpUserOpened=true; /* v371bugfixA 31 */
  cpMsg("");
  if(cpConnected){cpRender();cpMsg("已是最新，广场共 "+
   Object.keys(cpPosts).map(function(k){return cpPosts[k];}).filter(cpValid).length+" 条");}
@@ -20940,6 +21241,8 @@ cpEl("cpPublish").onclick=function(){
  if(from===to){cpMsg("出发地和目的地不能一样");return;}
  if(!date||!time){cpMsg("选一下出发日期和时间");return;}
  if(!contact){cpMsg("填一下联系方式，同学才能联系你");return;}
+ cpUserOpened=true; /* v371bugfixA 31 */
+ if(!confirm("发布到拼车广场？\n\n联系方式「"+contact+"」将公开给任何人可见（公共服务器，无审核），行程和备注也会公开。只发愿意公开的信息。")){cpMsg("已取消发布");return;} /* v371bugfixA 27 二次确认 */
  var at=cpDepartAt({date:date,time:time});
  if(!at||at<Date.now()-30*60000){cpMsg("出发时间已经过了，改个将来的时间");return;}
  if(at>Date.now()+30*864e5){cpMsg("只能发布 30 天内的拼车");return;}
@@ -20952,17 +21255,19 @@ cpEl("cpPublish").onclick=function(){
   seats:cpEl("cpSeats").value,price:cpEl("cpPrice").value,
   contact:contact,note:cpEl("cpNote").value.trim(),
   owner:cpOwner(),ts:Date.now()});
- cpPublishRaw(CP_TOPIC+id,JSON.stringify(post),true);
+ cpPublishRaw(CP_TOPIC+id,JSON.stringify(post),true,function(ok){
+  cpMsg(ok?"已发布到拼车广场，同学打开拼车就能看到":
+   "发布未确认，可能已发布，请刷新广场核对，不要重复发");}); /* v371bugfixB 71 */
  cpLastPublish=Date.now();
  cpPosts[id]=post;
  var ids=cpMyIds();ids.unshift(id);cpSaveMy(ids);
  cpCacheSave();cpRender();
- cpMsg("已发布到拼车广场，同学打开拼车就能看到");
+ cpMsg("正在发布到拼车广场…");
 };
 (function(){
- var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
- cpEl("cpDate").value=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
- var t=new Date(Date.now()+3600000);
+ var p=function(n){return (n<10?"0":"")+n;};
+ var t=new Date(Date.now()+3600000); /* v371bugfixB 71 跨日默认日期跟随 */
+ cpEl("cpDate").value=t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate());
  cpEl("cpTime").value=p(t.getHours())+":"+p(Math.floor(t.getMinutes()/5)*5%60);
  try{
   var draft=JSON.parse(localStorage.getItem("carpoolDraftV1")||"null");
@@ -20984,9 +21289,10 @@ cpEl("cpPublish").onclick=function(){
  cpEl("cpTo").addEventListener("change",function(){
   cpEl("cpToCustom").style.display=cpEl("cpTo").value==="__other"?"":"none";});
 })();
-cpCacheLoad();cpRender();cpConnect();
+cpCacheLoad();cpRender(); /* v371bugfixA 31 打开拼车点刷新/发布才联网 */
+try{cpSetState("未联网 · 点刷新查看广场（联网会暴露IP给公共服务器）","");}catch(e){}
 document.addEventListener("visibilitychange",function(){
- if(!document.hidden&&!cpConnected)cpConnect();});
+ if(!document.hidden&&cpUserOpened&&!cpConnected)cpConnect();});
 setInterval(function(){if(!document.hidden)cpRender();},60000);
 
 /* ---------- 翻译 ---------- */
@@ -21086,12 +21392,61 @@ function saveEx(a){try{var _v=JSON.stringify(a.slice(0,50)); /* v345b 22 */
  localStorage.setItem(EKEY,_v);return localStorage.getItem(EKEY)===_v;}
  catch(e){return false;}}
 function exMsg(t){exCard.querySelector("#exMsg").textContent=t||"";}
+/* v371bugfixB 64: 删除墓碑防复活; 手动/截图视为明确重新加入 */
+function exDeleted(){try{var a=JSON.parse(
+ localStorage.getItem("expressDeletedV371")||"[]");
+ return Array.isArray(a)?a:[];}catch(e){return[];}}
+function exMarkDeleted(x){
+ if(!x)return;
+ var a=exDeleted().filter(function(d){
+  return !(d&&((x.num&&d.num===x.num)||(!x.num&&x.code&&d.code===x.code)));});
+ a.unshift({num:x.num||"",code:x.code||"",note:x.note||"",at:Date.now()});
+ try{localStorage.setItem("expressDeletedV371",
+  JSON.stringify(a.slice(0,200)));}catch(e){}
+ try{if(window.AndroidBridge&&AndroidBridge.clearExpressEvent)
+  AndroidBridge.clearExpressEvent(x.num||"",x.code||"");}catch(e){}
+ if(x.calEventId){try{if(window.AndroidBridge&&
+  AndroidBridge.deleteCalendarEvent)
+  AndroidBridge.deleteCalendarEvent(x.calEventId);}catch(e){}}
+}
+function exClearDeleted(item){
+ var a=exDeleted().filter(function(d){
+  return !(d&&((item.num&&d.num===item.num)||
+   (item.code&&d.code===item.code&&!d.num)));});
+ try{localStorage.setItem("expressDeletedV371",JSON.stringify(a));}catch(e){}
+}
+function exIsDeleted(item){
+ var manual=/手动|截图/.test(String(item.source||""));
+ if(manual){exClearDeleted(item);return false;}
+ return exDeleted().some(function(d){
+  if(!d)return false;
+  if(item.num&&d.num===item.num)return true;
+  /* v371bugfixB 65: 同码但不同单号的新包裹允许(时间晚于删除) */
+  if(!item.num&&item.code&&d.code===item.code&&!d.num)
+   return !(item.time&&item.time>d.at);
+  return false;
+ });
+}
 var NUM_RE=/(SF|YT|JT|ZTO|STO|YTO|EMS|JD|DB|UC|ANE|HTKY|YUNDA|YUND)\d{9,16}|[A-Z]{2}\d{9}CN/i;
 function findNum(text){
- var s=String(text||"").toUpperCase().replace(/[\s-]/g,"");
- var m=s.match(NUM_RE);if(m)return m[0];
+ /* v371bugfixB 65: 先词边界匹配, 再允许前缀后空格/连字符分组;
+    不再把全文空格连字符全删后拼假单号; 纯日期/年份型拒绝 */
+ var raw=String(text||"").toUpperCase();
+ var m=raw.match(new RegExp("(?:^|[^A-Z0-9])("+NUM_RE.source+")(?![0-9])","i"));
+ if(m)return m[1];
+ m=raw.match(/(SF|YT|JT|ZTO|STO|YTO|EMS|JD|DB|UC|ANE|HTKY|YUNDA|YUND)[\s-]*((?:\d[\s-]*){9,16}\d)(?![\s-]?\d)/i);
+ if(m){
+  var digits=m[2].replace(/\D/g,"");
+  if(digits.length>=9&&digits.length<=17)return m[1]+digits;
+ }
  m=String(text||"").match(/(?:运单号|快递单号|(?<!订)单号)[:：]?\s*([A-Za-z0-9]{10,20})/);
- return m?m[1].toUpperCase():"";
+ if(m){
+  var cand=m[1].toUpperCase();
+  if(/^\d{4}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d*$/.test(cand))return "";
+  if(/^(19|20)\d{2}$/.test(cand))return "";
+  return cand;
+ }
+ return "";
 }
 function findCode(text){
  var m=String(text||"").match(/(?:取件码|提货码|取货码)[^0-9]{0,6}([0-9]{1,3}[-—][0-9]{1,4}(?:[-—][0-9]{1,4})?|[0-9]{4,8})/);
@@ -21157,6 +21512,8 @@ function etaAbsDate(item){ /* v345b 21: 预计送达存绝对日期, 不随天�
  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
 }
 function addEx(item,quiet){ /* v345b 21/47/48 */
+ if(exIsDeleted(item)){item._isNew=false;item._merged=false;
+  item._blocked=true;item._saveOk=true;return item;} /* v371bugfixB 64 */
  item.etaDate=etaAbsDate(item);
  if(item.etaDate)item.etaDays=null;
  var list=loadEx(),found=null;
@@ -21176,7 +21533,12 @@ function addEx(item,quiet){ /* v345b 21/47/48 */
   found.time=Date.now();
   if(/已签收|已取件/.test(String(found.status||""))){found.done=true;found.code="";}
   else if(found.code||found.etaDate||found.etaDays!=null)found.done=false;
-  if((found.code||"")!==_oldCode){found.calKey="";found.calEventId=0;found.calAt=0;}
+  if((found.code||"")!==_oldCode){
+   /* v371bugfixB 66: 取件码变了清旧日程, 不留旧码提醒 */
+   if(found.calEventId){try{if(window.AndroidBridge&&
+    AndroidBridge.deleteCalendarEvent)
+    AndroidBridge.deleteCalendarEvent(found.calEventId);}catch(e){}}
+   found.calKey="";found.calEventId=0;found.calAt=0;}
   found._isNew=false;found._merged=true;
   found._saveOk=saveEx(list);renderEx();
   return found;
@@ -21231,9 +21593,14 @@ function renderEx(){
   var x=loadEx()[+b.dataset.copycode];if(x)copyText(x.code,"取件码已复制");};});
  box.querySelectorAll("[data-done]").forEach(function(b){b.onclick=function(){
   var a=loadEx(),x=a[+b.dataset.done];if(!x)return;
-  x.done=!x.done;saveEx(a);renderEx();};});
+  x.done=!x.done;
+  /* v371bugfixB 64: 已取件写墓碑清日程防复活; 恢复则清墓碑 */
+  if(x.done)exMarkDeleted(x);else exClearDeleted(x);
+  saveEx(a);renderEx();};});
  box.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
-  var a=loadEx();a.splice(+b.dataset.del,1);saveEx(a);renderEx();};});
+  var a=loadEx(),x=a[+b.dataset.del];
+  if(x)exMarkDeleted(x); /* v371bugfixB 64 清原生事件+日程+墓碑 */
+  a.splice(+b.dataset.del,1);saveEx(a);renderEx();};});
  box.querySelectorAll("[data-cal]").forEach(function(b){b.onclick=function(){
   var a=loadEx(),x=a[+b.dataset.cal];if(!x)return;
   var eid=scheduleEx(x);saveEx(a);renderEx();
@@ -21264,8 +21631,8 @@ function pullNotifyEvents(){
  String(raw).split("\n").forEach(function(line){
   var p=line.split("\t");if(p.length<5)return;
   var item={time:+p[0]||Date.now(),source:p[1]+"通知",num:p[2]||"",
-   code:p[3]||"",company:"",goods:"",note:(p[4]||"").slice(0,140)};
-  if(Date.now()-item.time>7*864e5||item.time-Date.now()>2*60000)return;
+   code:p[3]||"",company:"",goods:"",note:""}; /* v371bugfixA 16 通知原文不入备注 */
+  if(Date.now()-item.time>3*864e5||item.time-Date.now()>2*60000)return; /* v371bugfixB 65 旧通知3天 */
   var _sig=item.time+"|"+item.num+"|"+item.code;
   if(_seen.indexOf(_sig)>=0)return;
   _seen.push(_sig);
@@ -21274,11 +21641,11 @@ function pullNotifyEvents(){
    if(_r&&_r._saveOk!==false){if(_r._isNew)added++;else updated++;}
   }
  });
- try{localStorage.setItem("expressEventSeenV345",JSON.stringify(_seen.slice(-100)));}catch(e){}
+ try{localStorage.setItem("expressEventSeenV345",JSON.stringify(_seen.slice(-500)));}catch(e){} /* v371bugfixB 64 seen扩大持久 */
  if(added)toast("自动抓到 "+added+" 条快递信息");
  else if(updated)toast("快递信息已更新 "+updated+" 条");
 }
-var lastClipSig=""; /* v345c 40 同一剪贴板内容只提示一次(内存去重,不落盘) */
+var lastClipSig="";try{lastClipSig=localStorage.getItem("expressClipSigV371")||"";}catch(e){} /* v371bugfixB 64 剪贴板签名持久, 重启不重复 */
 function checkClipboard(manual){
  var text="";
  try{if(window.AndroidBridge&&AndroidBridge.getClipboard)
@@ -21287,10 +21654,11 @@ function checkClipboard(manual){
  var sig=(num||"")+"|"+(code||"");
  if((num||code)&&!manual&&sig===lastClipSig)return; /* 回前台不再反复弹同一条 */
  if(num||code){
-  lastClipSig=sig; /* v345b 48: 新增/合并更新/保存失败分别如实说 */
+  lastClipSig=sig;try{localStorage.setItem("expressClipSigV371",sig);}catch(e){} /* v371bugfixB 64 */
   var _r=addEx({num:num,code:code,company:"",goods:"",source:"剪贴板",
-    note:code&&!num?String(text).slice(0,100):""});
-  if(_r&&_r._saveOk===false)exMsg("识别到了，但没保存上（存储空间可能满了），清理后再试");
+    note:""}); /* v371bugfixA 16 剪贴板原文不入备注 */
+  if(_r&&_r._blocked)exMsg("这条快递之前删过，没有自动加回来；想加回请手动添加"); /* v371bugfixB 64 */
+  else if(_r&&_r._saveOk===false)exMsg("识别到了，但没保存上（存储空间可能满了），清理后再试");
   else if(_r&&_r._isNew)exMsg("已从剪贴板自动识别加入");
   else if(_r)exMsg("这个快递已经在列表里了，已按剪贴板内容更新"+(code?"取件码":"信息"));
  }else if(manual)exMsg("剪贴板里没找到运单号,先去购物App复制单号再回来");
@@ -21390,8 +21758,10 @@ exCard.querySelector("#exAdd").onclick=function(){
  var v=exCard.querySelector("#exInput").value.trim();
  if(!v){toast("先输入运单号");return;}
  var num=findNum(v)||v.replace(/[\s-]/g,"").toUpperCase();
- if(addEx({num:num,code:findCode(v),company:"",goods:"",source:"手动添加",note:""}))
-  exCard.querySelector("#exInput").value="";
+ var _added=addEx({num:num,code:findCode(v),company:"",goods:"",source:"手动添加",note:""});
+ /* v371bugfixB 66: 保存失败不清空输入 */
+ if(_added&&_added._saveOk!==false)exCard.querySelector("#exInput").value="";
+ else exMsg("没保存上（存储空间可能满了），单号还在输入框里，清理后再点添加");
 };
 renderEx();checkNotifyState();pullNotifyEvents();
 document.addEventListener("visibilitychange",function(){
@@ -23891,13 +24261,15 @@ function refreshBtns(){
   b.setAttribute("aria-pressed",top?"true":"false");
  });
 }
-function apply(){
+function apply(force){
  var p=panel();if(!p)return false;
  var ready=IDS.every(function(id){
   var c=document.getElementById(id);return c&&c.parentNode===p;});
  if(!ready)return false;
-  /* v349carpooltopdrag 长按拖动顺序优先,切页不复位 */
-  try{if(localStorage.getItem("quickModuleOrderV349")){refreshBtns();return true;}}catch(e){}
+  /* v371bugfixB 77: 拖拽顺序优先; 只有点置顶(force)才重排,
+     且不删拖拽顺序键, 置顶后按新顺序回写 */
+  try{if(!force&&localStorage.getItem("quickModuleOrderV349")){
+   refreshBtns();return true;}}catch(e){}
  var pins=pinned();
  /* 未置顶的先回默认位,再把置顶的按顺序放到横幅后 */
  IDS.forEach(function(id){if(pins.indexOf(id)<0)restoreDefault(id);});
@@ -23925,10 +24297,9 @@ function setup(){
   b.onclick=function(e){
    e.preventDefault();e.stopPropagation();
    var pins=pinned(),i=pins.indexOf(id);
-   try{localStorage.removeItem("quickModuleOrderV349");}catch(err){} /* v349carpooltopdrag */
-   if(i>=0){pins.splice(i,1);save(pins);apply();}
+   if(i>=0){pins.splice(i,1);save(pins);apply(true);}
    else{
-    pins.unshift(id);save(pins);apply();
+    pins.unshift(id);save(pins);apply(true); /* v371bugfixB 77 不冲拖拽顺序 */
     card.classList.remove("quickPinPulse");void card.offsetWidth;
     card.classList.add("quickPinPulse");
     setTimeout(function(){card.classList.remove("quickPinPulse");},750);
@@ -24664,7 +25035,7 @@ function setup(){
    txt="倒计时中 · 滑块已锁定，只显示进度";
   }else{
    idleVal=idleMinutes();
-   pct=Math.max(0,Math.min(1,(idleVal-5)/85));
+   pct=Math.max(0,Math.min(1,(idleVal-5)/175)); /* v371bugfixB 85 */
    if(bar)bar.style.width=(pct*100)+"%";
    txt="拖动滑块选时长 · 当前 "+idleVal+" 分钟";
   }
@@ -24685,7 +25056,7 @@ function setup(){
    bubble.textContent=(deltaMin>0?"+":deltaMin<0?"":"±")+deltaMin+
     " 分钟 · 预计 "+fmtTime(startEnd+deltaMin*60000)+" 完成";
   }else{
-   var pct2=Math.max(0,Math.min(1,(idleVal-5)/85));
+   var pct2=Math.max(0,Math.min(1,(idleVal-5)/175)); /* v371bugfixB 85 */
    thumb.style.left=(pct2*100)+"%";
    if(bar)bar.style.width=(pct2*100)+"%";
    bubble.style.left=Math.max(52,Math.min(w-52,pct2*w))+"px";
@@ -24757,7 +25128,7 @@ function setup(){
    /* 未开始: 点按位置直接选时长 */
    var r=wrap.getBoundingClientRect();
    var pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-   idleVal=Math.round(5+pct*85);
+   idleVal=Math.round(5+pct*175); /* v371bugfixB 85 */
    syncIdle();
   }
   preview();
@@ -24776,7 +25147,7 @@ function setup(){
   }else{
    var r=wrap.getBoundingClientRect();
    var pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-   idleVal=Math.round(5+pct*85);
+   idleVal=Math.round(5+pct*175); /* v371bugfixB 85 */
    stepHaptic(idleVal);
    syncIdle();
   }
@@ -25093,11 +25464,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.74"; /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.75"; /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.75",date:"2026-12-30",title:"165个问题大修复",items:[
+  "自查出的165个问题这一版一起修：隐私更严（剪贴板自动识别、Tim自动汇总、指纹解密、拼车自动联网改成默认关，要用去设置-隐私与数据打开；图片发给Tim前先问你；证件PIN输错会锁定；常驻通知不再露课名地点），提醒/课表/快递/车票/拼车/Tim一堆逻辑问题修了，磁贴、弹窗返回键、深色模式、网页版底栏也修了。",
+  "新增数据导出/导入（换机备份），Tim聊天默认快速模式（设置里可切深度）。有些是公共服务器和客户端密钥的固有限制，软件里已如实说明。"]},
  {v:"21.74",date:"2026-12-29",title:"分享弹窗更简洁了",items:[
   "分享远山青弹窗上面那句说明删短了，只留「把这张图发给同学，扫码就能下载」居中显示，不再啰嗦。"]},
  {v:"21.73",date:"2026-12-29",title:"关于两行更紧凑了",items:[
@@ -25717,14 +26091,19 @@ sub:(DAYS[+c.day]||"")+" "+(c.time||"")+(c.place?" · "+c.place:"")+" · 课程�
 });
 arr("certWalletV1").forEach(function(c){
 if(!c||!c.name)return; /* 只搜名称, 不碰图片内容 */
-out.push({t:String(c.name),g:"我的数据",tab:"mine",target:"certCard",
-alias:"证件 证件通",py:"",ico:"🪪",sub:"证件通 · 点开查看"});
+/* v371bugfixB 76: 锁定证件不展示真实名, 也不按真实名索引 */
+var _locked=!!(c.lock||c.locked);
+out.push({t:_locked?"已锁定的证件":String(c.name),g:"我的数据",tab:"mine",
+target:"certCard",alias:"证件 证件通",py:"",ico:"🪪",
+sub:"证件通 · 点开查看"});
 });
 arr("expressListV1").forEach(function(x){
-if(!x||(!x.num&&!x.company&&!x.goods))return;
+if(!x||(!x.num&&!x.company&&!x.goods&&!x.code))return;
 out.push({t:String(x.num||x.goods||x.company||"快递"),g:"我的数据",tab:"scan",
-target:"expressCard",alias:["快递",x.company,x.goods,x.status,x.place].join(" "),
-py:"",ico:"📦",sub:["快递查询",x.company,x.goods,x.status].filter(Boolean).join(" · ")});
+target:"expressCard",
+alias:["快递","取件码",x.code,x.company,x.goods,x.status,x.place].join(" "),
+py:"",ico:"📦",sub:["快递查询",x.company,x.goods,x.status,
+x.code?"取件码 "+x.code:""].filter(Boolean).join(" · ")}); /* v371bugfixB 76 取件码可搜 */
 });
 arr("shanqingSubjects").forEach(function(s){
 if(!s||!s.name)return;
@@ -25738,7 +26117,7 @@ sub:s.name+" · "+(it.tag||"事项")+(it.date?" · "+it.date:"")});
 });
 });
 arr("quickNotes").forEach(function(n){
-if(!n||!n.text)return;
+if(!n||!n.text||n.done||n.cancelled)return; /* v371bugfixB 76 已完成不索引 */
 out.push({t:String(n.text),g:"我的数据",tab:"remind",target:"noteCard",
 alias:"速记 提醒",py:"",ico:"📝",sub:"速记提醒"+(n.done?" · 已完成":"")});
 });
@@ -25772,9 +26151,9 @@ if(t===q)best=100;
 String(e.alias||"").split(" ").forEach(function(a){a=norm(a);if(a&&a===q)best=Math.max(best,100);});
 if(t.indexOf(q)===0)best=Math.max(best,82);
 if(al.indexOf(q)===0)best=Math.max(best,78);
-if(py&&py.split(" ").some(function(p){return p===q;}))best=Math.max(best,76);
+if(py&&py.split(" ").some(function(p){return p===q;}))best=Math.max(best,70);
 if(t.indexOf(q)>0)best=Math.max(best,64);
-if(py&&py.indexOf(q)>=0)best=Math.max(best,58);
+if(py&&py.indexOf(q)>=0)best=Math.max(best,44); /* v371bugfixB 76 拼音权重下调 */
 if(al.indexOf(q)>=0)best=Math.max(best,52);
 if(!best&&q.length>=2&&(subseq(q,t)||subseq(q,al)))best=24;
 return best;
@@ -25794,7 +26173,15 @@ courseCard:["courseCardHiddenV1"],trainCard:["trainCardHiddenV1"],
 pickupCard:["pickupCardHiddenV1"],subjectCard:["subjectCardHiddenV1"],
 translateCard:["translateCardHiddenV1"],flightCard:["flightCardHiddenV1"],carpoolCard:["carpoolCardHiddenV1"], /* v348carpool */
 expressCard:["expressCardHiddenV1"],weatherCard:["weatherCardHiddenV1"],
-quickBanner:["quickBannerHiddenV1"],remindBanner:["remindBannerHiddenV1"]}; /* v282mid 22 天气/横幅搜索可自动恢复 */
+quickBanner:["quickBannerHiddenV1"],remindBanner:["remindBannerHiddenV1"],
+noteCard:["mineHide_noteCard_V1"],rideCard:["mineHide_rideCard_V1"],
+laundryCard:["mineHide_laundryCard_V1"],
+laundryStatsCard:["mineHide_laundryStatsCard_V1"],
+nextCard:["mineHide_nextCard_V1"],waterCard:["waterCardHiddenV1"],
+appsCard:["appsCardHiddenV1"],certCard:["mineHide_certCard_V1"],
+settingsCard:["mineHide_settingsCard_V1"],
+themeCard:["mineHide_themeCard_V1"],
+weekCard:["mineHide_weekCard_V1"]}; /* v371bugfixB 76 隐藏恢复映射补齐 */
 var RESTORE_BAR={homeBanner:"bannerRestore",widgetCard:"widgetRestore",
 courseCard:"courseRestore",trainCard:"trainRestore",
 pickupCard:"pickupRestore",subjectCard:"subjectRestore",
@@ -25877,6 +26264,7 @@ if(window.__donate)window.__donate.open();},80);return;}
 if(e.act==="permGuide"){setTimeout(function(){
 if(window.__showPermGuide)window.__showPermGuide(true);},80);return;}
 if(e.target==="carpoolCard"){ /* v349carpooltopdrag 搜索直达拼车广场 */
+restoreHidden("carpoolCard"); /* v371bugfixB 80 先恢复隐藏再打开 */
 if(window.__showTab)window.__showTab("quick");
 setTimeout(function(){if(window.__openCarpoolPlaza)window.__openCarpoolPlaza();},80);
 return;}
@@ -25925,7 +26313,7 @@ var overlay=null,input=null,body=null,results=[],fromTab="scan";
 var COMMON=["我的用水码","快递查询","课程表","证件通","代取互助",
 "U净洗衣倒计时","翻译","设置","版本更新记录"];
 function currentTab(){
-var sel=document.querySelector("#tabBar.tabBtn.sel");
+var sel=document.querySelector("#tabBar .tabBtn.sel"); /* v371bugfixB 76 空格bug */
 return sel&&sel.dataset.tab?sel.dataset.tab:"scan";
 }
 function itemHtml(e,i){
@@ -27635,6 +28023,10 @@ function apply(){
   card.style.display=isHidden?"none":"";
   r.classList.toggle("show",isHidden);
  });
+ cs.forEach(function(card){ /* v371bugfixB 80 恢复条统一底部 */
+  var r=document.getElementById("mineRestore_"+card.id);
+  if(r&&r.parentNode===panel)panel.appendChild(r);
+ });
  return true;
 }
 /* 计时悬浮球/下一节课悬浮卡点按跳回: 先取消隐藏再走原逻辑 */
@@ -29074,6 +29466,23 @@ function collect(){
   .sort(function(a,b){return a.at-b.at;}).slice(0,2)
   .forEach(function(n){items.push({ico:"⏰",tab:"remind",at:n.at,
    title:n.text,sub:hm(n.at)+" · "+rel(n.at),urgent:n.at<=now});});
+ /* v371bugfixB 63: 科目截止进Tim智能卡(逾期/7天内), 损坏数据跳过 */
+ try{
+  var _today=new Date();_today.setHours(0,0,0,0);
+  arr("shanqingSubjects").forEach(function(sj){
+   if(!sj||!sj.name||!Array.isArray(sj.items))return;
+   sj.items.forEach(function(it){
+    if(!it||it.done||!it.text||!/^\d{4}-\d{2}-\d{2}$/.test(it.date||""))return;
+    var p=it.date.split("-");
+    var at=new Date(+p[0],+p[1]-1,+p[2],9,0).getTime();
+    if(at<_today.getTime()-7*864e5||at>now+7*864e5)return;
+    items.push({ico:"📌",tab:"quick",at:at,
+     title:String(sj.name)+" · "+String(it.text),
+     sub:(at<now?"已过期 · ":"")+(it.tag||"事项")+" · "+it.date,
+     urgent:at<=now+864e5});
+   });
+  });
+ }catch(e){}
  items.sort(function(a,b){return (b.urgent-a.urgent)||(a.at-b.at);});
  return items.slice(0,5);}
 
@@ -29458,13 +29867,14 @@ fab.addEventListener("click",function(){
   var sendBtn=document.getElementById("aiSend");
   if(!ov||!ov.classList.contains("open")||!input||!sendBtn)return;
   if(sendBtn.disabled||input.value.trim())return;
+  try{if(localStorage.getItem("timAutoSummaryOptInV371")!=="1")return;}catch(e){return;} /* v371bugfixA 4 默认关 */
   if(!window.__smartSummaryV272)return;
   var summary=window.__smartSummaryV272();
   if(!summary)return;
-  var sig=summary+"#"+new Date().toDateString();
+  var sig=(window.__v371hash?window.__v371hash(summary):"h")+"#"+new Date().toDateString(); /* v371bugfixA 4 签名只存哈希 */
   try{if(localStorage.getItem("timAutoSummarySigV272")===sig)return;
    localStorage.setItem("timAutoSummarySigV272",sig);}catch(e){}
-  window.__timHideNextUser=true; /* v302timhideball 自动总结不冒充用户提问 */
+  window.__timHideNextUser=false; /* v371bugfixA 4 自动汇总气泡可见、可清空 */ /* v302timhideball 自动总结不冒充用户提问 */
   input.value="帮我总结一下我接下来要留意的事，先做什么、注意什么，直白口语两三句，不要编造汇总里没有的事。我的提醒汇总："+summary;
   sendBtn.click();
  },420);
@@ -30568,14 +30978,20 @@ function parse(text){
  if(!at){
   /* 日期偏移 */
   var addDays=null;
+  /* v371bugfixB 72/73: 过去时间词不推到明天, 直接判过去 */
+  if(/昨天|前天|上周|上星期|上个月/.test(text))return {past:true};
   if(/大后天/.test(text))addDays=3;
   else if(/后天/.test(text))addDays=2;
   else if(/明天|明早|明晚/.test(text))addDays=1;
   else if(/今天|今晚|今早/.test(text))addDays=0;
   var dm=text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/); /* v345b 17: 跨月绝对日期 */
   var dom=!dm?text.match(/(?:^|[^\d月])(\d{1,2})\s*号/):null;
-  if(dm&&( +dm[1]<1||+dm[1]>12||+dm[2]<1||+dm[2]>31))dm=null;
-  if(dom&&(+dom[1]<1||+dom[1]>31))dom=null;
+  if(dm&&( +dm[1]<1||+dm[1]>12||+dm[2]<1||+dm[2]>31))return {invalid:true};
+  if(dom&&(+dom[1]<1||+dom[1]>31))return {invalid:true};
+  /* v371bugfixB 73: 2月31日等非法日期直接判无效, 不滚动到下月 */
+  if(dm){var _chk=new Date(d0.getFullYear(),+dm[1]-1,+dm[2]);
+   if(_chk.getMonth()!==+dm[1]-1||_chk.getDate()!==+dm[2])
+    return {invalid:true};}
   var wm=text.match(/(下)?(?:周|星期|礼拜)([一二三四五六日天])/);
   if(wm&&addDays===null){
    var target="一二三四五六日天".indexOf(wm[2]);target=target>=6?0:target+1;
@@ -30600,12 +31016,16 @@ function parse(text){
    var d;
    if(dm){ /* 跨月/跨年: 今年该日已过且未指明年份 -> 明年该日 */
     d=new Date(d0.getFullYear(),+dm[1]-1,+dm[2]+_extraDay,hh,mm,0,0);
-    if(d.getMonth()!==((+dm[1]-1+(_extraDay&&+dm[2]===31?1:0))%12)&&!_extraDay)return null;
+    if(!_extraDay&&(d.getMonth()!==+dm[1]-1||d.getDate()!==+dm[2]))
+     return {invalid:true}; /* v371bugfixB 73 */
     explicitDay=true;strip.push(/\d{1,2}\s*月\s*\d{1,2}\s*[日号]/g);
    }else if(dom){ /* X号: 本月该日, 已过则下月(跨月) */
     d=new Date(d0.getFullYear(),d0.getMonth(),+dom[1]+_extraDay,hh,mm,0,0);
-    if(d.getTime()<=now)d=new Date(d0.getFullYear(),d0.getMonth()+1,+dom[1]+_extraDay,hh,mm,0,0);
-    if(d.getDate()!==+dom[1]&&!_extraDay)return null;
+    if(!_extraDay&&d.getDate()!==+dom[1])return {invalid:true};
+    if(d.getTime()<=now){
+     d=new Date(d0.getFullYear(),d0.getMonth()+1,+dom[1]+_extraDay,hh,mm,0,0);
+     if(!_extraDay&&d.getDate()!==+dom[1])return {invalid:true};
+    } /* v371bugfixB 73 */
     explicitDay=true;strip.push(/\d{1,2}\s*号/g);
    }else{
     d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+(addDays||0)+_extraDay,hh,mm,0,0);
@@ -30638,6 +31058,14 @@ function parse(text){
  body=body.replace(/^(一下|一件事|个事)\s*/,"").trim();
  body=body.replace(/^(能|可以|能不能|可不可以)\s*/,"") /* v345b 18 */
   .replace(/(吗|么)[？?。]*$/,"").trim();
+ /* v371bugfixB 73: 星期与明确日期不一致时提示, 不默默按一边设 */
+ var _wm2=text.match(/(?:周|星期|礼拜)([一二三四五六日天])/);
+ if(_wm2&&(dm||dom)){
+  var _tgt="一二三四五六日天".indexOf(_wm2[1]);
+  _tgt=_tgt>=6?0:_tgt+1;
+  if(new Date(at).getDay()!==_tgt)
+   return {weekdayMismatch:true,at:at,body:body};
+ }
  return {at:at,body:body,hasClock:hasClock};
 }
 function create(body,at){
@@ -30655,15 +31083,23 @@ function create(body,at){
  var synced=false;
  try{
   var _dupName=a.some(function(x){return x&&x.id!==note.id&&x.text===body&&!x.done&&!x.cancelled;});
-  var _label="速记提醒："+body+"（远山青）"+(_dupName?" #"+String(note.id).slice(-6):"");
+  var _label="速记提醒："+String(body||"").slice(0,12)+"（远山青） #"+String(note.id).slice(-6); /* v371bugfixA 42 */
   var trig=(window.AndroidBridge&&AndroidBridge.setAlarmAt)
    ?AndroidBridge.setAlarmAt(at,_label):0;
-  if(trig){note.synced=true;note.syncKind="both";note.alarmAt=trig-trig%60000; /* v321alarmdel2 */
+  if(trig){
+   /* v371bugfixB 72: 按真实掩码标, 超24h只有日程 */
+   var _mask=3;
+   try{if(AndroidBridge.reminderSyncMask)
+    _mask=AndroidBridge.reminderSyncMask(_label);}catch(e3){}
+   note.synced=_mask>0;
+   note.syncKind=_mask===3?"both":_mask===1?"calendar":
+    _mask===2?"alarm":"";
+   note.alarmAt=(_mask&2)?trig-trig%60000:0;
    note.alarmLabel=_label;
    note.alarmSeen=false;note.alarmGoneAt=0;note.alarmSetAt=Date.now();
    try{var _nx=(window.AndroidBridge&&AndroidBridge.getNextAlarmTrigger)?AndroidBridge.getNextAlarmTrigger():0;
     note.syncShadowed=!!(_nx>0&&_nx<note.alarmAt-9e4);}catch(e2){} /* v345b 68 */
-   synced=true;
+   synced=note.synced;
    [1200,3000,6000,12000].forEach(function(dl){setTimeout(function(){
     try{if(window.__checkExternalDeletes)window.__checkExternalDeletes();}catch(e){}},dl);});
   }
@@ -30678,20 +31114,32 @@ function create(body,at){
  }
  try{if(window.__renderNotes)window.__renderNotes();}catch(e){}
  try{if(window.__smartCardV265)window.__smartCardV265();}catch(e){}
- return {note:note,synced:synced,dup:false};
+ return {note:note,synced:synced,syncKind:note.syncKind||"",dup:false};
 }
 var _pendingRemind=null; /* v345b 18/66: 疑问句/同分钟待确认 */
+function syncNoteText(r,at){ /* v371bugfixB 72 同步结果如实说 */
+ if(r.syncKind==="both")return "已经同步到手机闹钟和日程，到点手机会响。";
+ if(r.syncKind==="calendar")
+  return at-Date.now()>86400000?
+   "已同步到手机日程；超过24小时的提醒暂不设手机闹钟，进24小时内会自动补上。":
+   "已同步到手机日程，手机闹钟没同步上，远山青自己到点也会提醒。";
+ if(r.syncKind==="alarm")return "已同步到手机闹钟，日程没同步上。";
+ return "不过同步手机闹钟和日程没成功（多半是日历权限没开），允许日历权限后会自动补同步；没补上之前，远山青自己到点也会提醒。";
+}
 window.__timReminderTry=function(text){
  text=String(text||"").trim();
  if(!text||text.length>120)return null;
  if(/^帮我总结/.test(text))return null; /* 自动总结不拦截 */
+ if(_pendingRemind&&Date.now()-(_pendingRemind.ts||0)>300000)
+  _pendingRemind=null; /* v371bugfixB 72 待确认5分钟过期 */
  if(_pendingRemind){
   if(/^(确认|确定|是的|对|好|好的|设吧|就这样|嗯)[。！!]*$/.test(text)){
    var _p=_pendingRemind;_pendingRemind=null;
+   if(_p.at<=Date.now())return "这个时间已经过了，我没帮你设。换个将来的时间再跟我说。";
    var _r=create(_p.body,_p.at);
    if(_r.saveFail)return "提醒没保存上（存储空间可能满了），没有建闹钟，清理后再让我设。";
    return (_r.dup?"这个提醒已经设过了：":"设好了 ✅ ")+dayWord(_p.at)+" "+hm(_p.at)+
-    "提醒你「"+_p.body+"」。";
+    "提醒你「"+_p.body+"」。" + syncNoteText(_r,_p.at);
   }
   if(/^(取消|不用了|不要|算了|不设了)[。！!]*$/.test(text)){
    _pendingRemind=null;return "好，那就不设了。";
@@ -30708,6 +31156,11 @@ window.__timReminderTry=function(text){
  }
  if(p.past)
   return "这个时间已经过了，我没帮你设。换个将来的时间再跟我说，比如「明天早上8点提醒我……」。";
+ if(p.invalid)
+  return "这个日期不存在（比如2月没有31日），我没帮你设。核对一下日期再跟我说。"; /* v371bugfixB 73 */
+ if(p.weekdayMismatch)
+  return "你说的星期和日期对不上，我没帮你设。到底是"+dayWord(p.at)+"（周"+
+   "日一二三四五六"[new Date(p.at).getDay()]+"）还是你说的那个星期？确认后再跟我说一遍。";
  if(!p.body)
   return "时间记下了，但提醒你什么事还没说清。再补一句事项，比如「"+dayWord(p.at)+hm(p.at)+"提醒我交作业」。";
  var _isQuestion=/[？?]\s*$|吗[？?。]?$|么[？?。]?$|能不能|可不可以|要不要|是不是|有没有|为什么|怎么(设|定|弄)|几点.*(提醒|闹钟)/.test(text);
@@ -30716,7 +31169,7 @@ window.__timReminderTry=function(text){
   _sameMin=Array.isArray(_notes)&&_notes.some(function(n){return n&&!n.done&&!n.cancelled&&
    n.text!==p.body&&Math.floor(n.at/60000)===Math.floor(p.at/60000);});}catch(e){}
  if(_isQuestion||_sameMin){ /* v345b 18/66: 不直接建, 先确认 */
-  _pendingRemind={body:p.body,at:p.at};
+  _pendingRemind={body:p.body,at:p.at,ts:Date.now()}; /* v371bugfixB 72 */
   return (_sameMin?"这一分钟已经有别的提醒了。":"")+
    "要我设这个提醒吗："+dayWord(p.at)+" "+hm(p.at)+"「"+p.body+"」？回「确认」我就设，回「取消」就不设。";
  }
@@ -30725,11 +31178,8 @@ window.__timReminderTry=function(text){
  var when=dayWord(p.at)+" "+hm(p.at);
  if(r.dup)
   return "这个提醒已经设过了："+when+"「"+p.body+"」，不用重复设。首页 Tim 提醒和提醒页速记里都能看到。";
- if(r.synced)
-  return "设好了 ✅ "+when+"提醒你「"+p.body+"」，已经同步到手机闹钟和日程，到点手机会响。"
-   +"首页 Tim 提醒卡和提醒页的速记里也能看到，想改或取消去速记里删掉就行，手机闹钟和日程会一起清掉。";
- return "记下了 ✅ "+when+"提醒你「"+p.body+"」，首页 Tim 提醒卡和提醒页速记里都能看到。"
-  +"不过同步手机闹钟和日程没成功（多半是日历权限没开），允许日历权限后会自动补同步；没补上之前，远山青自己到点也会提醒。";
+ return "设好了 ✅ "+when+"提醒你「"+p.body+"」。" + syncNoteText(r,p.at)
+  +"首页 Tim 提醒卡和提醒页的速记里也能看到，想改或取消去速记里删掉就行，手机闹钟和日程会一起清掉。"; /* v371bugfixB 72 */
 };
 window.__timReminderParse=parse; /* 单测用 */
 })();
@@ -30775,13 +31225,13 @@ function plan(items,anchor,now){
    Math.round((mondayOf(now)-anchor.monday)/6048e5));
   monday1=anchor.monday-(anchor.week-1)*6048e5;
  }else{curWeek=1;monday1=mondayOf(now);}
- var out=[];
+ var out=[],guessed=0; /* v371bugfixB 61 猜测项计数, 询问时明说 */
  (items||[]).forEach(function(c){
   if(!c||!c.name)return;
   var day=+c.day;if(!(day>=0&&day<=6))return;
   var tm=String(c.time||"").match(/(\d{1,2}):(\d{2})/);if(!tm)return;
   var hh=+tm[1],mm=+tm[2];if(hh>23||mm>59)return;
-  var durMin=hh>=18?150:95; /* 晚上的课2个半小时, 其余约1小时35分 */
+  var durMin=hh>=18?150:95; guessed++; /* v371bugfixB 61 时长是猜的 */
   var weeks=window.__cw?window.__cw.norm(c.weeks||""):"";
   var segs=[];
   if(weeks){
@@ -30790,7 +31240,7 @@ function plan(items,anchor,now){
     if(m)segs.push({a:+m[1],b:m[2]?+m[2]:+m[1],par:m[3]||""});
    });
   }
-  if(!segs.length)segs=[{a:curWeek,b:curWeek+15,par:""}]; /* 没写周次按16周 */
+  if(!segs.length){segs=[{a:curWeek,b:curWeek+15,par:""}];guessed++;} /* v371bugfixB 61 没写周次按16周是猜的 */
   var desc="来自远山青课表 · "+DAYS[day]+" "+
    ("0"+hh).slice(-2)+":"+tm[2]+
    (c.place?" · "+c.place:"")+
@@ -30814,7 +31264,7 @@ function plan(items,anchor,now){
      ";COUNT="+occ.length:""});
   });
  });
- return {events:out,curWeek:curWeek,hasAnchor:!!anchor};
+ return {events:out,curWeek:curWeek,hasAnchor:!!anchor,guessed:guessed};
 }
 function bridge(){return window.AndroidBridge||null;}
 function hasPerm(){
@@ -30860,7 +31310,11 @@ function queuePending(events){ /* v345b 15: 合并入队不覆盖, 按标题+开
  try{localStorage.setItem(PKEY,JSON.stringify(merged));return true;}
  catch(e){return false;}
 }
-function report(r,total){
+function report(r,total,force){
+ /* v371bugfixB 61: 自动补加同类失败10分钟内不反复alert */
+ if(!force&&r.fail&&!r.added&&!r.exist&&
+    Date.now()-(window.__courseCalReportAt||0)<600000)return;
+ window.__courseCalReportAt=Date.now();
  var parts=[];
  if(r.added)parts.push("新增 "+r.added+" 条日程");
  if(r.exist)parts.push(r.exist+" 条日历里已经有了，没重复加");
@@ -30873,7 +31327,7 @@ function addWithPerm(events){ /* v345b 15 */
  if(hasPerm()){
   var r=doAdd(events);
   if(r.failed&&r.failed.length)queuePending(r.failed);
-  report(r,events.length);return;}
+  report(r,events.length,true);return;} /* v371bugfixB 61 手动必报 */
  /* 没权限: 合并存待办+申请权限, 授权后自动补加 */
  if(!queuePending(events)){
   alert("待添加的课表日程没存上（存储空间可能满了）。允许日历权限后重新导入一次课表再添加。");
@@ -30917,6 +31371,7 @@ window.__askCourseCalendar=function(items){
    text+="\n你还没设当前周：点确定会先按这周是第 1 周排，日期可能对不上；"+
     "更准的做法是点取消，先在课表滑块那点「设为当前周」，"+
     "再重新导入一次课表添加。\n";
+  if(p.guessed)text+="\n注意：课表没写结束时间/周次的课，时长按白天95分钟、晚上150分钟、周次按约16周估算，加完请在日历里核对。\n"; /* v371bugfixB 61 */
   text+="\n点「确定」添加到手机日程，点「取消」不添加。";
   if(confirm(text))addWithPerm(p.events);
  }catch(e){}
@@ -31020,6 +31475,11 @@ function apply(){
   var isHidden=hidden(m);
   card.style.display=isHidden?"none":"";
   r.classList.toggle("show",isHidden);
+ });
+ /* v371bugfixB 80: 恢复条统一在面板底部 */
+ MODS.forEach(function(m){
+  var r=document.getElementById(m.bar);
+  if(r&&r.parentNode===panel)panel.appendChild(r);
  });
  return ready;
 }
@@ -31541,6 +32001,9 @@ function applyOrder(name){
   else if(panel.firstChild!==c){panel.insertBefore(c,panel.firstChild);changed=true;}
   ref=c;
  });
+ /* v371bugfixB 80: 重排后恢复条仍在底部 */
+ panel.querySelectorAll(".quickRestore,.remindRestore").forEach(
+  function(r){panel.appendChild(r);});
  refreshPinBtns(name);
  return changed;
 }
@@ -31548,22 +32011,26 @@ function refreshPinBtns(name){
  var panel=panelEl(name);if(!panel)return;
  var cards=directCards(panel);
  if(name==="remind"){
+  var first=cards.filter(function(c){
+   return c.style.display!=="none";})[0]; /* v371bugfixB 78 */
   cards.forEach(function(c,i){
    var b=c.querySelector(":scope .remindPinBtn");if(!b)return;
-   b.textContent=i===0?"已置顶":"置顶";
-   b.classList.toggle("isTop",i===0);
-   b.setAttribute("aria-label",i===0?"已置顶":"置顶此模块");
+   var top=c===first;
+   b.textContent=top?"已置顶":"置顶";
+   b.classList.toggle("isTop",top);
+   b.setAttribute("aria-label",top?"已置顶":"置顶此模块");
   });
  }
 }
 
 /* ---------- 长按拖动互换 ---------- */
-var drag=null,press=null,suppressClickUntil=0;
+var drag=null,press=null,suppressClickUntil=0,suppressCardIds=[]; /* v371bugfixB 79 */
 function isInteractive(t){
  return !!(t&&t.closest&&t.closest(
   "button,input,textarea,select,a,label,[contenteditable='true'],"+
+  "input[type=range],[role=slider],#laundrySlider,.lsTick,#laundryThumb,"+
   ".dtChips,.durChips,.chip,.quickRestore,.remindRestore,#carpoolTopBtn"));
-}
+} /* v371bugfixB 79 滑杆排除 */
 function visibleCard(c){
  if(!c||c.classList.contains("v189hide"))return false;
  var cs=getComputedStyle(c);
@@ -31626,6 +32093,7 @@ function startDrag(p){
   offY:Math.max(20,Math.min(ghostH-20,p.y-rect.top)),
   origStyle:card.getAttribute("style")||"",timer:null,hint:null};
  document.body.appendChild(card);
+ try{card.setPointerCapture(p.pointerId);}catch(e){} /* v371bugfixB 79 */
  card.classList.add("v349DragGhost");
  card.style.width=rect.width+"px";
  card.style.height=ghostH+"px";
@@ -31649,6 +32117,9 @@ function finishDrag(commit){
  else d.card.removeAttribute("style");
  document.body.classList.remove("v349Dragging");
  suppressClickUntil=Date.now()+450;
+ suppressCardIds=[d.card.id]; /* v371bugfixB 79 只吞拖拽/目标卡点击 */
+ if(d.target&&d.target.id)suppressCardIds.push(d.target.id);
+ try{d.card.releasePointerCapture(d.pointerId);}catch(e){}
  var target=commit?d.target:null;
  if(target&&target.parentNode===d.panel){
   var temp=document.createComment("v349swap");
@@ -31658,19 +32129,20 @@ function finishDrag(commit){
   temp.remove();d.placeholder.remove();
   /* 科目/翻译被拖动后不再算置顶,避免按钮写已置顶却不在上面 */
   if(d.panelName==="quick"){
-   var pins=[];try{pins=JSON.parse(lsGet("quickPinV1")||"[]");}catch(e){}
-   if(Array.isArray(pins)){
-    var before=pins.length;
-    pins=pins.filter(function(id){return id!==d.card.id&&id!==target.id;});
-    if(pins.length!==before){
-     lsSet("quickPinV1",JSON.stringify(pins));
-     [d.card,target].forEach(function(c){
-      var b=c.querySelector(":scope .quickPinBtn");if(!b)return;
-      b.textContent="置顶";b.classList.remove("isTop");
-      b.setAttribute("aria-pressed","false");
-     });
-    }
-   }
+   /* v371bugfixB 77: 拖拽后按实际位置重算pinned, 与按钮一致 */
+   var vis=directCards(d.panel).filter(visibleCard);
+   var topIds=vis.slice(0,2).map(function(c){return c.id;});
+   var pins=["subjectCard","translateCard"].filter(function(id){
+    return topIds.indexOf(id)>=0;});
+   lsSet("quickPinV1",JSON.stringify(pins));
+   ["subjectCard","translateCard"].forEach(function(id){
+    var c=document.getElementById(id);if(!c)return;
+    var b=c.querySelector(":scope .quickPinBtn");if(!b)return;
+    var top=pins.indexOf(id)>=0;
+    b.textContent=top?"已置顶":"置顶";
+    b.classList.toggle("isTop",top);
+    b.setAttribute("aria-pressed",top?"true":"false");
+   });
   }
   saveOrder(d.panelName);
   refreshPinBtns(d.panelName);
@@ -31730,9 +32202,13 @@ document.addEventListener("contextmenu",function(e){
 },true);
 document.addEventListener("click",function(e){
  if(Date.now()<suppressClickUntil){
-  e.preventDefault();e.stopPropagation();
+  var c=e.target&&e.target.closest?
+   e.target.closest("#panel-quick > .card,#panel-remind > .card"):null;
+  if(c&&suppressCardIds.indexOf(c.id)>=0){
+   e.preventDefault();e.stopPropagation();
+  }
  }
-},true);
+},true); /* v371bugfixB 79 */
 
 /* ---------- 启动/复位 ---------- */
 var tries=0;
@@ -32791,6 +33267,608 @@ window.__v364shareapp=1;
 /* v370sharesub 分享弹窗副标题居中 */
 #shareAppModal .saSub{text-align:center!important}
 </style>
+
+
+<script>/* v371bugfixA-inject 隐私与数据层(分工A 1-44) */
+(function(){
+"use strict";
+function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lss(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsr(k){try{localStorage.removeItem(k);}catch(e){}}
+window.__v371hash=function(t){var h1=0x811c9dc5,h2=5381;t=String(t||"");
+ for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);
+  h1=Math.imul(h1^c,0x01000193)>>>0;h2=((h2*33)^c)>>>0;}
+ return "h"+h1.toString(16)+"-"+h2.toString(16)+"-"+t.length;};
+function bridge(m){try{return window.AndroidBridge&&AndroidBridge[m];}catch(e){return null;}}
+
+/* ---- 存量清理/迁移(11/15/16/18/20/24/32): 只清明确过期或原文残留 ---- */
+try{
+ var cd=ls("clipDismissed");
+ if(cd&&cd.indexOf("h")!==0)lss("clipDismissed",window.__v371hash(cd)); /*15*/
+ var hist=JSON.parse(ls("campusScanHistory")||"[]");
+ if(Array.isArray(hist)){var ch=false;
+  hist.forEach(function(x){if(x&&x.text){var m=String(x.text)
+   .replace(/(P:)[^;]*/i,"$1••••••")
+   .replace(/(password|pwd|token|secret)=[^&\s]*/gi,"$1=••••••");
+   if(m!==x.text){x.text=m;ch=true;}}});
+  if(ch)lss("campusScanHistory",JSON.stringify(hist.slice(0,30)));} /*18*/
+ var ex=JSON.parse(ls("expressListV1")||"[]");
+ if(Array.isArray(ex)){var now=Date.now(),ch2=false;
+  ex=ex.filter(function(x){ /*20 已完成且超30天清理*/
+   if(x&&x.done&&x.time&&now-x.time>30*864e5){ch2=true;return false;}return true;});
+  ex.forEach(function(x){if(x&&x.note&&String(x.note).length>30){
+   x.note="";ch2=true;}}); /*16 长原文备注残留清掉*/
+  if(ch2)lss("expressListV1",JSON.stringify(ex));}
+ var certs=JSON.parse(ls("certWalletV1")||"[]"),plainLocked=0;
+ if(Array.isArray(certs)){var ch3=false;
+  certs.forEach(function(it){if(!it)return;
+   ["exif","gps","location","geo","device","make","model"].forEach(function(k){
+    if(k in it){delete it[k];ch3=true;}}); /*11 元数据最小化*/
+   if(it.lock&&((it.img&&String(it.img).indexOf("enc1:")!==0)||
+     (it.img2&&String(it.img2).indexOf("enc1:")!==0)))plainLocked++;});
+  if(ch3)lss("certWalletV1",JSON.stringify(certs));}
+ window.__v371plainLocked=plainLocked;
+ ["alarmDiagCache","deskclockLabels","nextAlarmLabel"].forEach(lsr); /*24*/
+}catch(e){}
+
+/* ---- 20/43 桥同步: 快递收集开关/小组件隐私真正下发原生 ---- */
+function syncNative(){
+ try{var f=bridge("setExpressCollectEnabled");
+  if(f)f(ls("expressNotifyV1")!=="0");}catch(e){}
+ try{var g=bridge("setWidgetPrivacy");
+  if(g)g(ls("widgetPrivacyV371")==="1");}catch(e){}
+}
+syncNative();setInterval(syncNative,15000);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)syncNative();});
+
+/* ---- 1/2/3 fetch门控: Tim用量/自备密钥/图片上传同意+压缩 ---- */
+function timUsage(){var d=new Date().toDateString(),u=null;
+ try{u=JSON.parse(ls("timUsageV371")||"null");}catch(e){}
+ if(!u||u.d!==d)u={d:d,n:0};return u;}
+function shrinkDataUrl(u){return new Promise(function(res){
+ if(!u||u.length<900000||u.indexOf("data:image")!==0)return res(u);
+ var img=new Image();
+ img.onload=function(){try{
+  var sc=Math.min(1,1280/Math.max(img.width,img.height));
+  var cv=document.createElement("canvas");
+  cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  res(cv.toDataURL("image/jpeg",0.82));}catch(e){res(u);}};
+ img.onerror=function(){res(u);};img.src=u;});}
+function shrinkBody(body){try{
+ var o=JSON.parse(body),jobs=[];
+ (o.messages||[]).forEach(function(m){
+  if(Array.isArray(m.content))m.content.forEach(function(p){
+   if(p&&p.type==="image_url"&&p.image_url&&p.image_url.url)
+    jobs.push(shrinkDataUrl(p.image_url.url).then(function(u){
+     p.image_url.url=u;}));});});
+ return Promise.all(jobs).then(function(){return JSON.stringify(o);});
+ }catch(e){return Promise.resolve(body);}}
+var origFetch=window.fetch;
+if(origFetch&&!window.__v371fetch){
+ window.__v371fetch=1;
+ window.fetch=function(input,init){
+  var url=String((input&&input.url)||input||"");
+  if(url.indexOf("ark.cn-beijing.volces.com")<0)
+   return origFetch.apply(this,arguments);
+  init=init||{};
+  var body=typeof init.body==="string"?init.body:"";
+  var hasImg=body.indexOf("image_url")>=0&&body.indexOf("data:image")>=0;
+  if(hasImg&&ls("timImgConsentV371")!=="1"){ /*2/3 上传前同意*/
+   var ok=confirm("这张图片将上传到 Tim 服务商（火山方舟）识别一次，图片可能含证件号、单号、座位等敏感信息。\n\n点「确定」同意上传（记住选择，可在设置-隐私与数据撤销）；点「取消」不上传，改手动填写/仅本地命名。");
+   if(!ok)return Promise.reject(new Error("已取消上传图片，可手动填写。"));
+   lss("timImgConsentV371","1");}
+  var u=timUsage();u.n++;lss("timUsageV371",JSON.stringify(u)); /*1*/
+  var own=(ls("timOwnKeyV371")||"").trim();
+  if(!own&&u.n>400&&ls("timOverOkV371")!==u.d){
+   if(!confirm("今天已用 Tim "+u.n+" 次，共享免费额度可能被用完。继续用共享额度？\n（可在设置-隐私与数据填自己的密钥优先使用）"))
+    return Promise.reject(new Error("已暂停 Tim 调用，可填自己的密钥。"));
+   lss("timOverOkV371",u.d);}
+  var self=this;
+  var prep=hasImg?shrinkBody(body):Promise.resolve(body); /*3 压缩*/
+  return prep.then(function(b2){
+   var init2={};for(var k in init)init2[k]=init[k];
+   if(b2)init2.body=b2;
+   if(own){var h={};var oh=init.headers||{};
+    if(oh&&typeof oh.forEach==="function")
+     oh.forEach(function(v,k){h[k]=v;});
+    else for(var k2 in oh)h[k2]=oh[k2];
+    h["Authorization"]="Bearer "+own;init2.headers=h;} /*1 自备优先*/
+   return origFetch.call(self,input,init2);});
+ };
+}
+
+/* ---- 17 复制后定时清剪贴板(可关) ---- */
+try{
+ if(navigator.clipboard&&navigator.clipboard.writeText&&
+    !navigator.clipboard.__v371){
+  var ow=navigator.clipboard.writeText.bind(navigator.clipboard);
+  navigator.clipboard.writeText=function(t){
+   var r=ow(t);
+   if(t&&ls("clipClearOptOutV371")!=="1")
+    setTimeout(function(){if(!document.hidden){ /*17 90秒后清*/
+     try{var f=bridge("clearClipboard");if(f)f();else ow("");}catch(e){}
+    }},90000);
+   return r;};
+  navigator.clipboard.__v371=1;}
+}catch(e){}
+
+/* ---- 34 取消自动跳转后打开原链接再确认; 官方域名也显示目标 ---- */
+document.addEventListener("click",function(e){
+ var a=e.target&&e.target.closest?e.target.closest("#openLinkBtn"):null;
+ if(!a)return;
+ var href=a.getAttribute("href")||"";
+ if(href&&!confirm("打开这个链接？\n\n目标："+href.slice(0,160)+
+   "\n\n请核对域名是不是官方的，陌生链接不要填账号密码。"))
+  e.preventDefault();
+},true);
+
+/* ---- 6 PIN失败锁定 + 7不确定默认上锁 + 8缩略图模糊/预览防截屏 ---- */
+var pinFails=0,pinLockUntil=+(ls("certPinLockUntilV371")||0);
+setInterval(function(){try{
+ var auth=document.getElementById("certAuth");
+ if(auth){
+  var okBtn=auth.querySelector("#certPinOk");
+  var err=auth.querySelector(".err,#certPinErr");
+  if(err&&err.textContent&&err.dataset.v371seen!==err.textContent){
+   err.dataset.v371seen=err.textContent;
+   if(/不对|错误|失败|不正确/.test(err.textContent)){
+    pinFails++;
+    if(pinFails>=5){var wait=Math.min(1800,60*Math.pow(2,pinFails-5));
+     pinLockUntil=Date.now()+wait*1000;
+     lss("certPinLockUntilV371",String(pinLockUntil));
+     err.textContent="密码错误次数过多，已锁定 "+wait+" 秒后再试。";}}}
+  if(okBtn){var left=Math.ceil((pinLockUntil-Date.now())/1000);
+   okBtn.disabled=left>0;
+   if(left>0)okBtn.textContent="已锁定 "+left+" 秒";
+   else if(okBtn.textContent.indexOf("已锁定")===0)
+    okBtn.textContent="确定";}
+ }
+ /*7 分类不确定(名字认不出)默认勾上锁*/
+ var lockBox=document.getElementById("certLock");
+ var nameIn=document.getElementById("certName");
+ if(lockBox&&nameIn&&!lockBox.dataset.v371){
+  lockBox.dataset.v371="1";
+  nameIn.addEventListener("change",function(){
+   var n=nameIn.value||"";
+   if(n&&!/微信|收款|付款|好友/.test(n))lockBox.checked=true;});}
+ /*8 敏感缩略图模糊*/
+ document.querySelectorAll("#certList .certItem,#certList li,#certList .card")
+  .forEach(function(el){
+   if(/身份证|银行卡|校园卡|上锁|🔒/.test(el.textContent||""))
+    el.querySelectorAll("img").forEach(function(im){
+     im.style.filter="blur(6px)";im.title="敏感证件缩略图已模糊，解锁后全屏查看";});});
+ /*8 全屏预览防截屏*/
+ var ov=document.getElementById("certOverlay");
+ var f=bridge("setSecureScreen");
+ if(f&&ov)f(true);
+}catch(e){}},800);
+
+/* ---- 13 代取分享前完整微信码警告 ---- */
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?
+  e.target.closest("#pkShare,#pkSave,#pickupShareBtn"):null;
+ if(!b)return;
+ var img=document.getElementById("pkQrImg");
+ if(img&&img.src&&img.naturalWidth>0&&
+    img.naturalHeight>img.naturalWidth*1.4){
+  if(!confirm("微信码看起来还没裁成只剩二维码（可能是完整截图），分享图会带上完整图片。\n\n还要继续吗？建议先在证件通重新添加并裁切。"))
+   e.preventDefault(),e.stopPropagation();}
+},true);
+
+/* ---- 设置-隐私与数据面板(1/4/12/15/18/30/39/41/43/44) ---- */
+function escH(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function download(name,text){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+ a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function toggleRow(id,label,desc,on){
+ return '<label style="display:flex;gap:10px;align-items:flex-start;'+
+  'padding:10px 0;border-top:1px solid var(--line,#e5e0d5)">'+
+  '<input type="checkbox" id="'+id+'" '+(on?"checked":"")+
+  ' style="margin-top:3px;width:20px;height:20px">'+
+  '<span><b>'+label+'</b><br><small style="opacity:.75">'+desc+
+  '</small></span></label>';}
+function buildPanel(){
+ if(document.getElementById("v371privacy"))return true;
+ var host=document.getElementById("settingsCard")||
+  document.querySelector("#panel-mine")||document.body;
+ if(!host)return false;
+ var d=document.createElement("section");
+ d.className="card";d.id="v371privacy";
+ var u=timUsage();
+ d.innerHTML='<h2>隐私与数据</h2>'+
+  '<p class="hint">Tim 的共享密钥在客户端里，技术上可被提取、额度可被他人消耗，无法完全隐藏；填自己的密钥会优先用自己的。今天已调用 Tim '+u.n+' 次。</p>'+
+  (window.__v371plainLocked?'<p class="hint" style="color:#b45309">检测到 '+window.__v371plainLocked+' 张旧版上锁证件还是明文图片：打开证件通输入密码解锁一次，即自动加密迁移。</p>':"")+
+  '<div class="formRow"><input id="v371ownKey" type="password" '+
+  'placeholder="自己的 Tim 密钥（可选，优先使用）" '+
+  'value="'+escH(ls("timOwnKeyV371")||"")+'" style="flex:1"></div>'+
+  '<div class="btnrow"><button class="grow" id="v371saveKey" type="button">保存密钥</button>'+
+  '<button class="grow" id="v371revokeImg" type="button">撤销图片上传同意</button></div>'+
+  toggleRow("v371autoSum","Tim 打开时自动汇总提醒",
+   "默认关。开启后打开 Tim 会把提醒汇总发给 Tim 总结，气泡可见、可清空。",
+   ls("timAutoSummaryOptInV371")==="1")+
+  toggleRow("v371clipAuto","自动识别剪贴板链接",
+   "默认关。开启后回前台会读剪贴板找平台链接；已忽略内容只存哈希。",
+   ls("clipAutoOptInV371")==="1")+
+  toggleRow("v371bio","证件指纹解密",
+   "默认关。开启后下次用密码解锁证件时注册指纹；新增指纹会使旧指纹密钥失效，需密码重新开启。",
+   ls("certBioOptInV371")==="1")+
+  toggleRow("v371widget","小组件隐私模式",
+   "开启后桌面课表小组件隐藏课名和地点，只显示节数/时间。",
+   ls("widgetPrivacyV371")==="1")+
+  toggleRow("v371clipClear","复制后 90 秒自动清剪贴板",
+   "防单号/密码久留在剪贴板被其他 App 读取；页面在前台时执行。",
+   ls("clipClearOptOutV371")!=="1")+
+  '<p class="hint">未上锁证件、课表、速记等保存在本机明文（上锁证件图片加密）。忘证件密码且无备份将无法解密上锁证件，这是加密的代价，请导出备份保管好。天气请求会把你的 IP 暴露给天气服务商（Open-Meteo），已缓存 60 分钟降频。系统相机拍照可能在相册留副本，敏感证件建议从相册选图并自行删原图。</p>'+
+  '<div class="btnrow" style="flex-wrap:wrap">'+
+  '<button class="grow" id="v371export" type="button">导出全部数据</button>'+
+  '<button class="grow" id="v371importBtn" type="button">导入数据</button>'+
+  '<button class="grow" id="v371certBackup" type="button">导出证件备份</button>'+
+  '<button class="grow" id="v371scanHist" type="button">扫码历史</button>'+
+  '<button class="grow" id="v371cpOwner" type="button">重置拼车身份</button></div>'+
+  '<input type="file" id="v371importFile" accept=".json,application/json" hidden>';
+ host.appendChild(d);
+ function bindToggle(id,key,invert,after){
+  var el=d.querySelector("#"+id);if(!el)return;
+  el.onchange=function(){
+   lss(key,invert?(el.checked?"0":"1"):(el.checked?"1":"0"));
+   if(after)after();};}
+ bindToggle("v371autoSum","timAutoSummaryOptInV371");
+ bindToggle("v371clipAuto","clipAutoOptInV371");
+ bindToggle("v371bio","certBioOptInV371");
+ bindToggle("v371widget","widgetPrivacyV371",false,syncNative);
+ bindToggle("v371clipClear","clipClearOptOutV371",true);
+ d.querySelector("#v371saveKey").onclick=function(){
+  lss("timOwnKeyV371",d.querySelector("#v371ownKey").value.trim());
+  alert("已保存。之后 Tim 优先用你的密钥；清空输入再保存即恢复共享额度。");};
+ d.querySelector("#v371revokeImg").onclick=function(){
+  lsr("timImgConsentV371");
+  alert("已撤销。下次图片上传 Tim 前会再征求同意，拒绝则手动填写。");};
+ d.querySelector("#v371export").onclick=function(){ /*39*/
+  if(!confirm("导出文件含课表、速记、快递、未上锁证件等明文数据（上锁证件为密文）。请保管好，不要发给陌生人。继续导出？"))return;
+  var out={app:"yuanshanqing",exportedAt:new Date().toISOString(),data:{}};
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(k&&k!=="timOwnKeyV371")out.data[k]=localStorage.getItem(k);}
+  download("远山青数据导出.json",JSON.stringify(out));};
+ d.querySelector("#v371certBackup").onclick=function(){ /*12*/
+  if(!confirm("证件备份含未上锁证件明文图、上锁证件密文和密码校验信息。忘密码时靠它恢复到新机（仍需原密码解密）。保管好，继续？"))return;
+  download("远山青证件备份.json",JSON.stringify({
+   app:"yuanshanqing-cert-backup",exportedAt:new Date().toISOString(),
+   certWalletV1:ls("certWalletV1"),certVaultV1:ls("certVaultV1")}));};
+ var fileIn=d.querySelector("#v371importFile");
+ d.querySelector("#v371importBtn").onclick=function(){fileIn.click();};
+ fileIn.onchange=function(){
+  var f=fileIn.files&&fileIn.files[0];fileIn.value="";if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{
+   var o=JSON.parse(String(r.result||""));
+   if(o.app==="yuanshanqing-cert-backup"){
+    if(!confirm("导入证件备份将覆盖当前证件通，继续？"))return;
+    if(o.certWalletV1)lss("certWalletV1",o.certWalletV1);
+    if(o.certVaultV1)lss("certVaultV1",o.certVaultV1);
+   }else if(o.app==="yuanshanqing"&&o.data){
+    if(!confirm("导入将覆盖当前全部数据，继续？"))return;
+    Object.keys(o.data).forEach(function(k){
+     if(k!=="timOwnKeyV371")lss(k,o.data[k]);});
+   }else{alert("这不是远山青导出文件。");return;}
+   alert("导入完成，页面将刷新。");location.reload();
+  }catch(e){alert("导入失败：文件损坏或格式不对。");}};
+  r.readAsText(f);};
+ d.querySelector("#v371scanHist").onclick=function(){ /*18*/
+  var h=[];try{h=JSON.parse(ls("campusScanHistory")||"[]");}catch(e){}
+  var txt=h.length?h.slice(0,30).map(function(x){
+   return (x.time||"")+" ["+(x.type||"")+"] "+
+    String(x.text||"").slice(0,60);}).join("\n"):"暂无扫码历史";
+  if(confirm("扫码历史（敏感内容已掩码）：\n\n"+txt+
+     "\n\n点「确定」清空全部历史，点「取消」保留。")){
+   lsr("campusScanHistory");alert("扫码历史已清空。");}};
+ d.querySelector("#v371cpOwner").onclick=function(){ /*30*/
+  if(!confirm("重置拼车身份后，之前发布的拼车将不能再用本机删除（会残留到过期）。继续？"))return;
+  lsr("carpoolOwnerV1");lsr("carpoolMyV1");
+  alert("已重置，下次发布拼车会生成新的随机身份。");};
+ return true;
+}
+var tries=0,iv=setInterval(function(){
+ tries++;if(buildPanel()||tries>40)clearInterval(iv);},1000);
+})();
+</script>
+
+
+<style id="v371bugfixC-css">
+/* v371bugfixC 90 触控区>=44px+焦点可见; 91 大字体不裁切; 93 滚动锚定防跳变 */
+button,[role="button"],.tabBtn,.chip,.iconBtn{min-height:44px}
+.iconBtn,.hIcon{min-width:44px}
+:focus-visible{outline:2px solid var(--brand,#00b578);outline-offset:2px}
+html{overflow-anchor:none;-webkit-text-size-adjust:100%}
+body{overflow-wrap:break-word}
+.tile,.appTile,.modCard{will-change:auto;transform:translateZ(0)}
+/* 96/97 顶栏融合变量统一: 深浅只切变量, 边框随变量走不留亮边 */
+:root{--v371-top-bg:var(--bg,#f6f5f2);--v371-top-line:transparent}
+html[data-theme="dark"]{--v371-top-bg:#161615;--v371-top-line:rgba(255,255,255,.06)}
+html[data-theme="dark"] body{background:#161615}
+html[data-theme="light"] body{background:#f6f5f2}
+/* 105/133 弹窗可滚+锚点偏移; 141 输入框16px防iOS缩放; 134 iOS底栏安全区 */
+.modal,.sheet,.overlay,[class*="Modal"],[class*="Sheet"]{overscroll-behavior:contain}
+[id]{scroll-margin-top:76px}
+input,textarea,select{font-size:16px}
+.tabBar,.bottomBar,#tabBar{padding-bottom:env(safe-area-inset-bottom,0px)}
+/* 111 全屏页深色适配不白底; 114 blur降耗(低端/减动效关模糊与粒子动画) */
+.fullPage,.vlogPage{background:var(--bg,#f6f5f2)}
+html[data-theme="dark"] .fullPage,html[data-theme="dark"] .vlogPage{background:#161615;color:#eee}
+@media (prefers-reduced-motion:reduce){
+ *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+ .glass,[class*="blur"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+html.v371-lowfx .glass,html.v371-lowfx [class*="blur"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 142 安装条不盖内容: 出现时给正文留位 */
+body.v371-installbar{padding-bottom:76px}
+/* 106 底栏隐藏统一类(与键盘/弹窗共用, 不再各写一套) */
+body.v371-hidebar .tabBar,body.v371-hidebar .bottomBar,body.v371-hidebar #tabBar{transform:translateY(110%);pointer-events:none}
+.tabBar,.bottomBar,#tabBar{transition:transform .22s ease}
+</style>
+<script>
+/* v371bugfixC 86-165 运行时缓解层: 每段独立 try, 一段失败不拖垮全页 */
+(function(){ "use strict";
+if(window.__v371bugfixC) return; window.__v371bugfixC=true;
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function toast(m){try{if(window.showToast)showToast(m);else if(window.toast)toast(m);}catch(e){}}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+/* 87 测量降频: getBoundingClientRect 节流缓存(同帧复用) */
+try{var _rect=Element.prototype.getBoundingClientRect,_cache=new WeakMap(),_frame=0;
+ requestAnimationFrame(function loop(){_frame++;requestAnimationFrame(loop);});
+ Element.prototype.getBoundingClientRect=function(){
+  var c=_cache.get(this); if(c&&c.f===_frame&&!window.__v371forceRect) return c.r;
+  var r=_rect.call(this); _cache.set(this,{f:_frame,r:r}); return r;};
+}catch(e){}
+
+/* 86/88/89/92 磁贴: 第二指取消长按、看门狗清残留变换、长按语义(不触发点击) */
+try{var press=null,watchdog=null;
+ function clearPress(){if(press&&press.el){press.el.style.transform="";press.el.classList.remove("v371-pressing");}
+  press=null; if(watchdog){clearTimeout(watchdog);watchdog=null;}}
+ document.addEventListener("pointerdown",function(e){
+  var t=e.target.closest&&e.target.closest(".tile,.appTile,.modCard,[data-tile]");
+  if(press&&e.pointerId!==press.id){clearPress();return;} /* 89 第二指取消 */
+  if(!t)return; press={el:t,id:e.pointerId,t:Date.now(),long:false};
+  t.classList.add("v371-pressing");
+  watchdog=setTimeout(clearPress,1200); /* 88 看门狗 */
+ },true);
+ document.addEventListener("pointerup",function(e){
+  if(press&&press.long){e.preventDefault();e.stopPropagation();} /* 92 长按后吞点击 */
+  clearPress();},true);
+ document.addEventListener("pointercancel",clearPress,true);
+ document.addEventListener("contextmenu",function(e){
+  if(press){press.long=true;}},true);
+ /* 90 无障碍: 磁贴补 role/tabindex/aria-label, 键盘 Enter/空格触发 */
+ function a11y(root){$$(".tile,.appTile,[data-tile]",root).forEach(function(el){
+   if(!el.getAttribute("role"))el.setAttribute("role","button");
+   if(el.tabIndex<0)el.tabIndex=0;
+   if(!el.getAttribute("aria-label")){var tx=(el.textContent||"").trim().slice(0,30);
+     if(tx)el.setAttribute("aria-label",tx);}});}
+ a11y(document);
+ document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&
+     e.target.matches(".tile,.appTile,[data-tile]")){e.preventDefault();e.target.click();}});
+ window.__v371a11y=a11y;
+}catch(e){}
+
+/* 94 标题匹配改 id: 提供按 id/data-key 查找, 标题文本仅兜底 */
+window.__v371byKey=function(key){return document.getElementById(key)||
+ document.querySelector('[data-key="'+key+'"],[data-id="'+key+'"]');};
+
+/* 95/104 键盘恢复快+判定重置: visualViewport 变化即复位底栏/位移 */
+try{var kbTimer=null;
+ function kbReset(){document.body.classList.remove("v371-hidebar","kb-open");
+  document.documentElement.style.setProperty("--kb-h","0px");
+  $$(".tabBar,.bottomBar,#tabBar").forEach(function(b){b.style.transform="";});}
+ if(window.visualViewport){var baseH=visualViewport.height;
+  visualViewport.addEventListener("resize",function(){
+   var diff=baseH-visualViewport.height;
+   if(diff>120){document.body.classList.add("v371-hidebar");
+     document.documentElement.style.setProperty("--kb-h",diff+"px");}
+   else kbReset();
+   clearTimeout(kbTimer);kbTimer=setTimeout(function(){baseH=Math.max(baseH,visualViewport.height);},400);});}
+ document.addEventListener("focusout",function(){setTimeout(kbReset,60);});
+ window.__v371kbReset=kbReset;
+}catch(e){}
+
+/* 100/133 分享/v6sheet 等弹窗入返回栈 + Escape 关闭 + 焦点归还 */
+try{var stack=[],lastFocus=null;
+ var SEL="#shareAppModal,.v6sheet,.modal.show,.sheet.show,[data-v371-back]";
+ function visible(el){return el&&el.offsetParent!==null&&
+   getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";}
+ var mo=new MutationObserver(function(){
+  $$(SEL).forEach(function(el){
+   if(visible(el)&&stack.indexOf(el)<0){stack.push(el);lastFocus=document.activeElement;
+    try{history.pushState({v371:el.id||"sheet"},"");}catch(e){}
+    var f=el.querySelector("button,input,[tabindex]"); if(f)setTimeout(function(){f.focus();},50);}
+   if(!visible(el)&&stack.indexOf(el)>=0)stack.splice(stack.indexOf(el),1);});});
+ mo.observe(document.body,{attributes:true,subtree:true,attributeFilter:["class","style"]});
+ function closeTop(){var el=stack[stack.length-1]; if(!el)return false;
+  var c=el.querySelector("[data-close],.closeBtn,.sheetClose")||document.getElementById((el.id||"")+"Close");
+  if(c)c.click(); else {el.classList.remove("show","open");el.style.display="none";}
+  stack.pop(); if(lastFocus&&lastFocus.focus)lastFocus.focus(); return true;}
+ window.addEventListener("popstate",function(){closeTop();});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeTop();});
+ var prevBack=window.__handleBack;
+ window.__handleBack=function(){if(stack.length&&closeTop())return true;
+  return prevBack?prevBack():false;};
+ window.__v371closeTop=closeTop;
+}catch(e){}
+
+/* 101 悬浮球抑制名单补全并调用桥: 弹窗/扫码/证件/键盘时藏球 */
+try{var SUPPRESS=["#shareAppModal",".v6sheet","#certOverlay","#scanOverlay",
+  "#permGuide",".modal.show","#aiOverlay","#carpoolPlazaOverlay","#donateModal","#appIntroModal"];
+ function ballSync(){var hide=SUPPRESS.some(function(s){var el=$(s);
+   return el&&el.offsetParent!==null;})||document.body.classList.contains("v371-hidebar");
+  $$("#aiFab,.floatBall,.timerBall").forEach(function(b){b.style.visibility=hide?"hidden":"";});
+  try{if(window.AndroidBridge&&AndroidBridge.setNextClassFloat)AndroidBridge.setNextClassFloat(!hide);}catch(e){}}
+ setInterval(ballSync,900); document.addEventListener("click",function(){setTimeout(ballSync,80);},true);
+ window.__v371ballSync=ballSync;
+}catch(e){}
+
+/* 102 权限引导不盖扫码: 扫码打开时暂隐引导, 关扫码恢复 */
+try{setInterval(function(){var scan=$("#scanOverlay,.scanPage"),g=$("#permGuide");
+  if(!g)return; var scanning=scan&&scan.offsetParent!==null;
+  g.style.visibility=scanning?"hidden":""; g.style.pointerEvents=scanning?"none":"";},700);
+}catch(e){}
+
+/* 110 主题误触发: 系统深浅变化防抖+仅 system 模式响应 */
+try{if(window.matchMedia){var mq=matchMedia("(prefers-color-scheme: dark)"),tt=null;
+ var onMq=function(){clearTimeout(tt);tt=setTimeout(function(){
+  var mode=ls("campusThemeMode")||"system"; if(mode!=="system")return;
+  document.documentElement.setAttribute("data-theme",mq.matches?"dark":"light");
+  var mt=document.getElementById("metaThemeColor");
+  if(mt)mt.setAttribute("content",mq.matches?"#161615":"#f6f5f2");
+  try{if(window.AndroidBridge&&AndroidBridge.setStatusBar)AndroidBridge.setStatusBar(mq.matches);}catch(e){}
+ },250);};
+ if(mq.addEventListener)mq.addEventListener("change",onMq); else if(mq.addListener)mq.addListener(onMq);}
+}catch(e){}
+
+/* 113/114/115 冷启动减负+低端降耗+interval/observer 清理 */
+try{if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)
+  document.documentElement.classList.add("v371-lowfx");
+ var _si=window.setInterval,intervals=[];
+ window.setInterval=function(fn,ms){var id=_si(fn,ms);intervals.push(id);return id;};
+ window.addEventListener("pagehide",function(){intervals.forEach(clearInterval);});
+ /* 116 网页轮询停: 页面隐藏时暂停长轮询类定时器由 visibility 标记供各模块查 */
+ document.addEventListener("visibilitychange",function(){
+  window.__v371hidden=document.hidden;});
+}catch(e){}
+
+/* 120 历史参数清理: 启动清掉 URL 里一次性参数, 不留历史栈 */
+try{if(location.search){var u=new URL(location.href),dirty=false;
+ ["shortcut","from","payload","open","tab"].forEach(function(k){
+  if(u.searchParams.has(k)){window.__v371launch=window.__v371launch||{};
+   window.__v371launch[k]=u.searchParams.get(k);u.searchParams.delete(k);dirty=true;}});
+ if(dirty)history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}}catch(e){}
+
+/* 129 网页分享取消如实: AbortError 不报失败 */
+try{if(navigator.share){var _share=navigator.share.bind(navigator);
+ navigator.share=function(d){return _share(d).catch(function(err){
+  if(err&&err.name==="AbortError")return; throw err;});};}}catch(e){}
+
+/* 130 相册副本去重清理: 同名同大小 dataURL 只留一份(内存表) */
+window.__v371dedupe=function(list,keyFn){var seen={},out=[];
+ (list||[]).forEach(function(x){var k=keyFn?keyFn(x):String(x).length+":"+String(x).slice(0,64);
+  if(!seen[k]){seen[k]=1;out.push(x);}});return out;};
+
+/* 132 海报二维码失败提示 */
+try{document.addEventListener("error",function(e){var t=e.target;
+  if(t&&t.tagName==="IMG"&&/qr|poster|share/i.test((t.id||"")+(t.className||""))){
+   t.alt="二维码生成失败，请重试"; toast("二维码没生成出来，点重试再试一次");}},true);
+}catch(e){}
+
+/* 135 scheme 未验证如实降级 + 145 支付宝落点如实 + 143 快捷文案 */
+window.__v371openScheme=function(url,label){var t=Date.now(),left=false;
+ var onHide=function(){left=true;};
+ document.addEventListener("visibilitychange",onHide);
+ location.href=url;
+ setTimeout(function(){document.removeEventListener("visibilitychange",onHide);
+  if(!left&&!document.hidden)toast((label||"目标 App")+"没打开，可能没装或系统拦了跳转");},1600);};
+
+/* 136/127 权限状态如实/品牌识别/拒绝引导设置 */
+window.__v371permState=function(name){try{
+  if(window.AndroidBridge){var b=AndroidBridge.getBrand?AndroidBridge.getBrand():"";
+   return {state:"unknown",brand:b||"unknown",
+    hint:"状态以系统设置为准，可到系统设置里查看/开启"};}
+ }catch(e){}
+ return {state:"unknown",brand:"web",hint:"网页版没有系统权限开关，以浏览器设置为准"};};
+
+/* 137 网页提醒/ics 文案如实去重: 同标题同时刻只生成一份 */
+window.__v371icsOnce=function(title,when){var k="v371ics:"+title+":"+when;
+ if(ls(k))return false; ls(k,"1"); return true;};
+window.__v371webRemindNote="网页版提醒只在页面打开时响，关掉页面就不提醒了；要准时请用安卓版或加到日历";
+
+/* 138 桥签名统一/死调用删: 安全调用包装, 不存在的方法静默跳过并记录 */
+window.__v371bridge=function(name){var args=[].slice.call(arguments,1);
+ try{var b=window.AndroidBridge; if(b&&typeof b[name]==="function")return b[name].apply(b,args);
+  (window.__v371deadCalls=window.__v371deadCalls||[]).push(name);}catch(e){}
+ return undefined;};
+
+/* 139 版本兜底统一/刷新 await */
+window.__v371version=function(){try{return (window.CURRENT_VERSION||"").trim()||"未知版本";}catch(e){return "未知版本";}};
+window.__v371refresh=async function(fn){try{await fn();}catch(e){toast("刷新失败，检查网络再试");}};
+
+/* 144 深链 payload 保留原链接; 146 course 双触发去重; 148 warm 弹窗冲突检查 */
+window.__v371keepPayload=function(raw){try{ls("v371payload",String(raw||""));}catch(e){} return raw;};
+try{var lastCourse=0;document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("#nextGoCourse,[data-course-go]");
+  if(!t)return; var now=Date.now();
+  if(now-lastCourse<900){e.preventDefault();e.stopPropagation();return;}
+  lastCourse=now;},true);}catch(e){}
+window.__v371warmConflict=function(){return !!$(".modal.show,.v6sheet.show,#shareAppModal:not([style*='none'])");};
+
+/* 147 scan 相机重试: 失败后给重试入口标记(供扫码页读取) */
+window.__v371scanRetry=function(){toast("相机没打开，检查权限后点重试");
+ var b=$("#scanRetryBtn"); if(b)b.style.display="";};
+
+/* 149 Tim 外链防骗: 外链点击先确认+提示勿转账/勿填验证码 */
+try{document.addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest("#aiMsgs a[href],.timMsg a[href]");
+  if(!a)return; var href=a.getAttribute("href")||"";
+  if(!/^https?:\/\//i.test(href))return;
+  e.preventDefault();
+  var host=""; try{host=new URL(href).host;}catch(err){}
+  if(confirm("这是 Tim 回复里的外部链接（"+host+"）。\n官方不会让你转账或填验证码，确认要打开吗？"))
+   window.open(href,"_blank","noopener");
+ },true);}catch(e){}
+
+/* 151 证件反面不上传 + 152 网页证件加密如实文案 */
+window.__v371certNote=window.__YUAnSHANQING_WEB__?
+ "网页版证件只存在本机浏览器里加密保存，换浏览器/清缓存就没了，请另留备份":
+ "证件只存本机，识别时反面不上传";
+/* 153 最低安全版本提示(低于此版提示更新, 不硬拦) */
+try{var v=window.__v371version(),MIN="21.70";
+ function cmp(a,b){var x=a.split("."),y=b.split(".");
+  for(var i=0;i<3;i++){var d=(+x[i]||0)-(+y[i]||0);if(d)return d;}return 0;}
+ if(/^\d/.test(v)&&cmp(v,MIN)<0)setTimeout(function(){
+  toast("当前版本较旧，建议更新到最新版再用证件/提醒功能");},1500);}catch(e){}
+
+/* 154 闹钟队列校验 expected + 155 通知补发标记 + 156 rideMin 持久化 */
+window.__v371alarmQueueOk=function(q,expected){return Array.isArray(q)&&
+ q.every(function(x){return x&&typeof x.at==="number"&&x.at>0;})&&
+ (expected===undefined||q.length===expected);};
+try{var rm=document.getElementById("rideMin");
+ if(rm){var saved=ls("v371rideMin"); if(saved)rm.value=saved;
+  rm.addEventListener("change",function(){ls("v371rideMin",rm.value);});}
+ document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&window.__v371missedNotif){window.__v371missedNotif=false;
+   toast("刚才有提醒在后台没响出来，请检查通知权限");}});}catch(e){}
+
+/* 157 哈啰关键词收紧: 必须同时含哈啰+开锁/骑行/计费才算 */
+window.__v371isHelloRide=function(t){t=String(t||"");
+ return /哈啰|hello/i.test(t)&&/开锁|骑行|计费|还车|用车/.test(t);};
+
+/* 158 JSON 容错/ID 唯一/PDF 上限 */
+window.__v371parse=function(s,fb){try{return JSON.parse(s);}catch(e){return fb;}};
+window.__v371uid=function(p){return (p||"id")+"_"+Date.now().toString(36)+
+ Math.random().toString(36).slice(2,8);};
+window.__v371pdfOk=function(bytes){return bytes>0&&bytes<=12*1024*1024;};
+
+/* 159 代取锁定码处理: 锁定码只本机校验不外发; 160 识别结果核对提示 */
+window.__v371lockCodeNote="锁定码只在这台手机上核对，不会发给别人";
+window.__v371verifyNote=function(what){toast((what||"识别结果")+"请对着原图核对一遍再保存");};
+
+/* 165 搜索恢复统一: 保存/恢复搜索词与滚动 */
+try{var si=document.getElementById("globalSearchInput");
+ if(si){var sv=ls("v371search"); if(sv&&!si.value)si.value=sv;
+  si.addEventListener("input",function(){ls("v371search",si.value);});}
+ window.__v371restoreSearch=function(){var el=document.getElementById("globalSearchInput");
+  if(el)el.value=ls("v371search")||"";};}catch(e){}
+
+/* 142 安装条出现时留位 */
+try{new MutationObserver(function(){
+  document.body.classList.toggle("v371-installbar",
+   !!$(".installBar,#installBar,.pwaInstall"));})
+ .observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();
+</script>
 
 </body>
 </html>

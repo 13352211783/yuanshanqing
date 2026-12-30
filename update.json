@@ -1,8 +1,8 @@
 {
-  "versionCode": 342,
-  "versionName": "21.83",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.83/yuanshanqing.apk",
-  "notes": "课程管理里的「放桌面小组件」只检测一次：桌面已有课表小组件就不再显示，没有就一直保留。",
-  "sha256": "2db706df3212ee155c0f214992aa15ee7185165c69d10e159db04546ff8c05d0",
+  "versionCode": 343,
+  "versionName": "21.84",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.84/yuanshanqing.apk",
+  "notes": "检查更新先看更新内容：点检查更新发现新版本时，先显示这一版更新了什么，点「立即更新」才开始下载，点「以后再说」就不下载。",
+  "sha256": "89c23717a67a812c00f682bcf5951f0cc8f7d4c5771c588d51b47ca7f0a51d5a",
   "size": 6222969
 }

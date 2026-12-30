@@ -1,8 +1,8 @@
 {
-  "versionCode": 339,
-  "versionName": "21.80",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.80/yuanshanqing.apk",
-  "notes": "不用再点确认了：所有确认弹窗删掉，默认同意直接执行；检查更新发现新版直接下载；Tim设提醒直接设好。",
-  "sha256": "d5890126dc8bac2a28d18f945ff96af5b2b0055bdecc61d7acece5dfebf59b74",
+  "versionCode": 340,
+  "versionName": "21.81",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.81/yuanshanqing.apk",
+  "notes": "下载更快，微信码破图修好了：8线程分段下载；微信码裁切后正常显示，旧破图自动清掉重新添加。",
+  "sha256": "eafc469c6b1697bf244504de8dd3449622fd74c64a2889e0b48f9ad2c329e5c1",
   "size": 6218873
 }

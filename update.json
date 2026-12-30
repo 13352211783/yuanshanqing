@@ -1,8 +1,8 @@
 {
-  "versionCode": 335,
-  "versionName": "21.76",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.76/yuanshanqing.apk",
-  "notes": "隐私与数据只留 Tim 密钥了",
-  "sha256": "78a7753e85f1c965207c9e90a6431710890de385b8cc49182a77a688bb3863c2",
+  "versionCode": 336,
+  "versionName": "21.77",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.77/yuanshanqing.apk",
+  "notes": "几处小调整",
+  "sha256": "668394eb27331bf6f6bd383cc2abee9f1a67372a06167869458a6d43c18e1e2b",
   "size": 6218873
 }

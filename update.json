@@ -1,8 +1,8 @@
 {
-  "versionCode": 349,
-  "versionName": "21.90",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.90/yuanshanqing.apk",
-  "notes": "桌面名字改成远山青：软件在手机桌面上显示的名字改成「远山青」，装上这一版后桌面图标下面就是这个名字。",
-  "sha256": "b651fdb77050d3d08cf98a398d7447a67a1fde2c2489bcda1238c568448d659d",
+  "versionCode": 350,
+  "versionName": "21.91",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.91/yuanshanqing.apk",
+  "notes": "权限页往上挪，顶部白边没了：权限可选开启那一页往上挪了一点，能多看到几项；屏幕最上面那条和下面颜色不一样的白边也修好了，页面现在真正铺满全面屏。",
+  "sha256": "04e5d5307ef4da870159d76e29616cf21ff1f8ef31b633f1e282ef8beeb5d560",
   "size": 6227065
 }

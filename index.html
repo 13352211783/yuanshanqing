@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.77";
+var WEB_VERSION="21.78";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -515,7 +515,7 @@ else boot();
 </script>
 
 <!-- v345c 111 CSP: 本地单文件App,内联脚本样式必须保留;连接只放行Tim(火山方舟)/天气(Open-Meteo)/更新清单(GitHub raw),图片放行 data/blob/https 不破坏证件/分享图预览 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; /* v371bugfixA 25 img-src收紧; script-src因单文件内联保留unsafe-inline */ media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ark.cn-beijing.volces.com https://api.open-meteo.com https://raw.githubusercontent.com wss://broker-cn.emqx.io:8084 wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; /* v348carpool */ object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; /* v371bugfixA 25 img-src收紧; script-src因单文件内联保留unsafe-inline */ media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ark.cn-beijing.volces.com https://api.open-meteo.com https://raw.githubusercontent.com wss://broker-cn.emqx.io:8084 wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; /* v348carpool */ object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:" />
 <link rel="icon" href="data:," />
 <script>/* v283minor 34 id冲突: 同名模块编号自动加后缀, 不与已有元素撞 */
 window.uniqId=function(base,el){var id=base,n=2;
@@ -20998,8 +20998,8 @@ carpoolCard.innerHTML=
  '<div id="cpList"></div>';
 var CP_TOPIC="yuanshanqing/carpool/v1/post/";
 var CP_BROKERS=["wss://broker-cn.emqx.io:8084/mqtt",
- "wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
-var cpPosts={},cpKind="offer",cpFilter="all",cpWs=null,cpConnected=false,cpUserOpened=false, /* v371bugfixA 31 启动不自动连 */
+ "wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"] /* v374cpfix 多一条线路 */;
+var cpPosts={},cpKind="offer",cpFilter="all",cpWs=null,cpConnected=false,cpUserOpened=true, /* v374cpfix 恢复自动联网 */
  cpBrokerIdx=0,cpRetryTimer=null,cpPingTimer=null,cpLastPublish=0,cpBuf=null;
 function cpEl(id){return carpoolCard.querySelector("#"+id);}
 function cpMsg(t){cpEl("cpMsg").textContent=t||"";}
@@ -21120,8 +21120,10 @@ function cpPacket(type,body){
  return new Uint8Array([type].concat(cpEncLen(body.length),body));}
 function cpSend(bytes){if(cpWs&&cpWs.readyState===1)cpWs.send(bytes);}
 var cpPktId=1;
-function cpPublishRaw(topic,payload,retain){ /* v371bugfixA 29 QoS1 */
+function cpPublishRaw(topic,payload,retain,cb){ /* v374cpfix QoS1+确认回调 */
  var pid=cpPktId=(cpPktId%65535)+1;
+ if(cb){cpPendingAck[pid]=cb;setTimeout(function(){
+  if(cpPendingAck[pid]){delete cpPendingAck[pid];cb(false);}},6000);}
  var body=cpEncStr(topic).concat([Math.floor(pid/256),pid%256],Array.from(new TextEncoder().encode(payload)));
  cpSend(cpPacket(retain?0x33:0x32,body));
 }
@@ -21133,6 +21135,8 @@ function cpHandlePacket(typeByte,body){ /* v371bugfixA 29 */
   cpSend(cpPacket(0x82,sub));
   cpRender();return;
  }
+ if(type===4&&body.length>=2){var _pid=body[0]*256+body[1]; /* v374cpfix PUBACK */
+  if(cpPendingAck[_pid]){var _cb=cpPendingAck[_pid];delete cpPendingAck[_pid];_cb(true);}return;}
  if(type!==3||body.length<2)return; /* 只处理 PUBLISH */
  var tl=body[0]*256+body[1];
  if(body.length<2+tl)return;
@@ -21184,18 +21188,18 @@ function cpConnect(){
  try{ws=new WebSocket(url,"mqtt");}catch(e){cpScheduleRetry();return;}
  cpWs=ws;ws.binaryType="arraybuffer";cpBuf=null;
  var opened=false;
- var failTimer=setTimeout(function(){
-  if(!opened){try{ws.close();}catch(e){}}
+ var failTimer=setTimeout(function(){ /* v374cpfix 连上WS但无CONNACK也算失败换线路 */
+  if(!cpConnected){try{ws.close();}catch(e){}}
  },9000);
  ws.onopen=function(){
-  opened=true;clearTimeout(failTimer);
+  opened=true; /* v374cpfix 等CONNACK再清超时 */
   var cid="ysq"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   var body=cpEncStr("MQTT").concat([4,2,0,60],cpEncStr(cid));
   cpSend(cpPacket(0x10,body));
   clearInterval(cpPingTimer);
   cpPingTimer=setInterval(function(){cpSend(new Uint8Array([0xC0,0]));},30000);
  };
- ws.onmessage=function(ev){cpOnData(ev.data);};
+ ws.onmessage=function(ev){cpOnData(ev.data);if(cpConnected)clearTimeout(failTimer);};
  ws.onerror=function(){try{ws.close();}catch(e){}};
  ws.onclose=function(){
   clearTimeout(failTimer);clearInterval(cpPingTimer);
@@ -21212,14 +21216,14 @@ function cpScheduleRetry(){
  cpRetryTimer=setTimeout(function(){
   if(!document.hidden)cpConnect();
   else cpScheduleRetry();
- },6000);
+ },2500); /* v374cpfix 重试更快 */
 }
 cpEl("cpRefresh").onclick=function(){
  cpUserOpened=true; /* v371bugfixA 31 */
  cpMsg("");
  if(cpConnected){cpRender();cpMsg("已是最新，广场共 "+
   Object.keys(cpPosts).map(function(k){return cpPosts[k];}).filter(cpValid).length+" 条");}
- else{cpBrokerIdx=0;cpConnect();}
+ else{cpBrokerIdx=0;if(cpWs&&!cpConnected){try{cpWs.close();}catch(e){}cpWs=null;}cpConnect();} /* v374cpfix 卡住强制重连 */
 };
 carpoolCard.querySelectorAll("#cpKind button").forEach(function(b){
  b.onclick=function(){cpKind=b.dataset.k;
@@ -21289,8 +21293,7 @@ cpEl("cpPublish").onclick=function(){
  cpEl("cpTo").addEventListener("change",function(){
   cpEl("cpToCustom").style.display=cpEl("cpTo").value==="__other"?"":"none";});
 })();
-cpCacheLoad();cpRender(); /* v371bugfixA 31 打开拼车点刷新/发布才联网 */
-try{cpSetState("未联网 · 点刷新查看广场（联网会暴露IP给公共服务器）","");}catch(e){}
+cpCacheLoad();cpRender();cpConnect(); /* v374cpfix 自动联网 */
 document.addEventListener("visibilitychange",function(){
  if(!document.hidden&&cpUserOpened&&!cpConnected)cpConnect();});
 setInterval(function(){if(!document.hidden)cpRender();},60000);
@@ -25448,11 +25451,14 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.77"; /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.78"; /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.78",date:"2026-12-30",title:"更新下载更快了",items:[
+  "检查更新下载安装包改成多线程分段下载，速度更快；服务器不支持时自动退回普通下载，校验照常。",
+  "设置里的 Tim 密钥单独换了紫蓝色，一眼能找到。拼车恢复自动联网，连不上会自动换线路重试，不会卡住。"]},
  {v:"21.77",date:"2026-12-30",title:"几处小调整",items:[
   "桌面小组件卡从首页挪到课程表下面了；Tim 的快速/深度按钮排成一行更好看；天气卡的刷新按钮删掉了，天气会自动更新。",
   "首页 Tim 提醒没事时自动隐藏，有事一定会显示，不用手动藏。"]},
@@ -33810,6 +33816,24 @@ try{new MutationObserver(function(){
 #globalSearch .gsCancel:active{transform:scale(.95);background:rgba(10,122,92,.2)!important}
 html[data-theme="dark"] #globalSearch .gsCancel{color:#5eead4!important;
  background:rgba(20,184,166,.14)!important;border-color:rgba(20,184,166,.4)!important}
+</style>
+
+<style id="v374timkeycolor">
+/* v374speed Tim密钥模块单独配色: 紫蓝渐变, 与其他卡区分 */
+#v372timkey{background:linear-gradient(150deg,#eef2ff,#f5f3ff 55%,#fdf4ff)!important;
+ border:1px solid rgba(124,58,237,.35)!important}
+#v372timkey h2{color:#5b21b6!important}
+#v372timkey .hint{color:#6d28d9!important;opacity:.85}
+#v372timkey input{border:1.5px solid rgba(124,58,237,.45)!important;background:#fff!important}
+#v372saveKey{background:linear-gradient(120deg,#7c3aed,#2563eb)!important;color:#fff!important;
+ border:none!important;border-radius:999px!important;padding:10px 20px!important;
+ font-weight:800!important;box-shadow:0 3px 10px rgba(124,58,237,.35)}
+#v372saveKey:active{transform:scale(.95)}
+html[data-theme="dark"] #v372timkey{background:linear-gradient(150deg,#1e1b3a,#241a3f 55%,#2a1836)!important;
+ border-color:rgba(167,139,250,.45)!important}
+html[data-theme="dark"] #v372timkey h2{color:#c4b5fd!important}
+html[data-theme="dark"] #v372timkey .hint{color:#a78bfa!important}
+html[data-theme="dark"] #v372timkey input{background:#17142b!important;color:#ede9fe!important}
 </style>
 </body>
 </html>

@@ -1,8 +1,8 @@
 {
-  "versionCode": 338,
-  "versionName": "21.79",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.79/yuanshanqing.apk",
-  "notes": "代取微信码自动裁切联动",
-  "sha256": "4656855dc2775a9793ba98706bb7bb1d7e14ecbd30c5d699faf819d762f6287a",
+  "versionCode": 339,
+  "versionName": "21.80",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.80/yuanshanqing.apk",
+  "notes": "不用再点确认了：所有确认弹窗删掉，默认同意直接执行；检查更新发现新版直接下载；Tim设提醒直接设好。",
+  "sha256": "d5890126dc8bac2a28d18f945ff96af5b2b0055bdecc61d7acece5dfebf59b74",
   "size": 6218873
 }

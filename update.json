@@ -1,8 +1,8 @@
 {
-  "versionCode": 347,
-  "versionName": "21.88",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.88/yuanshanqing.apk",
-  "notes": "翻译更像人说的话了：译文更自然顺口、有人味，不再机翻腔；原文口语译文就口语，正式的保持正式准确。还加了手机本地校园小词典和语气判断，辅导员、绩点、补考、查寝这些校园词翻得更准。",
-  "sha256": "195286da55ab5673b4d41980f7197c79452f40e7ecb01a9f2ebf39a4229bf784",
+  "versionCode": 348,
+  "versionName": "21.89",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.89/yuanshanqing.apk",
+  "notes": "科目事项选类型不再弹系统灰色单选框，改成五枚彩色胶囊一行选完，点哪个哪个亮。",
+  "sha256": "89e60ef67ce81adb4206af09e3323fe850fbd9db8c7b9211fc1d8ac9b29857c1",
   "size": 6227065
 }

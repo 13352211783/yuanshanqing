@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.83";
+var WEB_VERSION="21.84";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25476,11 +25476,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.83"; /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.84"; /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.84",date:"2026-12-30",title:"检查更新先看更新内容",items:[
+  "点检查更新发现新版本时，先把这一版更新了什么显示出来，点「立即更新」才开始下载，点「以后再说」就不下载。不再一发现新版就直接下载。"]},
  {v:"21.83",date:"2026-12-30",title:"课表小组件装好了就收起那一块",items:[
   "课程管理里的「放桌面小组件」和首页小组件卡一样，只在第一次打开时检测一次：桌面已经有课表小组件，这一块以后就不再显示；没有就一直保留。不再反复检测。"]},
  {v:"21.82",date:"2026-12-30",title:"小组件卡不再一闪一闪",items:[
@@ -27773,7 +27775,13 @@ window.__updateCheckResult = function(json){
  }
  pending = r;
  setBusy(false);
- startDownload(); /* v376noconfirm 有新版直接下载, 不再确认 */
+ /* v380updateconfirm 先显示更新内容, 确认后再下载(只恢复检查更新这一步) */
+ var sizeTxt = (r.size > 0) ? " · 安装包 " + (r.size/1000000).toFixed(2) + " MB" : "";
+ showModal("有新版本 " + (r.versionName||""),
+  "当前版本 " + (local.versionName||"") + sizeTxt,
+  '<div class="umNotes">' + esc(r.notes || "这一版修了一些问题，更新后会更好用。") + '</div>',
+  [{label:"以后再说", onClick:closeModal},
+   {label:"立即更新", primary:true, onClick:function(){ startDownload(); }}]);
 };
 function startDownload(){
  if(updPhase==="downloading")return; /* v345c 78 防重复点击重复下载 */

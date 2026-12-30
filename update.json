@@ -1,8 +1,8 @@
 {
-  "versionCode": 340,
-  "versionName": "21.81",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.81/yuanshanqing.apk",
-  "notes": "下载更快，微信码破图修好了：8线程分段下载；微信码裁切后正常显示，旧破图自动清掉重新添加。",
-  "sha256": "eafc469c6b1697bf244504de8dd3449622fd74c64a2889e0b48f9ad2c329e5c1",
+  "versionCode": 341,
+  "versionName": "21.82",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.82/yuanshanqing.apk",
+  "notes": "小组件卡只检测一次：桌面已有小组件以后永不显示，没有就一直保留，切菜单不再闪烁。",
+  "sha256": "d73b7ce982c1956a3570921d1a9391d62af01e14a04943c1301cb71ae20b6f8a",
   "size": 6218873
 }

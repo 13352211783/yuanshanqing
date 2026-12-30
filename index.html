@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.95";
+var WEB_VERSION="21.96";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25530,11 +25530,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.95"; /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.96"; /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.96",date:"2026-12-30",title:"软件介绍那一行变简洁了",items:[
+  "设置里「关于」下面两行变简洁了：「软件介绍」和「分享」，下面那行小字都删掉了，看着清爽一点。"]},
  {v:"21.95",date:"2026-12-30",title:"小组件已在桌面就收起引导卡",items:[
   "修了一个问题：小组件明明已经在桌面上了，「桌面小组件」那张卡还一直显示。现在只要检测到桌面已有小组件，这张卡就自动收起、不再出现；课表小组件那一块也一样。"]},
  {v:"21.94",date:"2026-12-30",title:"天气卡改看明日温度",items:[
@@ -33183,8 +33185,7 @@ function ensureRow(){
   +'<button type="button" id="appIntroRow" aria-label="软件介绍">'
   +'<span class="aiIco"><svg viewBox="0 0 24 24">'
   +'<path d="M3 19 9 8l4 6 3-4 5 9Z"/><circle cx="17.5" cy="5.5" r="1.8"/></svg></span>'
-  +'<span class="aiTxt"><b>关于远山青 · 软件介绍</b>'
-  +'<span>优点、每个功能怎么用，还有后台那些看不见的用心</span></span>'
+  +'<span class="aiTxt"><b>软件介绍</b></span>'
   +'<span class="aiChev">›</span></button>';
  var first=card.querySelector(".setGroup");
  if(first)card.insertBefore(g,first);else card.appendChild(g);
@@ -33378,8 +33379,7 @@ function ensureRow(){
  b.innerHTML='<span class="saIco"><svg viewBox="0 0 24 24">'
   +'<path d="M12 15V4M8 7.5 12 3.5 16 7.5"/>'
   +'<path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></span>'
-  +'<span class="saTxt"><b>分享远山青</b>'
-  +'<span>生成下载二维码海报，同学扫码就能装</span></span>'
+  +'<span class="saTxt"><b>分享</b></span>'
   +'<span class="saChev">›</span>';
  b.onclick=openShare;
  about.appendChild(b);

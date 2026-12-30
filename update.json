@@ -1,8 +1,8 @@
 {
-  "versionCode": 356,
-  "versionName": "21.97",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.97/yuanshanqing.apk",
-  "notes": "快捷页底部恢复条不再上下跳：之前横幅恢复条和模块恢复条每隔几秒轮流把自己搬到最下面，顺序反复互换；现在恢复条已经在底部就不动了。",
-  "sha256": "50e42e631b756b639ba8b2b179d6b6fe0001d2092ae3bfe60c8a9d7e7002ead8",
+  "versionCode": 357,
+  "versionName": "21.98",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.98/yuanshanqing.apk",
+  "notes": "科目类型胶囊改成两排，个头小一点，配色换成柔和搭调的颜色。",
+  "sha256": "a9329f34445409e697aacedcbf9fc6abcee6d8feb56625361a1e6ea17be1639c",
   "size": 6231161
 }

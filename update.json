@@ -1,8 +1,8 @@
 {
-  "versionCode": 333,
-  "versionName": "21.74",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.74/yuanshanqing.apk",
-  "notes": "分享弹窗更简洁了：删掉啰嗦说明，只留一句居中。含介绍页头图重排、分享图二维码删字、关于两行紧凑。",
-  "sha256": "3fe64e4063c59311a9a6f262bf0e3bbff5fb962887d13d566dd4d5f0864cae02",
-  "size": 6190032
+  "versionCode": 334,
+  "versionName": "21.75",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.75/yuanshanqing.apk",
+  "notes": "165个问题大修复：隐私更严、提醒课表快递车票拼车Tim逻辑修复、磁贴弹窗深色网页版修复，新增数据导出导入，Tim默认快速模式。",
+  "sha256": "7ee6cbe52d4412ae47fea002b99313a8df195e7913421fdfd598825d981f6e20",
+  "size": 6218873
 }

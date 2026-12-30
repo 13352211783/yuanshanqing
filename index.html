@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.85";
+var WEB_VERSION="21.86";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25476,11 +25476,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.85"; /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.86"; /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.86",date:"2026-12-30",title:"用水码输入能返回上一步了",items:[
+  "输入用水码时按返回键，会先退回用水码显示，不会直接退出软件；输入框下面的取消按钮也改成了「返回上一步」。没保存的输入不会存上。"]},
  {v:"21.85",date:"2026-12-30",title:"点击震动修好了",items:[
   "点击震动开关开着却感觉不到震动的问题修好了：以前震得太轻，等于没震。现在点按钮、页签和开关会明确轻震一下；开关关掉就不震，和音效分开控制。"]},
  {v:"21.84",date:"2026-12-30",title:"检查更新先看更新内容",items:[
@@ -33913,5 +33915,24 @@ html[data-theme="dark"] #v372timkey h2{color:#c4b5fd!important}
 html[data-theme="dark"] #v372timkey .hint{color:#a78bfa!important}
 html[data-theme="dark"] #v372timkey input{background:#17142b!important;color:#ede9fe!important}
 </style>
+<script>
+/* v382waterback 用水码输入返回上一步: 输入中按返回先退回显示, 不保存不退出 */
+(function(){
+"use strict";
+var cancel=document.getElementById("waterCancel");
+if(cancel)cancel.textContent="返回上一步";
+var prevBack=window.__handleBack;
+window.__handleBack=function(){
+ var card=document.getElementById("waterCard");
+ if(card&&card.classList.contains("editing")){
+  var c=document.getElementById("waterCancel");
+  if(c)c.click();else card.classList.remove("editing");
+  try{if(document.activeElement)document.activeElement.blur();}catch(e){}
+  return true;
+ }
+ return prevBack?prevBack():false;
+};
+})();
+</script>
 </body>
 </html>

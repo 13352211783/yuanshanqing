@@ -1,8 +1,8 @@
 {
-  "versionCode": 359,
-  "versionName": "22.00",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v22.00/yuanshanqing.apk",
-  "notes": "更新下载多源自动切换，不开加速也能下；Tim自动总结不显示提问。",
-  "sha256": "c66cc73ad7b21cdc84ca5c961db9201921d28144d2f41c9caa47546901e8578e",
+  "versionCode": 360,
+  "versionName": "22.01",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v22.01/yuanshanqing.apk",
+  "notes": "更新下载多源自动切换；Tim自动总结不显示提问；常驻通知开关权限逻辑修复。",
+  "sha256": "c4aab0c04c71064c0962c1d3f3117b47976a0009c222b165d6e8a619fe85d6f8",
   "size": 6231161
 }

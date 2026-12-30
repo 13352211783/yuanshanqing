@@ -1,8 +1,8 @@
 {
-  "versionCode": 344,
-  "versionName": "21.85",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.85/yuanshanqing.apk",
-  "notes": "点击震动修好了：以前震得太轻感觉不到，现在点按钮、页签和开关会明确轻震一下，开关关掉就不震。另外检查更新会先显示更新内容，点「立即更新」才下载。",
-  "sha256": "90505bc5930d7653dfd7308c0d6b07348c1824a6932198c63b35c056c21a0bfe",
+  "versionCode": 345,
+  "versionName": "21.86",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.86/yuanshanqing.apk",
+  "notes": "用水码输入能返回上一步了：输入时按返回键先退回用水码显示，不直接退出；取消按钮改成「返回上一步」。另外点击震动修好了，检查更新会先显示更新内容再确认下载。",
+  "sha256": "9c7da7543b2cf622958c0c402997e67793ad8b850993dddc19b0af41ece8de86",
   "size": 6222969
 }

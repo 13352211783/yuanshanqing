@@ -1,8 +1,8 @@
 {
-  "versionCode": 345,
-  "versionName": "21.86",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.86/yuanshanqing.apk",
-  "notes": "用水码输入能返回上一步了：输入时按返回键先退回用水码显示，不直接退出；取消按钮改成「返回上一步」。另外点击震动修好了，检查更新会先显示更新内容再确认下载。",
-  "sha256": "9c7da7543b2cf622958c0c402997e67793ad8b850993dddc19b0af41ece8de86",
+  "versionCode": 346,
+  "versionName": "21.87",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.87/yuanshanqing.apk",
+  "notes": "天气卡删掉数据来源行，穿衣建议按体感、风、雨雪等实时天气生成；搜索页换配色，取消按钮美化。",
+  "sha256": "c4997bf29198947f65a5855e6c0c9cbbc8c1239f0cac7d35bf62dae801475f5d",
   "size": 6222969
 }

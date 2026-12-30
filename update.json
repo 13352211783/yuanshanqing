@@ -1,8 +1,8 @@
 {
-  "versionCode": 353,
-  "versionName": "21.94",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.94/yuanshanqing.apk",
-  "notes": "天气卡下面那行穿衣的话删掉了，改成显示明日的温度，并写明比今天高几度还是低几度。",
-  "sha256": "94a6e305aa075cd244b72e7443c4d5ab26d1bf2aae7394c8067df20eb18944c3",
+  "versionCode": 354,
+  "versionName": "21.95",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.95/yuanshanqing.apk",
+  "notes": "小组件已在桌面就收起引导卡：修了小组件明明已经在桌面上、「桌面小组件」卡还一直显示的问题，检测到桌面已有小组件就自动收起、不再出现，课表小组件那一块也一样。",
+  "sha256": "827601bc84c51ea78acd1e03ab24db69636e05697a46a0d48a73474874525000",
   "size": 6227065
 }

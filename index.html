@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.87";
+var WEB_VERSION="21.88";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -21376,7 +21376,7 @@ var trCard=document.createElement("section");
 trCard.className="card";trCard.id="translateCard";
 trCard.innerHTML=
  '<h2><span class="hIcon"><svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2c0 4-2.5 7.5-5.5 9M6 8.5c1.2 2.8 3.8 5.3 7 6.5"/><path d="M13 21l4-9 4 9M14.6 17.5h4.8"/></svg></span>翻译</h2>'+
- '<p class="hint">打字翻译,或拍照/选图翻译图片里的文字。Tim 在线翻译,中英自动判断。</p>'+
+ '<p class="hint">打字翻译,或拍照/选图翻译图片里的文字。Tim 在线翻译,译得更自然顺口,中英自动判断。</p>'+
  '<div class="dtChips" id="trDir">'+
  '<button type="button" data-d="auto" class="sel">中英互译</button>'+
  '<button type="button" data-d="en">译成英文</button>'+
@@ -21404,6 +21404,53 @@ trCard.querySelectorAll("#trDir button").forEach(function(b){b.onclick=function(
 function trMsg(t){trCard.querySelector("#trMsg").textContent=t||"";}
 function trShow(t){var o=trCard.querySelector("#trOut");o.textContent=t;o.classList.add("show");
  trCard.querySelector("#trOps").style.display="flex";}
+/* v384trnatural 翻译风格: 有人味/口语自然/贴合原文语气, 准确优先, 不机翻腔 */
+var TR_STYLE="译文要像母语者平时自然说的话,有人味、顺口,不要机翻腔:先吃透原意和语气,再用目标语言重新说一遍,不要逐词对译、不要照搬原文的句式和语序。"+
+ "原文口语随意,译文就口语随意:英文可用don't、I'm这类缩写和日常说法,中文用平时说话的词和语气,日文用自然口语;"+
+ "原文正式、学术或公文,译文保持正式准确,只是别生硬,不要硬改成口语。"+
+ "俚语、习语、玩笑、网络用语换成目标语言里意思和味道相近的说法,别直译得莫名其妙。"+
+ "长句可以拆成短句,多余的代词和「的、被、进行、关于、对于」这类翻译腔能省就省,读起来要顺。"+
+ "准确第一:意思、语气、数字、日期、人名地名、专有名词一个不能错,不增不删、不自己发挥;拿不准的词宁可直白准确,也别为了顺口编。";
+/* v384trnatural 本地辅助(手机本地跑,不联网不用模型): 校园/日常小词典命中才注入提示词,
+   本地判原文口语/正式给提示, 译文回来做安全清理(去"译文:"前缀/整句引号)。
+   端侧翻译大模型评估: 包会从6MB涨到几百MB起、速度和质量都不如Tim在线,故不塞假模型。 */
+var TR_GLOSSARY=[
+ ["沈阳航空航天大学","Shenyang Aerospace University"],["沈航","Shenyang Aerospace University (SAU)"],
+ ["辅导员","class counselor"],["班长","class monitor"],["寝室","dorm room"],["宿舍","dorm / dormitory"],
+ ["食堂","cafeteria"],["校园卡","campus card"],["学分","credits"],["绩点","GPA"],
+ ["选课","sign up for classes"],["退课","drop a class"],["补考","make-up exam"],["重修","retake a course"],
+ ["期末考试","final exam"],["奖学金","scholarship"],["助学金","financial aid"],["社团","student club"],
+ ["学生会","student union"],["志愿者","volunteer"],["快递驿站","package pickup station"],["取件码","pickup code"],
+ ["洗衣房","laundry room"],["查寝","dorm check"],["熄灯","lights-out"],["门禁","access control / curfew check"],
+ ["图书馆","library"],["自习室","study room"],["实验室","lab"],["课表","class schedule"],
+ ["上课","have class"],["下课","class is over"],["作业","homework / assignment"],["论文","paper / thesis"],
+ ["答辩","thesis defense"],["实习","internship"],["请假","ask for leave"],["军训","military training"],
+ ["运动会","sports meet"],["讲座","lecture"],["招聘会","job fair"],["外卖","food delivery"],
+ ["拼车","share a ride / carpool"],["高铁","high-speed train"],["学生证","student ID"],["身份证","ID card"],
+ ["微信","WeChat"],["支付宝","Alipay"],["扫码","scan the code"],["热水","hot water"],["校门","school gate"]];
+function trGlossaryHint(text){
+ var hits=[],low=String(text).toLowerCase();
+ TR_GLOSSARY.slice().sort(function(a,b){return b[0].length-a[0].length;}).forEach(function(p){
+  if(hits.length>=12)return;
+  if(text.indexOf(p[0])>=0||low.indexOf(p[1].toLowerCase().split(" /")[0])>=0)hits.push(p[0]+"="+p[1]);});
+ return hits.length?"本地词典命中的词优先按这个译法,但要自然融进句子里,别生硬套:"+hits.join(";")+"。":"";
+}
+function trRegisterHint(text){
+ var casual=(String(text).match(/哈哈|嘿嘿|啦|呀|嘛|咱|咋|啥|gonna|wanna|yeah|lol|haha|😀|😂|🤣|😅|👍|🙏/gi)||[]).length;
+ var formal=(String(text).match(/通知|特此|兹| hereby|pursuant|通知如下|请于|务必|相关部门|研究表明|综上所述/gi)||[]).length;
+ if(casual>formal)return "本地判断:原文偏口语随意,译文跟着随意自然。";
+ if(formal>casual)return "本地判断:原文偏正式,译文保持正式准确。";
+ return "";
+}
+function trPolish(t){
+ t=String(t||"").replace(/\u3000/g," ").trim();
+ t=t.replace(/^(译文|翻译|Translation)\s*[:：]\s*/i,"");
+ var pairs=[["“","”"],['"','"'],["「","」"]];
+ for(var i=0;i<pairs.length;i++){
+  if(t.length>2&&t.charAt(0)===pairs[i][0]&&t.charAt(t.length-1)===pairs[i][1]
+     &&t.indexOf("\n")<0&&t.slice(1,-1).indexOf(pairs[i][1])<0){t=t.slice(1,-1).trim();break;}}
+ return t.replace(/\n{3,}/g,"\n\n");
+}
 function dirText(){
  return trDir==="en"?"英文":trDir==="zh"?"中文":trDir==="ja"?"日文":
   "中文或英文(原文是中文就译成英文,原文是英文就译成中文)";
@@ -21415,8 +21462,8 @@ function doTranslate(){
  if(!window.__shanqingAsk){trMsg("Tim 还没准备好,稍后再试");trBusy=false;return;}
  window.__shanqingAsk("把下面文字翻译成"+dirText()+
   "。只输出译文本身,不要解释、不要加引号,保留原有分段:\n\n"+text,null,
-  "你是专业翻译。只输出译文。")
- .then(function(r){trShow(String(r).trim());trMsg("");})
+  "你是把话说得自然的专业翻译。"+TR_STYLE+trRegisterHint(text)+trGlossaryHint(text)+"只输出译文。")
+ .then(function(r){trShow(trPolish(r));trMsg("");})
  .catch(function(e){trMsg(e&&e.message?e.message:"翻译失败,再试一次");})
  .then(function(){trBusy=false;});
 }
@@ -21427,8 +21474,8 @@ function handleTrPhoto(file){
   return window.__shanqingAsk(
    "识别图片中的全部文字,翻译成"+dirText()+
    "。先输出译文;如果原文较短,再空一行附上原文。图中没有文字就回复:图中没有可翻译的文字。",
-   [url],"你是图片文字识别与翻译助手。");
- }).then(function(r){trShow(String(r).trim());trMsg("");})
+   [url],"你是图片文字识别与翻译助手。先认准图中原文再翻译,数字、日期、专有名词照原文核对,认不清的别猜。"+TR_STYLE);
+ }).then(function(r){trShow(trPolish(r));trMsg("");})
  .catch(function(e){trMsg(e&&e.message?e.message:"识别失败,再试一次");})
  .then(function(){trBusy=false;});
 }
@@ -25524,11 +25571,15 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.87"; /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.88"; /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.88",date:"2026-12-30",title:"翻译更像人说的话了",items:[
+  "翻译的说法改了：以前容易一股机翻腔，现在会先看懂原意和语气，再用平时自然说话的方式重新说一遍，读起来顺口、有人味。打字翻译和拍照翻译都一样。",
+  "原文随便口语，译文就跟着口语；原文是正式通知、论文这类，译文还是正式准确，不会硬改成大白话。数字、日期、人名地名和专有名词照样一个不错，不增不删。",
+  "还加了手机本地的小帮手：内置一份校园日常小词典（辅导员、绩点、补考、查寝这些），翻之前先在本地认出这些词、判断原文是口语还是正式，再让 Tim 按这个来翻，校园词更准、语气更对。"]},
  {v:"21.87",date:"2026-12-30",title:"天气卡更清爽，穿衣建议会变了",items:[
   "天气卡下面那行数据来源和更新时间删掉了，卡片更短。拿不到新天气时还是会提醒你这是上次的天气，不会冒充实时的。",
   "穿衣建议不再是固定一句话：会按体感温度、风和阵风、雨雪雾雷、降水、湿度和昼夜温差实时生成，天冷天热、下雨下雪、大风天说的都不一样。",

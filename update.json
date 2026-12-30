@@ -1,8 +1,8 @@
 {
-  "versionCode": 346,
-  "versionName": "21.87",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.87/yuanshanqing.apk",
-  "notes": "天气卡删掉数据来源行，穿衣建议按体感、风、雨雪等实时天气生成；搜索页换配色，取消按钮美化。",
-  "sha256": "c4997bf29198947f65a5855e6c0c9cbbc8c1239f0cac7d35bf62dae801475f5d",
-  "size": 6222969
+  "versionCode": 347,
+  "versionName": "21.88",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.88/yuanshanqing.apk",
+  "notes": "翻译更像人说的话了：译文更自然顺口、有人味，不再机翻腔；原文口语译文就口语，正式的保持正式准确。还加了手机本地校园小词典和语气判断，辅导员、绩点、补考、查寝这些校园词翻得更准。",
+  "sha256": "195286da55ab5673b4d41980f7197c79452f40e7ecb01a9f2ebf39a4229bf784",
+  "size": 6227065
 }

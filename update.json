@@ -1,8 +1,8 @@
 {
-  "versionCode": 341,
-  "versionName": "21.82",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.82/yuanshanqing.apk",
-  "notes": "小组件卡只检测一次：桌面已有小组件以后永不显示，没有就一直保留，切菜单不再闪烁。",
-  "sha256": "d73b7ce982c1956a3570921d1a9391d62af01e14a04943c1301cb71ae20b6f8a",
-  "size": 6218873
+  "versionCode": 342,
+  "versionName": "21.83",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.83/yuanshanqing.apk",
+  "notes": "课程管理里的「放桌面小组件」只检测一次：桌面已有课表小组件就不再显示，没有就一直保留。",
+  "sha256": "2db706df3212ee155c0f214992aa15ee7185165c69d10e159db04546ff8c05d0",
+  "size": 6222969
 }

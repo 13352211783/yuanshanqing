@@ -1,5 +1,5 @@
-/* 远山青网页版离线缓存 v21.74 */
-var CACHE="yuanshanqing-web-21.74";
+/* 远山青网页版离线缓存 v21.75 */
+var CACHE="yuanshanqing-web-21.75";
 var FILES=["./", "index.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "img/cover-green.jpg", "img/cover-morning.jpg", "img/cover-night.jpg", "img/cover-sunset.jpg", "img/donate-wechat.jpg", "img/empty.png", "img/hero-illus.jpg", "img/hero.jpg", "img/icon-alipay.png", "img/icon-halou.png", "img/icon-ujing.png", "img/icon-wechat.png", "img/icon-xxt.png", "img/icon-ykt.png", "img/splash.jpg", "img/texture.jpg"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));
@@ -16,8 +16,8 @@ self.addEventListener("fetch",function(e){
   if(url.origin!==location.origin)return; /* Tim/天气/拼车等联网请求直连 */
   e.respondWith(
     fetch(req).then(function(res){
-      var copy=res.clone();
-      caches.open(CACHE).then(function(c){c.put(req,copy);});
+      if(res.ok){var copy=res.clone(); /* v371bugfixC 140 只缓存成功响应 */
+      caches.open(CACHE).then(function(c){c.put(req,copy);});}
       return res;
     }).catch(function(){return caches.match(req,{ignoreSearch:true});})
   );

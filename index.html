@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.82";
+var WEB_VERSION="21.83";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25476,11 +25476,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.82"; /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.83"; /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.83",date:"2026-12-30",title:"课表小组件装好了就收起那一块",items:[
+  "课程管理里的「放桌面小组件」和首页小组件卡一样，只在第一次打开时检测一次：桌面已经有课表小组件，这一块以后就不再显示；没有就一直保留。不再反复检测。"]},
  {v:"21.82",date:"2026-12-30",title:"小组件卡不再一闪一闪",items:[
   "桌面小组件卡只在第一次打开时检测一次：桌面已经有小组件，以后就不再显示这张卡；没有就一直保留。不再反复检测，切菜单时不会一闪一闪地消失又出现。"]},
  {v:"21.81",date:"2026-12-30",title:"下载更快，微信码破图修好了",items:[
@@ -27470,6 +27472,8 @@ window.__v211widgetscanfix=true;
 #weatherRestore.show{display:block}
 /* v378widgetonce 已有小组件: 卡片永不显示, 防切页闪烁 */
 html.v378widgetdone #widgetCard,html.v378widgetdone #widgetRestore{display:none!important}
+/* v379coursewidgetonce 已有课表小组件: 放桌面小组件整块永不显示 */
+html.v379coursewidgetdone #cmBlockWidget,html.v379coursewidgetdone #courseWidgetBox{display:none!important}
 </style>
 <script>
 /* v213widgetautohide 桌面小组件已添加则首页引导卡自动隐藏;
@@ -27574,6 +27578,26 @@ document.addEventListener("click",function(e){
 setInterval(function(){if(!document.hidden)apply();},2000);
 window.__v213widgetautohide={apply:apply,widgetOnDesktop:widgetOnDesktop};
 window.__v213weatherhide={apply:apply};
+})();
+</script>
+<script>
+/* v379coursewidgetonce 课程管理「放桌面小组件」只检测一次:
+   首次结果永久记住, 以后不再反复检测。有课表小组件="1" 整块永不显示;
+   没有="0" 整块一直保留。桥不存在(网页版)/检测异常不记结果。 */
+(function(){
+"use strict";
+var KEY="courseWidgetDesktopCheckedV379";
+try{
+ var saved=localStorage.getItem(KEY);
+ if(saved==="1"){document.documentElement.classList.add("v379coursewidgetdone");return;}
+ if(saved==="0")return;
+}catch(e){}
+if(!(window.AndroidBridge&&AndroidBridge.hasCourseDesktopWidget))return;
+var has;
+try{has=!!AndroidBridge.hasCourseDesktopWidget();}
+catch(e){return;}
+try{localStorage.setItem(KEY,has?"1":"0");}catch(e){}
+if(has)document.documentElement.classList.add("v379coursewidgetdone");
 })();
 </script>
 <style id="v215timbar">

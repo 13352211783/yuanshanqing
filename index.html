@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.75";
+var WEB_VERSION="21.76";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -917,7 +917,7 @@ try{
     try{steps[i]();}catch(_){}
     if(trySet()){ /* v371bugfixA 40 清理告知,不静默删 */
      try{if(!window.__v371quotaWarned){window.__v371quotaWarned=1;
-      setTimeout(function(){alert("本机存储空间不足，远山青已自动清理部分旧记录（扫码历史/天气缓存/旧对话/已完成快递等）腾地方。重要数据请到设置-隐私与数据导出备份。");},300);}}catch(_){}
+      setTimeout(function(){alert("本机存储空间不足，远山青已自动清理部分旧记录（扫码历史/天气缓存/旧对话/已完成快递等）腾地方。重要数据请注意备份。");},300);}}catch(_){}
      return;}
    }
    throw e;
@@ -14119,8 +14119,8 @@ function sheet(html){var d=document.createElement("div");d.className="v6sheet op
 /* 1) 剪贴板智能识别 */
 var clipBusy=false;
 function checkClip(){
- /* v371bugfixA 15 自动读剪贴板默认关,设置-隐私与数据开启 */
- try{if(localStorage.getItem("clipAutoOptInV371")!=="1")return;}catch(e){return;}
+ /* v371bugfixA 15 自动读剪贴板 */
+ try{if(localStorage.getItem("clipAutoOptInV371")==="0")return; /* v372noprivacy 默认开 */}catch(e){return;}
  if(clipBusy||document.hidden)return;clipBusy=true;
  var done=function(t){clipBusy=false;t=(t||"").trim();if(!t||t.length>600)return;
   var p=classify(t);if(!p)return;
@@ -15138,8 +15138,8 @@ function ensurePin(cb){
 /* v153certmust 指纹需手动开启 + 证件类必须上锁 + 仅身份证显示反面选择 */
 var bioEnrolling=false;
 function autoEnrollBio(){
- /* v371bugfixA 10 指纹默认关,设置-隐私与数据手动开启后才注册 */
- try{if(localStorage.getItem("certBioOptInV371")!=="1")return;}catch(e){return;}
+ /* v371bugfixA 10 指纹解密 */
+ try{if(localStorage.getItem("certBioOptInV371")==="0")return; /* v372noprivacy 默认开 */}catch(e){return;}
  if(bioEnrolling||bioStatus()!=="ok")return;
  var v=vault();if(!v||v.bioWrap||!dekLoaded())return;
  bioEnrolling=true;
@@ -16079,7 +16079,7 @@ $("certPinBtn").onclick=function(){
 function openCertPrivacy(){
  var old=document.getElementById("certPrivacyModal");if(old)old.remove();
  var secs=[
-  ["保存在本机","证件图片压缩保存在这台手机本机。添加时若你同意用 Tim 智能分类，图片会上传到 Tim 服务商识别一次；拒绝则仅本地手动命名，不上传。同意可在设置-隐私与数据撤销。"], /* v371bugfixA 2 */
+  ["保存在本机","证件图片压缩保存在这台手机本机。添加时若你同意用 Tim 智能分类，图片会上传到 Tim 服务商识别一次；拒绝则仅本地手动命名，不上传。"], /* v371bugfixA 2 */
   ["上锁即加密","上锁证件的图片以 AES-256-GCM 加密保存，密钥由你的证件密码和指纹分别保护；解锁后才在内存里解密显示，退出全屏查看或切到后台都立即重新锁定，下次查看需重新指纹或密码验证。"],
   ["未上锁不加密","未上锁的证件和微信码不加密（明文保存在本机），方便直接亮码、代取调用；敏感证件请上锁，微信码也可自选上锁。"], /* v371bugfixA 7/41 */
   ["忘记密码","密码忘记后可用指纹解密并重设密码（指纹需手动开启）；密码和指纹都不可用时，加密图片将无法恢复。"],
@@ -25464,11 +25464,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.75"; /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.76"; /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.76",date:"2026-12-30",title:"隐私与数据只留 Tim 密钥了",items:[
+  "设置里那一整块「隐私与数据」删掉了，只留 Tim 密钥输入。剪贴板自动识别、Tim自动汇总、证件指纹解密恢复成默认开，不用再去设置里勾。"]},
  {v:"21.75",date:"2026-12-30",title:"165个问题大修复",items:[
   "自查出的165个问题这一版一起修：隐私更严（剪贴板自动识别、Tim自动汇总、指纹解密、拼车自动联网改成默认关，要用去设置-隐私与数据打开；图片发给Tim前先问你；证件PIN输错会锁定；常驻通知不再露课名地点），提醒/课表/快递/车票/拼车/Tim一堆逻辑问题修了，磁贴、弹窗返回键、深色模式、网页版底栏也修了。",
   "新增数据导出/导入（换机备份），Tim聊天默认快速模式（设置里可切深度）。有些是公共服务器和客户端密钥的固有限制，软件里已如实说明。"]},
@@ -29867,7 +29869,7 @@ fab.addEventListener("click",function(){
   var sendBtn=document.getElementById("aiSend");
   if(!ov||!ov.classList.contains("open")||!input||!sendBtn)return;
   if(sendBtn.disabled||input.value.trim())return;
-  try{if(localStorage.getItem("timAutoSummaryOptInV371")!=="1")return;}catch(e){return;} /* v371bugfixA 4 默认关 */
+  try{if(localStorage.getItem("timAutoSummaryOptInV371")==="0")return; /* v372noprivacy 默认开 */}catch(e){return;} /* v371bugfixA 4 默认关 */
   if(!window.__smartSummaryV272)return;
   var summary=window.__smartSummaryV272();
   if(!summary)return;
@@ -33356,14 +33358,14 @@ if(origFetch&&!window.__v371fetch){
   var body=typeof init.body==="string"?init.body:"";
   var hasImg=body.indexOf("image_url")>=0&&body.indexOf("data:image")>=0;
   if(hasImg&&ls("timImgConsentV371")!=="1"){ /*2/3 上传前同意*/
-   var ok=confirm("这张图片将上传到 Tim 服务商（火山方舟）识别一次，图片可能含证件号、单号、座位等敏感信息。\n\n点「确定」同意上传（记住选择，可在设置-隐私与数据撤销）；点「取消」不上传，改手动填写/仅本地命名。");
+   var ok=confirm("这张图片将上传到 Tim 服务商（火山方舟）识别一次，图片可能含证件号、单号、座位等敏感信息。\n\n点「确定」同意上传（记住选择）；点「取消」不上传，改手动填写/仅本地命名。");
    if(!ok)return Promise.reject(new Error("已取消上传图片，可手动填写。"));
    lss("timImgConsentV371","1");}
   var u=timUsage();u.n++;lss("timUsageV371",JSON.stringify(u)); /*1*/
   var own=(ls("timOwnKeyV371")||"").trim();
   if(!own&&u.n>400&&ls("timOverOkV371")!==u.d){
-   if(!confirm("今天已用 Tim "+u.n+" 次，共享免费额度可能被用完。继续用共享额度？\n（可在设置-隐私与数据填自己的密钥优先使用）"))
-    return Promise.reject(new Error("已暂停 Tim 调用，可填自己的密钥。"));
+   if(!confirm("今天已用 Tim "+u.n+" 次，共享免费额度可能被用完。继续用共享额度？\n"))
+    return Promise.reject(new Error("已暂停 Tim 调用。"));
    lss("timOverOkV371",u.d);}
   var self=this;
   var prep=hasImg?shrinkBody(body):Promise.resolve(body); /*3 压缩*/
@@ -33457,123 +33459,29 @@ document.addEventListener("click",function(e){
    e.preventDefault(),e.stopPropagation();}
 },true);
 
-/* ---- 设置-隐私与数据面板(1/4/12/15/18/30/39/41/43/44) ---- */
-function escH(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
- return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function download(name,text){
- var a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
- a.download=name;document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
-function toggleRow(id,label,desc,on){
- return '<label style="display:flex;gap:10px;align-items:flex-start;'+
-  'padding:10px 0;border-top:1px solid var(--line,#e5e0d5)">'+
-  '<input type="checkbox" id="'+id+'" '+(on?"checked":"")+
-  ' style="margin-top:3px;width:20px;height:20px">'+
-  '<span><b>'+label+'</b><br><small style="opacity:.75">'+desc+
-  '</small></span></label>';}
-function buildPanel(){
- if(document.getElementById("v371privacy"))return true;
- var host=document.getElementById("settingsCard")||
-  document.querySelector("#panel-mine")||document.body;
- if(!host)return false;
- var d=document.createElement("section");
- d.className="card";d.id="v371privacy";
- var u=timUsage();
- d.innerHTML='<h2>隐私与数据</h2>'+
-  '<p class="hint">Tim 的共享密钥在客户端里，技术上可被提取、额度可被他人消耗，无法完全隐藏；填自己的密钥会优先用自己的。今天已调用 Tim '+u.n+' 次。</p>'+
-  (window.__v371plainLocked?'<p class="hint" style="color:#b45309">检测到 '+window.__v371plainLocked+' 张旧版上锁证件还是明文图片：打开证件通输入密码解锁一次，即自动加密迁移。</p>':"")+
-  '<div class="formRow"><input id="v371ownKey" type="password" '+
-  'placeholder="自己的 Tim 密钥（可选，优先使用）" '+
-  'value="'+escH(ls("timOwnKeyV371")||"")+'" style="flex:1"></div>'+
-  '<div class="btnrow"><button class="grow" id="v371saveKey" type="button">保存密钥</button>'+
-  '<button class="grow" id="v371revokeImg" type="button">撤销图片上传同意</button></div>'+
-  toggleRow("v371autoSum","Tim 打开时自动汇总提醒",
-   "默认关。开启后打开 Tim 会把提醒汇总发给 Tim 总结，气泡可见、可清空。",
-   ls("timAutoSummaryOptInV371")==="1")+
-  toggleRow("v371clipAuto","自动识别剪贴板链接",
-   "默认关。开启后回前台会读剪贴板找平台链接；已忽略内容只存哈希。",
-   ls("clipAutoOptInV371")==="1")+
-  toggleRow("v371bio","证件指纹解密",
-   "默认关。开启后下次用密码解锁证件时注册指纹；新增指纹会使旧指纹密钥失效，需密码重新开启。",
-   ls("certBioOptInV371")==="1")+
-  toggleRow("v371widget","小组件隐私模式",
-   "开启后桌面课表小组件隐藏课名和地点，只显示节数/时间。",
-   ls("widgetPrivacyV371")==="1")+
-  toggleRow("v371clipClear","复制后 90 秒自动清剪贴板",
-   "防单号/密码久留在剪贴板被其他 App 读取；页面在前台时执行。",
-   ls("clipClearOptOutV371")!=="1")+
-  '<p class="hint">未上锁证件、课表、速记等保存在本机明文（上锁证件图片加密）。忘证件密码且无备份将无法解密上锁证件，这是加密的代价，请导出备份保管好。天气请求会把你的 IP 暴露给天气服务商（Open-Meteo），已缓存 60 分钟降频。系统相机拍照可能在相册留副本，敏感证件建议从相册选图并自行删原图。</p>'+
-  '<div class="btnrow" style="flex-wrap:wrap">'+
-  '<button class="grow" id="v371export" type="button">导出全部数据</button>'+
-  '<button class="grow" id="v371importBtn" type="button">导入数据</button>'+
-  '<button class="grow" id="v371certBackup" type="button">导出证件备份</button>'+
-  '<button class="grow" id="v371scanHist" type="button">扫码历史</button>'+
-  '<button class="grow" id="v371cpOwner" type="button">重置拼车身份</button></div>'+
-  '<input type="file" id="v371importFile" accept=".json,application/json" hidden>';
- host.appendChild(d);
- function bindToggle(id,key,invert,after){
-  var el=d.querySelector("#"+id);if(!el)return;
-  el.onchange=function(){
-   lss(key,invert?(el.checked?"0":"1"):(el.checked?"1":"0"));
-   if(after)after();};}
- bindToggle("v371autoSum","timAutoSummaryOptInV371");
- bindToggle("v371clipAuto","clipAutoOptInV371");
- bindToggle("v371bio","certBioOptInV371");
- bindToggle("v371widget","widgetPrivacyV371",false,syncNative);
- bindToggle("v371clipClear","clipClearOptOutV371",true);
- d.querySelector("#v371saveKey").onclick=function(){
-  lss("timOwnKeyV371",d.querySelector("#v371ownKey").value.trim());
-  alert("已保存。之后 Tim 优先用你的密钥；清空输入再保存即恢复共享额度。");};
- d.querySelector("#v371revokeImg").onclick=function(){
-  lsr("timImgConsentV371");
-  alert("已撤销。下次图片上传 Tim 前会再征求同意，拒绝则手动填写。");};
- d.querySelector("#v371export").onclick=function(){ /*39*/
-  if(!confirm("导出文件含课表、速记、快递、未上锁证件等明文数据（上锁证件为密文）。请保管好，不要发给陌生人。继续导出？"))return;
-  var out={app:"yuanshanqing",exportedAt:new Date().toISOString(),data:{}};
-  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
-   if(k&&k!=="timOwnKeyV371")out.data[k]=localStorage.getItem(k);}
-  download("远山青数据导出.json",JSON.stringify(out));};
- d.querySelector("#v371certBackup").onclick=function(){ /*12*/
-  if(!confirm("证件备份含未上锁证件明文图、上锁证件密文和密码校验信息。忘密码时靠它恢复到新机（仍需原密码解密）。保管好，继续？"))return;
-  download("远山青证件备份.json",JSON.stringify({
-   app:"yuanshanqing-cert-backup",exportedAt:new Date().toISOString(),
-   certWalletV1:ls("certWalletV1"),certVaultV1:ls("certVaultV1")}));};
- var fileIn=d.querySelector("#v371importFile");
- d.querySelector("#v371importBtn").onclick=function(){fileIn.click();};
- fileIn.onchange=function(){
-  var f=fileIn.files&&fileIn.files[0];fileIn.value="";if(!f)return;
-  var r=new FileReader();
-  r.onload=function(){try{
-   var o=JSON.parse(String(r.result||""));
-   if(o.app==="yuanshanqing-cert-backup"){
-    if(!confirm("导入证件备份将覆盖当前证件通，继续？"))return;
-    if(o.certWalletV1)lss("certWalletV1",o.certWalletV1);
-    if(o.certVaultV1)lss("certVaultV1",o.certVaultV1);
-   }else if(o.app==="yuanshanqing"&&o.data){
-    if(!confirm("导入将覆盖当前全部数据，继续？"))return;
-    Object.keys(o.data).forEach(function(k){
-     if(k!=="timOwnKeyV371")lss(k,o.data[k]);});
-   }else{alert("这不是远山青导出文件。");return;}
-   alert("导入完成，页面将刷新。");location.reload();
-  }catch(e){alert("导入失败：文件损坏或格式不对。");}};
-  r.readAsText(f);};
- d.querySelector("#v371scanHist").onclick=function(){ /*18*/
-  var h=[];try{h=JSON.parse(ls("campusScanHistory")||"[]");}catch(e){}
-  var txt=h.length?h.slice(0,30).map(function(x){
-   return (x.time||"")+" ["+(x.type||"")+"] "+
-    String(x.text||"").slice(0,60);}).join("\n"):"暂无扫码历史";
-  if(confirm("扫码历史（敏感内容已掩码）：\n\n"+txt+
-     "\n\n点「确定」清空全部历史，点「取消」保留。")){
-   lsr("campusScanHistory");alert("扫码历史已清空。");}};
- d.querySelector("#v371cpOwner").onclick=function(){ /*30*/
-  if(!confirm("重置拼车身份后，之前发布的拼车将不能再用本机删除（会残留到过期）。继续？"))return;
-  lsr("carpoolOwnerV1");lsr("carpoolMyV1");
-  alert("已重置，下次发布拼车会生成新的随机身份。");};
- return true;
-}
-var tries=0,iv=setInterval(function(){
- tries++;if(buildPanel()||tries>40)clearInterval(iv);},1000);
+/* v372noprivacy 隐私与数据面板已删除 */
+/* v372timkey 只保留Tim密钥部分 */
+(function(){
+ function build(){
+  if(document.getElementById("v372timkey"))return true;
+  var host=document.getElementById("settingsCard")||document.querySelector("#panel-mine");
+  if(!host)return false;
+  var d=document.createElement("section");d.className="card";d.id="v372timkey";
+  var cur="";try{cur=localStorage.getItem("timOwnKeyV371")||"";}catch(e){}
+  d.innerHTML='<h2>Tim 密钥</h2>'+
+   '<p class="hint">填自己的密钥会优先用自己的；不填就用共享额度。</p>'+
+   '<div class="formRow" style="display:flex;gap:8px;align-items:center">'+ /* v372c 保存移输入栏右 */
+   '<input id="v372ownKey" type="password" placeholder="自己的 Tim 密钥（可选）" style="flex:1;min-width:0">'+
+   '<button id="v372saveKey" type="button" style="flex:none;white-space:nowrap">保存</button></div>';
+  host.appendChild(d);
+  d.querySelector("#v372ownKey").value=cur;
+  d.querySelector("#v372saveKey").onclick=function(){
+   try{localStorage.setItem("timOwnKeyV371",d.querySelector("#v372ownKey").value.trim());}catch(e){}
+   alert("已保存。之后 Tim 优先用你的密钥；清空输入再保存即恢复共享额度。");};
+  return true;}
+ var n=0,iv=setInterval(function(){n++;if(build()||n>40)clearInterval(iv);},1000);
+})();
+
 })();
 </script>
 

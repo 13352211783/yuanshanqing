@@ -1,8 +1,8 @@
 {
-  "versionCode": 355,
-  "versionName": "21.96",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.96/yuanshanqing.apk",
-  "notes": "设置里「关于」下面两行变简洁了：「软件介绍」和「分享」，下面那行小字都删掉了。",
-  "sha256": "31505a167a6422211ef06c644f1e007faee3cc1d164fa3513ba17054a1ec56f3",
-  "size": 6227065
+  "versionCode": 356,
+  "versionName": "21.97",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.97/yuanshanqing.apk",
+  "notes": "快捷页底部恢复条不再上下跳：之前横幅恢复条和模块恢复条每隔几秒轮流把自己搬到最下面，顺序反复互换；现在恢复条已经在底部就不动了。",
+  "sha256": "50e42e631b756b639ba8b2b179d6b6fe0001d2092ae3bfe60c8a9d7e7002ead8",
+  "size": 6231161
 }

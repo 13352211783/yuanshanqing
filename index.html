@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.88";
+var WEB_VERSION="21.89";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -16528,14 +16528,19 @@ function render(){ /* v345b 50: 重渲染前快照未保存输入, 渲染后恢�
     '<div class="subjTxt"><span class="subjTag" style="background:'+tg[0]+';color:'+tg[1]+'">'+esc(it.tag)+'</span>'+linkify(it.text)+date+'</div>'+
     '<button class="subjDel" data-act="delItem" data-s="'+si+'" data-i="'+ii+'" type="button" aria-label="删除">×</button></div>';
   }).join(""):'<div class="subjEmpty">暂无事项，在下方添加。</div>';
-  var opts=Object.keys(TAGS).map(function(t){return '<option>'+t+'</option>'}).join("");
+  var TAGUI={"考试":"#fde8e8|#b91c1c|#dc2626|#991b1b|rgba(220,38,38,.35)","作业":"#fef3c7|#92400e|#d97706|#92400e|rgba(217,119,6,.38)","要求":"#e0e7ff|#3730a3|#4f46e5|#312e81|rgba(79,70,229,.35)","资料":"#dcfce7|#166534|#16a34a|#14532d|rgba(22,163,74,.35)","其他":"#e5e7eb|#4b5563|#6b7280|#374151|rgba(107,114,128,.38)"}; /* v385subjtagui */
+  var _selTag=(_keep[s.id]&&_keep[s.id].tag)||"考试";
+  var opts='<div class="subjTagPick" role="radiogroup" aria-label="事项类型">'+Object.keys(TAGS).map(function(t){
+   var c=TAGUI[t].split("|");
+   return '<button type="button" role="radio" aria-checked="'+(t===_selTag)+'" class="subjTagBtn'+(t===_selTag?" sel":"")+'" data-act="tagPick" data-s="'+si+'" data-tag="'+t+'" style="--tagbg:'+c[0]+';--tagfg:'+c[1]+';--tagsolid:'+c[2]+';--tagdeep:'+c[3]+';--tagline:'+c[4]+'"><i></i>'+t+'</button>'}).join("")+
+   '</div><input type="hidden" id="tag-'+si+'" value="'+_selTag+'">';
   return '<div class="subj'+(s.id===openId?" open":"")+'" data-id="'+s.id+'">'+
    '<div class="subjHead" data-act="toggle" data-s="'+si+'"><span class="subjDot" style="background:'+COLORS[si%COLORS.length]+'"></span>'+
    '<span class="subjName">'+esc(s.name)+'</span>'+
    '<span class="subjBadge'+(overdue?" hot":"")+'">'+(undone?undone+" 件待办":"全部完成")+'</span>'+
    '<span class="subjChev">▾</span></div>'+
    '<div class="subjBody"><div class="subjInner">'+items+
-   '<div class="subjForm"><select id="tag-'+si+'">'+opts+'</select>'+
+   '<div class="subjForm">'+opts+
    '<input id="txt-'+si+'" maxlength="120" placeholder="事项，如 期末考试 / 交实验报告">'+
    '<input type="date" id="date-'+si+'"><button class="primary" data-act="addItem" data-s="'+si+'" type="button">添加事项</button></div>'+
    '<button class="subjKill" data-act="delSubj" data-s="'+si+'" type="button">删除这门科目</button>'+
@@ -16548,7 +16553,10 @@ function render(){ /* v345b 50: 重渲染前快照未保存输入, 渲染后恢�
   var k=_keep[s.id]; /* v345b 50 */
   if(k){var t=document.getElementById("txt-"+si),g=document.getElementById("tag-"+si),
     d=document.getElementById("date-"+si);
-   if(t)t.value=k.txt;if(g&&k.tag)g.value=k.tag;if(d)d.value=k.date;}
+   if(t)t.value=k.txt;if(g&&k.tag){g.value=k.tag;
+    el.querySelectorAll(".subjTagBtn").forEach(function(b){var on=b.dataset.tag===k.tag;
+     b.classList.toggle("sel",on);b.setAttribute("aria-checked",on);});} /* v385subjtagui */
+   if(d)d.value=k.date;}
  });
 }
 function addSubject(){
@@ -16563,6 +16571,12 @@ document.getElementById("subjNameIn").addEventListener("keydown",function(e){if(
 listEl.addEventListener("click",function(e){
  var t=e.target.closest("[data-act]");if(!t)return;
  var act=t.dataset.act,si=+t.dataset.s,ii=+t.dataset.i;
+ if(act==="tagPick"){ /* v385subjtagui */
+  var hid=document.getElementById("tag-"+si);if(hid)hid.value=t.dataset.tag;
+  t.parentNode.querySelectorAll(".subjTagBtn").forEach(function(b){
+   var on=b===t;b.classList.toggle("sel",on);b.setAttribute("aria-checked",on);});
+  return;
+ }
  if(act==="toggle"){
   var willOpen=openId!==data[si].id;openId=willOpen?data[si].id:null;
   Array.prototype.forEach.call(listEl.children,function(el,i){
@@ -25571,11 +25585,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.88"; /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.89"; /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.89",date:"2026-12-30",title:"科目类型选择更好看了",items:[
+  "科目事项里选考试、作业、要求、资料、其他时，不再弹出系统那个灰色单选框了，改成五枚彩色胶囊排成一行，点哪个哪个亮起来，一眼看清选的是什么。"]},
  {v:"21.88",date:"2026-12-30",title:"翻译更像人说的话了",items:[
   "翻译的说法改了：以前容易一股机翻腔，现在会先看懂原意和语气，再用平时自然说话的方式重新说一遍，读起来顺口、有人味。打字翻译和拍照翻译都一样。",
   "原文随便口语，译文就跟着口语；原文是正式通知、论文这类，译文还是正式准确，不会硬改成大白话。数字、日期、人名地名和专有名词照样一个不错，不增不删。",
@@ -34126,6 +34142,28 @@ html[data-theme="dark"] body #globalSearch .gsChip{
  border-color:rgba(94,234,212,.32)!important}
 html[data-theme="dark"] body #globalSearch .gsHint,
 html[data-theme="dark"] body #globalSearch .gsEmpty{color:#8b968e!important}
+</style>
+
+<style id="v385subjtagui">
+/* v385subjtagui 科目类型: 不再弹系统灰色单选框, 改五枚彩色胶囊一行选完 */
+#subjectCard .subjForm{grid-template-columns:1fr 1fr!important}
+#subjectCard .subjTagPick{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#subjectCard .subjTagBtn{min-height:40px!important;padding:0 2px!important;border-radius:999px!important;
+ border:1.5px solid var(--tagline)!important;background:var(--tagbg)!important;color:var(--tagfg)!important;
+ font-size:14px!important;font-weight:700;letter-spacing:.06em;white-space:nowrap;line-height:1;
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65);transition:transform .14s ease,background .18s ease,color .18s ease,box-shadow .18s ease}
+#subjectCard .subjTagBtn i{width:7px;height:7px;border-radius:50%;background:var(--tagsolid);flex:none}
+#subjectCard .subjTagBtn:active{transform:scale(.93)}
+#subjectCard .subjTagBtn.sel{background:linear-gradient(160deg,var(--tagsolid),var(--tagdeep))!important;
+ color:#fff!important;border-color:transparent!important;
+ box-shadow:0 7px 16px -7px var(--tagsolid),inset 0 1px 0 rgba(255,255,255,.35)}
+#subjectCard .subjTagBtn.sel i{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.28)}
+#subjectCard .subjForm>input[type=text],#subjectCard .subjForm>input:not([type]){grid-column:1/-1}
+html[data-theme="dark"] #subjectCard .subjTagBtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+@media(max-width:360px){#subjectCard .subjTagPick{gap:5px}
+ #subjectCard .subjTagBtn{font-size:13px;letter-spacing:0;gap:3px}}
+@media(prefers-reduced-motion:reduce){#subjectCard .subjTagBtn{transition:none}}
 </style>
 </body>
 </html>

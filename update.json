@@ -1,8 +1,8 @@
 {
-  "versionCode": 334,
-  "versionName": "21.75",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.75/yuanshanqing.apk",
-  "notes": "165个问题大修复：隐私更严、提醒课表快递车票拼车Tim逻辑修复、磁贴弹窗深色网页版修复，新增数据导出导入，Tim默认快速模式。",
-  "sha256": "7ee6cbe52d4412ae47fea002b99313a8df195e7913421fdfd598825d981f6e20",
+  "versionCode": 335,
+  "versionName": "21.76",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.76/yuanshanqing.apk",
+  "notes": "隐私与数据只留 Tim 密钥了",
+  "sha256": "78a7753e85f1c965207c9e90a6431710890de385b8cc49182a77a688bb3863c2",
   "size": 6218873
 }

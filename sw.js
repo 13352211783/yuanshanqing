@@ -1,5 +1,5 @@
-/* 远山青网页版离线缓存 v21.79 */
-var CACHE="yuanshanqing-web-21.79";
+/* 远山青网页版离线缓存 v21.80 */
+var CACHE="yuanshanqing-web-21.80";
 var FILES=["./", "index.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "img/cover-green.jpg", "img/cover-morning.jpg", "img/cover-night.jpg", "img/cover-sunset.jpg", "img/donate-wechat.jpg", "img/empty.png", "img/hero-illus.jpg", "img/hero.jpg", "img/icon-alipay.png", "img/icon-halou.png", "img/icon-ujing.png", "img/icon-wechat.png", "img/icon-xxt.png", "img/icon-ykt.png", "img/splash.jpg", "img/texture.jpg"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));

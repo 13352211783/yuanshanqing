@@ -1,8 +1,8 @@
 {
-  "versionCode": 351,
-  "versionName": "21.92",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.92/yuanshanqing.apk",
-  "notes": "更新下载页铺满全面屏，科目胶囊一行：检查更新和下载新版本那一页整屏铺满，上下贴边、底部无白边；科目事项五枚胶囊固定排成一行。",
-  "sha256": "af51ddbc98edcc5292fb8a35cea13a9c44a7c5fcf2f6ae77bac281bca1debdf1",
+  "versionCode": 352,
+  "versionName": "21.93",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.93/yuanshanqing.apk",
+  "notes": "搜索顶栏不顶状态栏了：全局搜索取消和搜索框让开状态栏；今日留意收起来后点那行字就能展开恢复。",
+  "sha256": "4fbaad01fbcb94f8fb33520b56fafa1e089e7a888f3fd91e6c85027a343ac572",
   "size": 6231161
 }

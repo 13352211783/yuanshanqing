@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.98";
+var WEB_VERSION="22.00";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -17350,7 +17350,7 @@ function send(){
      row.remove();}
     input.value=text;
     if(img)setPending(img);
-    if(hideUser)window.__timHideNextUser=false; /* v371bugfixA 4 自动汇总气泡可见、可清空 */
+    if(hideUser)window.__timHideNextUser=true; /* v396timhideask 重试也不显示提问 */
     send();
    };
    bub.appendChild(rb);
@@ -25530,11 +25530,16 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.98"; /* v394subjtag2row */ /* v393restorejump */ /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="22.00"; /* v396timhideask */ /* v395dlmirror */ /* v394subjtag2row */ /* v393restorejump */ /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"22.00",date:"2026-12-30",title:"Tim 自动总结不再显示提问",items:[
+  "打开 Tim 时它自动总结接下来要留意的事，之前会先冒出一大段像是你问的话。现在那段提问不显示了，直接出 Tim 的总结，聊天记录里也不会留那段话。"]},
+ {v:"21.99",date:"2026-12-30",title:"更新下载不开加速也能下",items:[
+  "之前检查更新下载新版本时，安装包只从 GitHub 一个地方下，国内直连经常卡在 0% 下不动，非得开加速器。现在改成几个下载源自动切换：先走国内能直连的加速源，某个源连不上或者太慢就自动换下一个，不用开加速器也能更新。",
+  "不管从哪个源下载，安装前还是会校验安装包的校验码、包名、版本号和签名，对不上就拦下，不会装到来路不明的包。"]},
  {v:"21.98",date:"2026-12-30",title:"科目类型胶囊改成两排，配色更柔和",items:[
   "科目事项里考试、作业、要求、资料、其他五枚胶囊之前竖着叠成一列，占了很大一块地方。现在改成两排：上面三枚、下面两枚，个头也小了一点，整个科目卡短了不少。",
   "配色也换了：之前红橙靛绿凑在一起有点怪，现在换成柔和一点、互相搭调的颜色，点中哪枚还是亮起来，一眼能看清。"]},
@@ -30071,7 +30076,7 @@ fab.addEventListener("click",function(){
   var sig=(window.__v371hash?window.__v371hash(summary):"h")+"#"+new Date().toDateString(); /* v371bugfixA 4 签名只存哈希 */
   try{if(localStorage.getItem("timAutoSummarySigV272")===sig)return;
    localStorage.setItem("timAutoSummarySigV272",sig);}catch(e){}
-  window.__timHideNextUser=false; /* v371bugfixA 4 自动汇总气泡可见、可清空 */ /* v302timhideball 自动总结不冒充用户提问 */
+  window.__timHideNextUser=true; /* v396timhideask 自动总结不显示提问 */
   input.value="帮我总结一下我接下来要留意的事，先做什么、注意什么，直白口语两三句，不要编造汇总里没有的事。我的提醒汇总："+summary;
   sendBtn.click();
  },420);

@@ -1,8 +1,8 @@
 {
-  "versionCode": 350,
-  "versionName": "21.91",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.91/yuanshanqing.apk",
-  "notes": "权限页往上挪，顶部白边没了：权限可选开启那一页往上挪了一点，能多看到几项；屏幕最上面那条和下面颜色不一样的白边也修好了，页面现在真正铺满全面屏。",
-  "sha256": "04e5d5307ef4da870159d76e29616cf21ff1f8ef31b633f1e282ef8beeb5d560",
-  "size": 6227065
+  "versionCode": 351,
+  "versionName": "21.92",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.92/yuanshanqing.apk",
+  "notes": "更新下载页铺满全面屏，科目胶囊一行：检查更新和下载新版本那一页整屏铺满，上下贴边、底部无白边；科目事项五枚胶囊固定排成一行。",
+  "sha256": "af51ddbc98edcc5292fb8a35cea13a9c44a7c5fcf2f6ae77bac281bca1debdf1",
+  "size": 6231161
 }

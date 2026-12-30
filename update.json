@@ -1,8 +1,8 @@
 {
-  "versionCode": 357,
-  "versionName": "21.98",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.98/yuanshanqing.apk",
-  "notes": "科目类型胶囊改成两排，个头小一点，配色换成柔和搭调的颜色。",
-  "sha256": "a9329f34445409e697aacedcbf9fc6abcee6d8feb56625361a1e6ea17be1639c",
+  "versionCode": 359,
+  "versionName": "22.00",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v22.00/yuanshanqing.apk",
+  "notes": "更新下载多源自动切换，不开加速也能下；Tim自动总结不显示提问。",
+  "sha256": "c66cc73ad7b21cdc84ca5c961db9201921d28144d2f41c9caa47546901e8578e",
   "size": 6231161
 }

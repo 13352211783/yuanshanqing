@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.81";
+var WEB_VERSION="21.82";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25476,11 +25476,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.81"; /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.82"; /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.82",date:"2026-12-30",title:"小组件卡不再一闪一闪",items:[
+  "桌面小组件卡只在第一次打开时检测一次：桌面已经有小组件，以后就不再显示这张卡；没有就一直保留。不再反复检测，切菜单时不会一闪一闪地消失又出现。"]},
  {v:"21.81",date:"2026-12-30",title:"下载更快，微信码破图修好了",items:[
   "检查更新下载改成8线程分段并行，连接也更快，下载新版不用等那么久。",
   "微信码自动裁切后变成破图的问题修好了，裁好的纯二维码能正常显示；之前已经变破图的那张会自动清掉，重新添加一次就行。"]},
@@ -27466,6 +27468,8 @@ window.__v211widgetscanfix=true;
  border:1px dashed var(--line2,#ccc);background:transparent;color:var(--muted,#888);
  font-size:13px;font-weight:700;cursor:pointer}
 #weatherRestore.show{display:block}
+/* v378widgetonce 已有小组件: 卡片永不显示, 防切页闪烁 */
+html.v378widgetdone #widgetCard,html.v378widgetdone #widgetRestore{display:none!important}
 </style>
 <script>
 /* v213widgetautohide 桌面小组件已添加则首页引导卡自动隐藏;
@@ -27479,11 +27483,27 @@ window.__v211widgetscanfix=true;
 "use strict";
 var WKEY="widgetCardHiddenV1", TKEY="weatherCardHiddenV1";
 function ls(k){try{return localStorage.getItem(k)==="1";}catch(e){return false;}}
+/* v378widgetonce 只检测一次: 首次结果永久记住, 以后不再反复检测
+   有小组件="1" 卡片永不显示; 没有="0" 卡片一直保留(手动隐藏照常) */
+var CHECK_KEY="widgetCardDesktopCheckedV378", checkedCache=null;
 function widgetOnDesktop(){
+ if(checkedCache!==null)return checkedCache;
  try{
-  return !!(window.AndroidBridge&&AndroidBridge.hasDesktopWidget&&
-    AndroidBridge.hasDesktopWidget());
- }catch(e){return false;}
+  var saved=localStorage.getItem(CHECK_KEY);
+  if(saved==="1"||saved==="0"){
+   checkedCache=(saved==="1");
+   if(checkedCache)document.documentElement.classList.add("v378widgetdone");
+   return checkedCache;
+  }
+ }catch(e){}
+ if(!(window.AndroidBridge&&AndroidBridge.hasDesktopWidget))return false;
+ var has;
+ try{has=!!AndroidBridge.hasDesktopWidget();}
+ catch(e){return false;} /* 检测异常不记结果, 下次再测, 不误判 */
+ checkedCache=has;
+ try{localStorage.setItem(CHECK_KEY,has?"1":"0");}catch(e){}
+ if(has)document.documentElement.classList.add("v378widgetdone");
+ return has;
 }
 function ensureWeatherBtn(card){
  if(card.querySelector(":scope .weatherHideBtn"))return;

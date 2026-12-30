@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.89";
+var WEB_VERSION="21.90";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25585,11 +25585,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.89"; /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.90"; /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.90",date:"2026-12-30",title:"桌面名字改成远山青",items:[
+  "软件在手机桌面上显示的名字改成「远山青」了，装上这一版后桌面图标下面就是这个名字。"]},
  {v:"21.89",date:"2026-12-30",title:"科目类型选择更好看了",items:[
   "科目事项里选考试、作业、要求、资料、其他时，不再弹出系统那个灰色单选框了，改成五枚彩色胶囊排成一行，点哪个哪个亮起来，一眼看清选的是什么。"]},
  {v:"21.88",date:"2026-12-30",title:"翻译更像人说的话了",items:[

@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.78";
+var WEB_VERSION="21.79";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -19246,10 +19246,32 @@ function refreshQr(){
  $("pkQrImg").src=cur?cur.img:"";
  $("pkQrImg").style.visibility=cur?"visible":"hidden";
  $("pkQrHint").innerHTML=cur
-  ?"已同步证件通（完整图），分享图自动裁出纯二维码。修改或删除请到「我的 → 证件通」，这里会跟着同步。"
+  ?"已同步证件通（已自动裁切纯二维码）。修改或删除请到「我的 → 证件通」，这里会跟着同步。"
   :"在这里添加微信好友码完整截图，会同步到证件通；分享图自动裁出纯二维码。";
  /* v170pkqrnoswap 已有微信码时隐藏添加按钮并禁用选图, 防误触更换;
     修改/删除只能到证件通, 证件通保存后经 __pkQrSync 同步到这里 */
+ /* v375pkcrop 已有完整截图自动裁切并写回证件通,两边联动 */
+ if(cur&&!cur.lock&&cur.img&&String(cur.img).indexOf("enc1:")!==0&&!cur.qrCropped
+    &&window.__pkCropBusy!==cur.id){
+  window.__pkCropBusy=cur.id;
+  var _im=new Image();
+  _im.onload=function(){try{
+   var W=_im.naturalWidth||_im.width,H=_im.naturalHeight||_im.height;
+   if(W&&H&&H>W*1.15&&window.jsQR){
+    var cr=cropQr(_im,null);
+    if(cr){
+     var a2=[];try{a2=JSON.parse(localStorage.getItem("certWalletV1")||"[]");}catch(e){}
+     var hit=false;
+     a2.forEach(function(x){if(x&&x.id===cur.id&&!x.lock){x.img=cr;x.qrCropped=1;hit=true;}});
+     if(hit){localStorage.setItem("certWalletV1",JSON.stringify(a2));
+      if(window.__certRefresh)window.__certRefresh();
+      window.__pkCropBusy=null;refreshQr();schedule();return;}
+    }
+   }
+  }catch(e){} window.__pkCropBusy=null;};
+  _im.onerror=function(){window.__pkCropBusy=null;};
+  _im.src=cur.img;
+ }
  var addBtn=$("pkQrAddBtn"),fileInp=$("pkQrFile");
  if(addBtn){addBtn.textContent="添加微信码";
   addBtn.style.display=cur?"none":"";}
@@ -19315,14 +19337,14 @@ $("pkQrFile").addEventListener("change",function(e){
     return;
    }else{
     a.push({id:"c"+Date.now()+Math.floor(Math.random()*999),
-     name:"微信好友码",cat:"社交",kind:"wechat",img:url,pin:0,lock:0,ts:Date.now()});
+     name:"微信好友码",cat:"社交",kind:"wechat",img:(cropped||url),qrCropped:cropped?1:0,pin:0,lock:0,ts:Date.now()}); /* v375pkcrop 联动裁切 */
    }
    localStorage.setItem("certWalletV1",JSON.stringify(a));
    done();
    if(window.__certRefresh)window.__certRefresh();
    refreshQr();schedule();
    msg(cropped
-    ?"微信码已同步到证件通（完整图），分享图已裁出纯二维码。删除请到「我的 → 证件通」。"
+    ?"微信码已自动裁切并同步到证件通，代取和证件通都是纯二维码。删除请到「我的 → 证件通」。"
     :"微信码完整图已同步到证件通，分享图用完整截图。删除请到「我的 → 证件通」。");
   }catch(err){
    fail("保存失败，可能是本机存储空间不够，删掉几张不用的证件图再试。");
@@ -25451,11 +25473,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.78"; /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.79"; /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.79",date:"2026-12-30",title:"代取微信码自动裁切联动",items:[
+  "代取页添加微信码会自动裁成纯二维码再同步到证件通，两边都是裁好的码；证件通里已有的完整截图也会自动裁切写回。"]},
  {v:"21.78",date:"2026-12-30",title:"更新下载更快了",items:[
   "检查更新下载安装包改成多线程分段下载，速度更快；服务器不支持时自动退回普通下载，校验照常。",
   "设置里的 Tim 密钥单独换了紫蓝色，一眼能找到。拼车恢复自动联网，连不上会自动换线路重试，不会卡住。"]},

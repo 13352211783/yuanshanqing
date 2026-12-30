@@ -1,8 +1,8 @@
 {
-  "versionCode": 348,
-  "versionName": "21.89",
-  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.89/yuanshanqing.apk",
-  "notes": "科目事项选类型不再弹系统灰色单选框，改成五枚彩色胶囊一行选完，点哪个哪个亮。",
-  "sha256": "89e60ef67ce81adb4206af09e3323fe850fbd9db8c7b9211fc1d8ac9b29857c1",
+  "versionCode": 349,
+  "versionName": "21.90",
+  "apkUrl": "https://github.com/13352211783/yuanshanqing/releases/download/v21.90/yuanshanqing.apk",
+  "notes": "桌面名字改成远山青：软件在手机桌面上显示的名字改成「远山青」，装上这一版后桌面图标下面就是这个名字。",
+  "sha256": "b651fdb77050d3d08cf98a398d7447a67a1fde2c2489bcda1238c568448d659d",
   "size": 6227065
 }

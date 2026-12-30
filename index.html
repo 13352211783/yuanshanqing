@@ -23,7 +23,7 @@
 "use strict";
 window.__YUAnSHANQING_WEB__=true;
 window.__v371webTrim=["widget","exactAlarm","fingerprint"]; /* v371bugfixC 131 网页版不展示安卓独有功能 */
-var WEB_VERSION="21.96";
+var WEB_VERSION="21.97";
 /* v359iostabbar 网页版没有安卓权限可开, 提前标记权限引导已完成:
    否则首次打开会生成#permGuide, 垫片把它隐藏后元素仍在DOM,
    body:has(#permGuide)规则把底栏永久藏掉, 只剩首页一页。 */
@@ -25530,11 +25530,13 @@ body:has(#versionLogModal) #tabBar{display:none!important;visibility:hidden!impo
 /* v194versionlog v326vlogclean 版本更新记录: 直白语言, 新版在 VERSION_LOG 最前面加一条 */
 (function(){
 "use strict";
-var CURRENT_VERSION="21.96"; /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
+var CURRENT_VERSION="21.97"; /* v393restorejump */ /* v392introtitle */ /* v391widgetrecheck */ /* v390tomorrowtemp */ /* v389searchsafe */ /* v388updatefull */ /* v387edgeperm */ /* v386appname */ /* v385subjtagui */ /* v384trnatural */ /* v383weatheradvice */ /* v382waterback */ /* v381hapticfix */ /* v380updateconfirm */ /* v379coursewidgetonce */ /* v378widgetonce */ /* v377speedwx */ /* v376noconfirm */ /* v375pkcrop */ /* v374speed */ /* v373batch */ /* v372noprivacy */ /* v371bugfixall */ /* v370sharesub */ /* v369aboutrow */ /* v368sharebtn */ /* v367introhead2 */ /* v366introhead */ /* v365donatesave */ /* v364shareapp */ /* v363introplace */ /* v362donatefix */ /* v361donate */ /* v360appintro */ /* v359iostabbar */ /* v358cptime */ /* v357gates */ /* v356cproundtop */ /* v355cpselect */ /* v354flightpad */ /* v353weatherbottom */ /* v352cplistname */ /* v351idcrop */ /* v348carpool */ /* v347flight */ /* v346certcrop */ /* v345bugfix */ /* v344certmodel */ /* v282mid 24 兜底值; 真值以原生versionName为准, 下方同步 */
 try{var _vi=window.AndroidBridge&&AndroidBridge.appVersionInfo
   ?JSON.parse(AndroidBridge.appVersionInfo()):null;
  if(_vi&&_vi.versionName)CURRENT_VERSION=String(_vi.versionName);}catch(e){}
 var VERSION_LOG=[
+ {v:"21.97",date:"2026-12-30",title:"快捷页下面那两条恢复条不跳了",items:[
+  "快捷页底部「快捷页横幅已隐藏」和「翻译已隐藏」两条恢复条之前会上下互换位置、一直跳。原因是两个脚本每隔几秒都把自己的恢复条往最下面搬，轮流抢最后一个位置。现在恢复条已经在底部就不动了，顺序固定，不再跳。"]},
  {v:"21.96",date:"2026-12-30",title:"软件介绍那一行变简洁了",items:[
   "设置里「关于」下面两行变简洁了：「软件介绍」和「分享」，下面那行小字都删掉了，看着清爽一点。"]},
  {v:"21.95",date:"2026-12-30",title:"小组件已在桌面就收起引导卡",items:[
@@ -28210,9 +28212,13 @@ function apply(){
   card.style.display=isHidden?"none":"";
   r.classList.toggle("show",isHidden);
  });
- cs.forEach(function(card){ /* v371bugfixB 80 恢复条统一底部 */
+ cs.forEach(function(card){ /* v371bugfixB 80 恢复条统一底部; v393restorejump 已在底部不再搬 */
   var r=document.getElementById("mineRestore_"+card.id);
-  if(r&&r.parentNode===panel)panel.appendChild(r);
+  if(!r||r.parentNode!==panel)return;
+  var _n=r.nextElementSibling,_after=false;
+  while(_n){if(_n.classList&&(_n.classList.contains("card")||_n.classList.contains("pageBanner"))){_after=true;break;}
+   _n=_n.nextElementSibling;}
+  if(_after)panel.appendChild(r);
  });
  return true;
 }
@@ -28583,7 +28589,8 @@ function applyOne(c){
  var isHidden=hidden(c[1]);
  b.style.display=isHidden?"none":"";
  r.classList.toggle("show",isHidden);
- if(isHidden&&r.parentNode===panel)panel.appendChild(r);
+ /* v393restorejump 已在底部(后面无卡片/横幅)不再搬, 防与模块恢复条抢末位互换跳动 */
+ if(isHidden&&r.parentNode===panel){var _n=r.nextElementSibling,_after=false;while(_n){if(_n.classList&&(_n.classList.contains("card")||_n.classList.contains("pageBanner"))){_after=true;break;}_n=_n.nextElementSibling;}if(_after)panel.appendChild(r);}
  return true;
 }
 function applyAll(){var ok=true;CONF.forEach(function(c){if(!applyOne(c))ok=false;});return ok;}
@@ -31659,10 +31666,15 @@ function apply(){
   card.style.display=isHidden?"none":"";
   r.classList.toggle("show",isHidden);
  });
- /* v371bugfixB 80: 恢复条统一在面板底部 */
+ /* v371bugfixB 80: 恢复条统一在面板底部;
+    v393restorejump 已在底部不再搬, 防与横幅恢复条抢末位互换跳动 */
  MODS.forEach(function(m){
   var r=document.getElementById(m.bar);
-  if(r&&r.parentNode===panel)panel.appendChild(r);
+  if(!r||r.parentNode!==panel)return;
+  var _n=r.nextElementSibling,_after=false;
+  while(_n){if(_n.classList&&(_n.classList.contains("card")||_n.classList.contains("pageBanner"))){_after=true;break;}
+   _n=_n.nextElementSibling;}
+  if(_after)panel.appendChild(r);
  });
  return ready;
 }
@@ -32184,9 +32196,12 @@ function applyOrder(name){
   else if(panel.firstChild!==c){panel.insertBefore(c,panel.firstChild);changed=true;}
   ref=c;
  });
- /* v371bugfixB 80: 重排后恢复条仍在底部 */
+ /* v371bugfixB 80: 重排后恢复条仍在底部; v393restorejump 已在底部不再搬 */
  panel.querySelectorAll(".quickRestore,.remindRestore").forEach(
-  function(r){panel.appendChild(r);});
+  function(r){var _n=r.nextElementSibling,_after=false;
+   while(_n){if(_n.classList&&(_n.classList.contains("card")||_n.classList.contains("pageBanner"))){_after=true;break;}
+    _n=_n.nextElementSibling;}
+   if(_after)panel.appendChild(r);});
  refreshPinBtns(name);
  return changed;
 }
